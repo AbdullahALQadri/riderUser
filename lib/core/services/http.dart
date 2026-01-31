@@ -1,15 +1,15 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:ride_on/core/extensions/workspace.dart';
-import 'package:flutter/material.dart' show BuildContext   ;
- // ignore: depend_on_referenced_packages
- import 'package:http/http.dart' as http;
+import 'package:flutter/material.dart' show BuildContext;
+// ignore: depend_on_referenced_packages
+import 'package:http/http.dart' as http;
+import 'package:ride_on/features/auth/presentation/screens/login_screen.dart';
+import 'package:ride_on/shared/data_store.dart';
 import '../../app/route_settings.dart';
-import '../../presentation/cubits/logout_cubit.dart';
-import '../../presentation/screens/Auth/login_screen.dart';
+import '../../features/auth/presentation/cubit/logout_cubit.dart';
 import '../utils/common_widget.dart';
 import 'config.dart';
-import 'data_store.dart';
 
 bool connectionLost = false;
 String latitudeGlobal = '';
@@ -42,8 +42,6 @@ Future<dynamic> httpPost(path, data, {required BuildContext context}) async {
     var responseData =
         json.decode(const Utf8Codec().decode(response.bodyBytes));
     if (response.statusCode == 498) {
-     
-
       final newToken = await generateToken();
       if (newToken != null) {
         bearerToken = newToken;
@@ -56,7 +54,6 @@ Future<dynamic> httpPost(path, data, {required BuildContext context}) async {
 
         responseData =
             json.decode(const Utf8Codec().decode(response.bodyBytes));
-       
       } else {
         return {"error": "Token regeneration failed"};
       }
@@ -72,7 +69,6 @@ Future<dynamic> httpPost(path, data, {required BuildContext context}) async {
 
     return responseData;
   } catch (err) {
-    
     return {"error": "Something went wrong"};
   }
 }
@@ -108,7 +104,6 @@ Future<dynamic> httpGet(String path, Map<String, dynamic> data,
     if (response.statusCode == 200) {
       responsegetData =
           json.decode(const Utf8Codec().decode(response.bodyBytes));
-      
     } else if (response.statusCode == 498) {
       final newToken = await generateToken();
       if (newToken != null) {
@@ -125,8 +120,6 @@ Future<dynamic> httpGet(String path, Map<String, dynamic> data,
       responsegetData =
           json.decode(const Utf8Codec().decode(response.bodyBytes));
 
-     
-
       if (response.statusCode == 419) {
         showErrorToastMessage("Session expired. Please log in again.");
         Future.delayed(const Duration(seconds: 1), () {
@@ -136,10 +129,8 @@ Future<dynamic> httpGet(String path, Map<String, dynamic> data,
       }
     }
   } on TimeoutException {
- 
     responsegetData = {'error': "Request timed out. Please try again."};
 
-    
     responsegetData = {'error': "Something went wrong. Please try again."};
   }
   return responsegetData;
@@ -164,7 +155,6 @@ Future<String?> generateToken() async {
       "secret": Config.secretKey,
       "user_token": token
     };
-    
 
     final response = await http.post(
       Uri.parse(url),
@@ -176,7 +166,7 @@ Future<String?> generateToken() async {
     if (response.statusCode == 200) {
       final token = data['data']["token"].toString();
       bearerToken = token;
-      
+
       box.put("bearerToken", token);
       completer.complete(token);
     } else if (response.statusCode == 419) {
@@ -186,11 +176,9 @@ Future<String?> generateToken() async {
         goToWithClear(const LoginScreen());
       });
     } else {
-      
       completer.complete(null);
     }
   } catch (e) {
-    
     completer.complete(null);
   } finally {
     _tokenFuture = null;

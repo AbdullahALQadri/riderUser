@@ -1,11 +1,10 @@
-import 'package:ride_on/core/services/data_store.dart';
-
 import 'package:ride_on/core/extensions/workspace.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ride_on/core/utils/translate.dart';
+import 'package:ride_on/shared/data_store.dart';
 
-import '../../presentation/cubits/localizations_cubit.dart';
+import '../../features/onBoarding/presentation/cubit/localizations_cubit.dart';
 import '../utils/common_widget.dart';
 import '../utils/theme/project_color.dart';
 import '../utils/theme/theme_style.dart';
