@@ -5,11 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:ride_on/app/route_settings.dart';
-import 'package:ride_on/core/utils/translate.dart';
 import 'package:ride_on/core/widgets/custom_text_form_field.dart';
 import 'package:ride_on/features/auth/presentation/cubit/otp_verify_cubit.dart';
 import 'package:ride_on/features/auth/presentation/cubit/resend_otp_cubit.dart';
 import 'package:ride_on/features/auth/presentation/cubit/user_authenticate_cubit.dart';
+import 'package:ride_on/features/auth/presentation/widgets/verify_otp_form.dart';
 import 'package:ride_on/features/home/presentation/cubit/item_home_screen.dart';
 import '../../../../core/extensions/workspace.dart';
 import '../../../../core/utils/common_widget.dart';
@@ -180,251 +180,73 @@ class _OtpScreenState extends State<OtpScreen> {
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: Dimensions.paddingSizeLarge,
                                     vertical: Dimensions.paddingSizeExtraLarge),
-                                child: Form(
-                                  key: _formKey,
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.center,
-                                    children: [
-                                      const SizedBox(
-                                        height: 130,
-                                      ),
-                                      SizedBox(
-                                        height: 160,
-                                        child: Image.asset(
-                                            "assets/images/verification.png"),
-                                      ),
-                                      const SizedBox(
-                                        height: 20,
-                                      ),
-                                      Text("Verification".translate(context),
-                                          style: heading1(context)),
-                                      const SizedBox(
-                                        height: 10,
-                                      ),
-                                      Text(
-                                          "Verification code was sent to your Phone number"
-                                              .translate(context),
-                                          style: regular(context)),
-                                      const SizedBox(
-                                        height: 10,
-                                      ),
-                                      Text(
-                                          "${widget.countryCode} ${widget.number}",
-                                          style: regular3(context).copyWith(
-                                              fontWeight: FontWeight.w100)),
-                                      const SizedBox(height: 20),
-                                      TextFormField(
-                                        onTap: () {
-                                          isNumeric = true;
-                                          setState(() {});
-                                        },
-                                        style: regular3(context).copyWith(
-                                            fontSize: 20,
-                                            color:
-                                                notifires.getGrey2whiteColor),
-                                        controller: textEditingOtpController,
-                                        textAlign: TextAlign.center,
-                                        keyboardType: TextInputType.number,
-                                        onChanged: ((value) {}),
-                                        decoration: InputDecoration(
-                                          // prefixIcon: Icon(Icons.call_outlined),
-                                          filled: true,
-                                          fillColor: notifires.getBoxColor,
-                                          errorBorder: OutlineInputBorder(
-                                            borderRadius: BorderRadius.circular(
-                                                Dimensions.radiusDefault),
-                                            borderSide: BorderSide(
-                                                color: notifires
-                                                    .getGrey6whiteColor),
-                                          ),
-                                          focusedErrorBorder:
-                                              OutlineInputBorder(
-                                            borderRadius: BorderRadius.circular(
-                                                Dimensions.radiusDefault),
-                                            borderSide: BorderSide(
-                                                color: notifires
-                                                    .getGrey6whiteColor),
-                                          ),
-                                          hintText: "Enter OTP",
-                                          hintStyle: regular(context),
-                                          enabledBorder: OutlineInputBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(13),
-                                              borderSide: BorderSide(
-                                                  color: notifires
-                                                      .getGrey6whiteColor)),
-                                          focusedBorder: OutlineInputBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(13),
-                                              borderSide: BorderSide(
-                                                  color: notifires
-                                                      .getGrey6whiteColor)),
-                                        ),
-                                      ),
-                                      const SizedBox(height: 20),
-                                      _isResendEnabled
-                                          ? SizedBox(
-                                              height: 22,
-                                              child: Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment.center,
-                                                children: [
-                                                  Text(
-                                                      "Didn't receive code?"
-                                                          .translate(context),
-                                                      style: regular3(context)
-                                                          .copyWith(
-                                                              color: notifires
-                                                                  .getGrey2whiteColor)),
-                                                  const SizedBox(width: 5),
-                                                  InkWell(
-                                                    onTap: () async {
-                                                      startResendTimer();
-                                                      setState(() {
-                                                        _remainingTime = 15;
-                                                        _isResendEnabled =
-                                                            false;
-                                                      });
-                                                      context
-                                                          .read<
-                                                              AuthResendOtpCubit>()
-                                                          .resendOtp(
-                                                            phone:
-                                                                widget.number,
-                                                            phoneCountry: widget
-                                                                    .countryCode!
-                                                                    .startsWith(
-                                                                        "+")
-                                                                ? widget
-                                                                    .countryCode!
-                                                                : "+${widget.countryCode!}",
-                                                          );
-                                                    },
-                                                    child: Text(
-                                                        "Resend"
-                                                            .translate(context),
-                                                        style: regular2(context)
-                                                            .copyWith(
-                                                                color:
-                                                                    blackColor,
-                                                                fontSize: 16)),
-                                                  ),
-                                                ],
-                                              ),
-                                            )
-                                          : SizedBox(
-                                              height: 22,
-                                              child: Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment.center,
-                                                children: [
-                                                  Text(
-                                                    "Resend code in"
-                                                        .translate(context),
-                                                    style: regular3(context)
-                                                        .copyWith(
-                                                            color: notifires
-                                                                .getGrey2whiteColor),
-                                                  ),
-                                                  const SizedBox(
-                                                    width: 10,
-                                                  ),
-                                                  Text('00:$_remainingTime',
-                                                      style: regular2(context)
-                                                          .copyWith(
-                                                        color: blackColor,
-                                                        fontSize: 16,
-                                                      ))
-                                                ],
-                                              ),
-                                            ),
-                                      const SizedBox(
-                                        height: 30,
-                                      ),
-                                      CustomsButtons(
-                                          textColor: blackColor,
-                                          onPressed: () {
-                                            if (_formKey.currentState!
-                                                .validate()) {
-                                              if (widget.routeString ==
-                                                  "Login") {
-                                                context
-                                                    .read<
-                                                        AuthUserAuthenticateCubit>()
-                                                    .userAuthenticate(
-                                                        context: context,
-                                                        phoneNumber:
-                                                            widget.number!,
-                                                        phoneCountry: widget
-                                                                .countryCode!
-                                                                .startsWith("+")
-                                                            ? widget
-                                                                .countryCode!
-                                                            : "+${widget.countryCode!}",
-                                                        otpValue:
-                                                            textEditingOtpController
-                                                                .text);
-                                              } else {
-                                                context
-                                                    .read<AuthOtpVerifyCubit>()
-                                                    .otpVerification(
-                                                        context: context,
-                                                        phone: widget.number,
-                                                        otpValue:
-                                                            textEditingOtpController
-                                                                .text,
-                                                        countryCode: widget
-                                                                .countryCode!
-                                                                .startsWith("+")
-                                                            ? widget
-                                                                .countryCode!
-                                                            : "+${widget.countryCode!}",
-                                                        email: widget.email,
-                                                        changeEmail:
-                                                            widget.changeEmail,
-                                                        changeMobile:
-                                                            widget.changeMobile,
-                                                        defaultCountry: widget
-                                                            .defaultCountry,
-                                                        loginWithGoogle: widget
-                                                            .loginWithSocialMedia);
-                                              }
-                                            }
-                                          },
-                                          text: "Continue",
-                                          backgroundColor: themeColor),
-                                      const SizedBox(
-                                        height: 30,
-                                      ),
-                                      Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          Text(
-                                            "Try again".translate(context),
-                                            style: regular3(context).copyWith(
-                                                color: notifires
-                                                    .getGrey2whiteColor),
-                                          ),
-                                          const SizedBox(
-                                            width: 8,
-                                          ),
-                                          InkWell(
-                                              onTap: () {
-                                                goBack();
-                                              },
-                                              child: Text(
-                                                "Go Back".translate(context),
-                                                style: boldstyle(context)
-                                                    .copyWith(
-                                                        color: themeColor),
-                                              )),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                ),
+                                child: verifyOtpForm(
+                                    context: context,
+                                    formKey: _formKey,
+                                    otp: textEditingOtpController,
+                                    remainingTime: _remainingTime,
+                                    isResendEnabled: _isResendEnabled,
+                                    startResendTimer: startResendTimer,
+                                    whereOtpSend:
+                                        "Verification code was sent to your Phone number:${widget.countryCode} ${widget.number}",
+                                    verifyOtp: () {
+                                      if (_formKey.currentState!.validate()) {
+                                        if (widget.routeString == "Login") {
+                                          context
+                                              .read<AuthUserAuthenticateCubit>()
+                                              .userAuthenticate(
+                                                  context: context,
+                                                  phoneNumber: widget.number!,
+                                                  phoneCountry: widget
+                                                          .countryCode!
+                                                          .startsWith("+")
+                                                      ? widget.countryCode!
+                                                      : "+${widget.countryCode!}",
+                                                  otpValue:
+                                                      textEditingOtpController
+                                                          .text);
+                                        } else {
+                                          context
+                                              .read<AuthOtpVerifyCubit>()
+                                              .otpVerification(
+                                                  context: context,
+                                                  phone: widget.number,
+                                                  otpValue:
+                                                      textEditingOtpController
+                                                          .text,
+                                                  countryCode: widget
+                                                          .countryCode!
+                                                          .startsWith("+")
+                                                      ? widget.countryCode!
+                                                      : "+${widget.countryCode!}",
+                                                  email: widget.email,
+                                                  changeEmail:
+                                                      widget.changeEmail,
+                                                  changeMobile:
+                                                      widget.changeMobile,
+                                                  defaultCountry:
+                                                      widget.defaultCountry,
+                                                  loginWithGoogle: widget
+                                                      .loginWithSocialMedia);
+                                        }
+                                      }
+                                    },
+                                    resendOtp: () async {
+                                      startResendTimer();
+                                      setState(() {
+                                        _remainingTime = 15;
+                                        _isResendEnabled = false;
+                                      });
+                                      context
+                                          .read<AuthResendOtpCubit>()
+                                          .resendOtp(
+                                            phone: widget.number,
+                                            phoneCountry: widget.countryCode!
+                                                    .startsWith("+")
+                                                ? widget.countryCode!
+                                                : "+${widget.countryCode!}",
+                                          );
+                                    }),
                               ),
                             ),
                           ),

@@ -6,7 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:ride_on/core/utils/translate.dart';
 import 'package:ride_on/features/auth/presentation/cubit/email_otp_cubit.dart';
-
+import 'package:ride_on/features/auth/presentation/widgets/verify_otp_form.dart';
 import '../../../../core/utils/common_widget.dart';
 import '../../../../core/utils/theme/project_color.dart';
 import '../../../../core/utils/theme/theme_style.dart';
@@ -109,185 +109,39 @@ class _EmailOtpScreenState extends State<EmailOtpScreen> {
                     right: 0,
                     child: SingleChildScrollView(
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: Dimensions.paddingSizeLarge,
-                            vertical: Dimensions.paddingSizeExtraLarge),
-                        child: Form(
-                          key: _formKey,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              const SizedBox(
-                                height: 80,
-                              ),
-                              SizedBox(
-                                height: 220,
-                                child: SvgPicture.asset(
-                                    "assets/images/otp_verfied_image.svg"),
-                              ),
-                              const SizedBox(
-                                height: 20,
-                              ),
-                              Text("Verification".translate(context),
-                                  style: heading1Grey1(context).copyWith(
-                                      color: notifires.getGrey2whiteColor)),
-                              const SizedBox(
-                                height: 10,
-                              ),
-                              Text(
-                                  "We have sent the code verification to"
-                                      .translate(context),
-                                  style: regular2(context)),
-                              const SizedBox(height: 10),
-                              Text(
-                                  widget.email!.isNotEmpty
-                                      ? widget.email ?? ""
-                                      : "${widget.email}".translate(context),
-                                  style:
-                                      regular2(context).copyWith(fontSize: 18)),
-                              const SizedBox(height: 20),
-                              TextFormField(
-                                style: regular3(context).copyWith(
-                                    fontSize: 20,
-                                    color: notifires.getGrey1whiteColor),
-                                controller: textEditingOtpController,
-                                textAlign: TextAlign.center,
-                                keyboardType: TextInputType.number,
-                                onChanged: ((value) {}),
-                                decoration: InputDecoration(
-                                  filled: true,
-                                  fillColor: grey5,
-                                  errorBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(
-                                        Dimensions.radiusDefault),
-                                    borderSide: BorderSide(color: grey5),
-                                  ),
-                                  focusedErrorBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(
-                                        Dimensions.radiusDefault),
-                                    borderSide: BorderSide(color: grey5),
-                                  ),
-                                  hintText: "Enter OTP".translate(context),
-                                  hintStyle: regular2(context),
-                                  enabledBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(13),
-                                      borderSide: BorderSide(color: grey5)),
-                                  focusedBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(13),
-                                      borderSide: BorderSide(color: grey5)),
-                                ),
-                              ),
-                              const SizedBox(
-                                height: 20,
-                              ),
-                              _isResendEnabled
-                                  ? SizedBox(
-                                      height: 22,
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          Text(
-                                              "Didn't receive code?"
-                                                  .translate(context),
-                                              style: regular3(context).copyWith(
-                                                  color: notifires
-                                                      .getGrey2whiteColor)),
-                                          const SizedBox(width: 5),
-                                          InkWell(
-                                            onTap: () async {
-                                              context
-                                                  .read<EmailOtpCubit>()
-                                                  .resendOtpForChangeEmail({
-                                                "email": widget.email,
-                                                "default_currency_code": "",
-                                                "selected_currency_code": "",
-                                              });
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: Dimensions.paddingSizeLarge,
+                              vertical: Dimensions.paddingSizeExtraLarge),
+                          child: verifyOtpForm(
+                              context: context,
+                              formKey: _formKey,
+                              otp: textEditingOtpController,
+                              remainingTime: _remainingTime,
+                              isResendEnabled: _isResendEnabled,
+                              startResendTimer: startResendTimer,
+                              whereOtpSend: widget.email?.isNotEmpty ?? false
+                                  ? widget.email ?? ""
+                                  : widget.email?.translate(context) ?? "",
+                              verifyOtp: () {
+                                context
+                                    .read<EmailOtpCubit>()
+                                    .emailOtpVerifyForChangeEmail(widget.email!,
+                                        textEditingOtpController.text);
+                              },
+                              resendOtp: () async {
+                                context
+                                    .read<EmailOtpCubit>()
+                                    .resendOtpForChangeEmail({
+                                  "email": widget.email,
+                                  "default_currency_code": "",
+                                  "selected_currency_code": "",
+                                });
 
-                                              startResendTimer();
-                                              setState(() {
-                                                _remainingTime = 15;
-                                                _isResendEnabled = false;
-                                              });
-                                            },
-                                            child: Text(
-                                                "Resend Code"
-                                                    .translate(context),
-                                                style: regular2(context)
-                                                    .copyWith(
-                                                        color: Colors.black,
-                                                        fontSize: 16)),
-                                          ),
-                                        ],
-                                      ),
-                                    )
-                                  : SizedBox(
-                                      height: 22,
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          Text(
-                                            "Resend code in".translate(context),
-                                            style: regular3(context).copyWith(
-                                                color: notifires
-                                                    .getGrey2whiteColor),
-                                          ),
-                                          const SizedBox(
-                                            width: 10,
-                                          ),
-                                          Text('00:$_remainingTime',
-                                              style: regular2(context).copyWith(
-                                                color: themeColor,
-                                                fontSize: 16,
-                                              ))
-                                        ],
-                                      ),
-                                    ),
-                              const SizedBox(
-                                height: 80,
-                              ),
-                              CustomsButtons(
-                                  onPressed: () {
-                                    context
-                                        .read<EmailOtpCubit>()
-                                        .emailOtpVerifyForChangeEmail(
-                                            widget.email ?? "",
-                                            textEditingOtpController.text);
-                                  },
-                                  text: "Verify".translate(context),
-                                  textColor: blackColor,
-                                  backgroundColor: themeColor),
-                              const SizedBox(
-                                height: 60,
-                              ),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    "Try again".translate(context),
-                                    style: regular3(context).copyWith(
-                                        color: notifires.getGrey2whiteColor),
-                                  ),
-                                  const SizedBox(
-                                    width: 8,
-                                  ),
-                                  InkWell(
-                                      onTap: () {
-                                        // Navigator.pop(context);
-                                        Navigator.pop(context);
-                                      },
-                                      child: Text(
-                                        "Go Back".translate(context),
-                                        style: boldstyle(context)
-                                            .copyWith(color: themeColor),
-                                      )),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
+                                startResendTimer();
+
+                                _remainingTime = 15;
+                                _isResendEnabled = false;
+                              })),
                     ),
                   ),
                 ],

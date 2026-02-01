@@ -108,9 +108,9 @@ class SetCountryState extends Equatable {
 
 class SetCountryCubit extends Cubit<SetCountryState> {
   SetCountryCubit()
-      : super(const SetCountryState(
-          dialCode: "+91",
-          countryCode: "IN",
+      : super(SetCountryState(
+          dialCode: selectedCountry,
+          countryCode: defaultCountry,
         ));
 
   void setCountry({required String dialCode, required String countryCode}) {

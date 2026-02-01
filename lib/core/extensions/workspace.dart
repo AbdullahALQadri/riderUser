@@ -15,8 +15,8 @@ final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 String token = "";
 LoginModel? loginModel;
-String selectedCountry = "+91";
-String defaultCountry = "IN";
+String selectedCountry = "+964";
+String defaultCountry = "IQ";
 var loginWithSocialMedia = false;
 String bearerToken = box.get("bearerToken") ?? "";
 String myImage = "";
