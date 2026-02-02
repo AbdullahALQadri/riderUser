@@ -39,7 +39,7 @@
             android:value="2" />
         <meta-data
             android:name="com.mapbox.token"
-            android:value="MAPBOX_ACCESS_TOKEN_HERE"/>
+            android:value="YOUR_MAPBOX_TOKEN_HERE"/>
     </application>
 
     <queries>

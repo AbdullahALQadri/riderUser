@@ -58,6 +58,16 @@ class _SelectionVehicleScreenState extends State<SelectionVehicleScreen> {
 
   Future<void> _onMapCreated(MapboxMap mapboxMap) async {
     mapController = mapboxMap;
+
+    // Enable user location puck (blue dot)
+    mapboxMap.location.updateSettings(
+      LocationComponentSettings(
+        enabled: true,
+        pulsingEnabled: true,
+        puckBearingEnabled: true,
+      ),
+    );
+
     _pointAnnotationManager =
         await mapboxMap.annotations.createPointAnnotationManager();
     _polylineAnnotationManager =

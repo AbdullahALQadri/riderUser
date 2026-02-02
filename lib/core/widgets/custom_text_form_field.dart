@@ -6,6 +6,7 @@ import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
 import 'package:provider/provider.dart';
 import 'package:ride_on/core/utils/translate.dart';
+import 'package:ride_on/core/extensions/workspace.dart';
 import '../../core/utils/theme/project_color.dart';
 import '../../core/utils/theme/theme_style.dart';
 
@@ -297,7 +298,7 @@ class _IntelPhoneFieldRefState extends State<IntelPhoneFieldRefs> {
         ),
       ),
 
-      initialCountryCode: widget.defultcountry ?? "IN",
+      initialCountryCode: widget.defultcountry ?? defaultCountry,
     );
   }
 }

@@ -46,6 +46,18 @@ class PersistentGoogleMapState extends State<PersistentGoogleMap> {
         await mapboxMap.annotations.createPointAnnotationManager();
     _polylineAnnotationManager =
         await mapboxMap.annotations.createPolylineAnnotationManager();
+
+    // Enable user location puck (blue dot)
+    if (widget.myLocationEnabled) {
+      mapboxMap.location.updateSettings(
+        LocationComponentSettings(
+          enabled: true,
+          pulsingEnabled: true,
+          puckBearingEnabled: true,
+        ),
+      );
+    }
+
     widget.onMapCreated(mapboxMap);
     _syncAnnotations();
   }

@@ -119,6 +119,6 @@ class SetCountryCubit extends Cubit<SetCountryState> {
 
   void reset() {}
   void clear() {
-    emit(const SetCountryState(dialCode: "+91", countryCode: "IN"));
+    emit(SetCountryState(dialCode: selectedCountry, countryCode: defaultCountry));
   }
 }
