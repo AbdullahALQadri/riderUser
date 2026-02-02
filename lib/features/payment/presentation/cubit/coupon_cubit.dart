@@ -1,77 +1,85 @@
-import 'package:flutter/material.dart';
+import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:ride_on/features/payment/data/payment_repository.dart';
+import 'package:ride_on/core/types/result.dart';
 import 'package:ride_on/features/booking/domain/entities/get_item_price.dart';
+import 'package:ride_on/features/payment/domain/usecases/apply_coupon_use_case.dart';
 
-abstract class PaymentCouponState {}
+abstract class PaymentCouponState extends Equatable {
+  @override
+  List<Object?> get props => [];
+}
 
 class CouponInitialState extends PaymentCouponState {}
 
 class CouponLoadingState extends PaymentCouponState {}
 
 class CouponSuccessState extends PaymentCouponState {
-  GetItemPrice? getItemPriceData;
+  final GetItemPrice? getItemPriceData;
 
   CouponSuccessState({this.getItemPriceData});
 
+  @override
   List<Object?> get props => [getItemPriceData];
 }
 
 class CouponFailedState extends PaymentCouponState {
   final String message;
   CouponFailedState(this.message);
+
+  @override
+  List<Object?> get props => [message];
 }
 
 class CouponRemoveState extends PaymentCouponState {
   final String message;
   CouponRemoveState(this.message);
+
+  @override
+  List<Object?> get props => [message];
 }
 
-/// ----------------------
-/// PAYMENT COUPON CUBIT
-/// ----------------------
 class CouponCubit extends Cubit<PaymentCouponState> {
-  PaymentRepository paymentRepository;
-  CouponCubit(this.paymentRepository) : super(CouponInitialState());
+  final ApplyCouponUseCase _applyCouponUseCase;
+
+  CouponCubit(this._applyCouponUseCase) : super(CouponInitialState());
+
   Future<void> applyCoupon({
     required Map<String, dynamic> postData,
-    required BuildContext context,
   }) async {
     try {
       emit(CouponLoadingState());
-      final response = await paymentRepository.applyCoupon(postData: postData);
-      if (response["status"] == 200) {
-        GetItemPrice getItemPrice = GetItemPrice.fromJson(response);
+      final result = await _applyCouponUseCase(postData);
 
-        emit(CouponSuccessState(getItemPriceData: getItemPrice));
-      } else {
-        emit(CouponFailedState(response["error"]));
+      switch (result) {
+        case Success(:final data):
+          emit(CouponSuccessState(
+              getItemPriceData: GetItemPrice.fromJson(data)));
+        case Failure(:final exception):
+          emit(CouponFailedState(exception.message));
       }
     } catch (error) {
-      emit(CouponFailedState("$error"));
+      emit(CouponFailedState('$error'));
     }
   }
 
   Future<void> removeCoupon({
     required Map<String, dynamic> postData,
-    required BuildContext context,
   }) async {
     try {
       emit(CouponLoadingState());
-      final response = await paymentRepository.applyCoupon(postData: postData);
-      if (response["status"] == 200) {
-        emit(CouponRemoveState(""));
-      } else {
-        emit(CouponFailedState(response["error"]));
+      final result = await _applyCouponUseCase(postData);
+
+      switch (result) {
+        case Success():
+          emit(CouponRemoveState(''));
+        case Failure(:final exception):
+          emit(CouponFailedState(exception.message));
       }
     } catch (error) {
-      emit(CouponFailedState("$error"));
+      emit(CouponFailedState('$error'));
     }
   }
 
-  /// Apply Coupon
-
-  /// Reset state after success/failure
   void resetCoupon() {
     emit(CouponInitialState());
   }

@@ -46,6 +46,8 @@ Widget signUpForm(
         },
         inputAlignment: TextAlign.start,
         txt: "Name".translate(context),
+        textInputAction: TextInputAction.next,
+        onFieldSubmitted: (_) => FocusScope.of(context).nextFocus(),
         icons: Icon(
           Icons.person_2_outlined,
           color: blackColor,
@@ -98,6 +100,8 @@ Widget signUpForm(
         },
         inputAlignment: TextAlign.start,
         txt: "Email".translate(context),
+        textInputAction: TextInputAction.done,
+        onFieldSubmitted: (_) => FocusScope.of(context).unfocus(),
         icons: Icon(
           Icons.mail_outline_outlined,
           color: blackColor,
@@ -183,7 +187,6 @@ Widget signUpForm(
                 return;
               }
               context.read<AuthSignUpCubit>().signUp(
-                    context: context,
                     name: firstNmae.text,
                     phoneCountry: context
                             .read<SetCountryCubit>()
@@ -236,14 +239,14 @@ Widget signUpForm(
             loginWithOtherButton(
                 icon: SvgPicture.asset("assets/images/google_icon.svg"),
                 onTap: () {
-                  context.read<GoogleLoginCubit>().googleLogin(context);
+                  context.read<GoogleLoginCubit>().googleLogin();
                 }),
             if (Platform.isIOS) const SizedBox(width: 25),
             if (Platform.isIOS)
               loginWithOtherButton(
                   icon: SvgPicture.asset("assets/images/apple_icon.svg"),
                   onTap: () {
-                    context.read<AppleLoginCubit>().appleLogin(context);
+                    context.read<AppleLoginCubit>().appleLogin();
                   })
           ],
         ),

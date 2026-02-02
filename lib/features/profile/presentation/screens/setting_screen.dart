@@ -5,7 +5,8 @@ import 'package:ride_on/core/utils/common_widget.dart';
 import 'package:ride_on/core/utils/theme/project_color.dart';
 import 'package:ride_on/core/utils/theme/theme_style.dart';
 import 'package:ride_on/core/utils/translate.dart';
-import 'package:ride_on/shared/data_store.dart';
+import 'package:ride_on/core/di/injection_container.dart';
+import 'package:ride_on/core/storage/storage_service.dart';
 
 class SettingScreen extends StatefulWidget {
   const SettingScreen({super.key});
@@ -15,7 +16,7 @@ class SettingScreen extends StatefulWidget {
 }
 
 class _SettingScreenState extends State<SettingScreen> {
-  bool isdark = box.get("getDarkValue") ?? false;
+  bool isdark = sl<StorageService>().get("getDarkValue") ?? false;
 
   bool darkMode = true;
   @override

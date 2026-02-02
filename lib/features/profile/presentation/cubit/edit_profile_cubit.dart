@@ -1,9 +1,11 @@
 import 'package:ride_on/features/auth/domain/entities/login_data.dart';
+import 'package:ride_on/core/types/result.dart';
 
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../data/profile_repository.dart';
+import 'package:ride_on/features/profile/domain/usecases/edit_profile_use_case.dart';
+import 'package:ride_on/features/profile/domain/usecases/upload_image_use_case.dart';
 
 abstract class UpdateProfileState extends Equatable {
   @override
@@ -39,24 +41,26 @@ class UpdateProfileImageSuccess extends UpdateProfileState {
 }
 
 class UpdateProfileCubit extends Cubit<UpdateProfileState> {
-  final ProfileRepository repository;
+  final EditProfileUseCase _editProfileUseCase;
+  final UploadImageUseCase _uploadImageUseCase;
 
-  UpdateProfileCubit(this.repository) : super(UpdateProfileInitial());
+  UpdateProfileCubit(this._editProfileUseCase, this._uploadImageUseCase)
+      : super(UpdateProfileInitial());
 
   Future<void> updateProfileMethod(
       {required Map<String, dynamic> postData}) async {
     try {
       emit(UpdateProfileLoading());
-      final response = await repository.editProfile(postData: postData);
+      final result = await _editProfileUseCase(postData);
 
-      if (response["status"] == 200) {
-        LoginModel loginModel = LoginModel.fromJson(response);
-        emit(UpdateProfileSuccess(loginModel));
-      } else {
-        emit(UpdateProfileFailed(response["error"]));
+      switch (result) {
+        case Success(:final data):
+          emit(UpdateProfileSuccess(data));
+        case Failure(:final exception):
+          emit(UpdateProfileFailed(exception.message));
       }
     } catch (e) {
-      emit(UpdateProfileFailed("something went wrong"));
+      emit(UpdateProfileFailed('Something went wrong'));
     }
   }
 
@@ -64,15 +68,17 @@ class UpdateProfileCubit extends Cubit<UpdateProfileState> {
       {required Map<String, dynamic> postData}) async {
     try {
       emit(UpdateProfileLoading());
-      final response = await repository.uploadProfileImage(postData: postData);
+      final result = await _uploadImageUseCase(postData);
 
-      if (response["status"] == 200) {
-        emit(UpdateProfileImageSuccess(response["data"]["profile_image_url"]));
-      } else {
-        emit(UpdateProfileFailed(response["error"]));
+      switch (result) {
+        case Success(:final data):
+          emit(UpdateProfileImageSuccess(
+              data['data']?['profile_image_url']?.toString() ?? ''));
+        case Failure(:final exception):
+          emit(UpdateProfileFailed(exception.message));
       }
     } catch (e) {
-      emit(UpdateProfileFailed("something went wrong"));
+      emit(UpdateProfileFailed('Something went wrong'));
     }
   }
 
@@ -82,61 +88,61 @@ class UpdateProfileCubit extends Cubit<UpdateProfileState> {
 }
 
 class NameCubit extends Cubit<String> {
-  NameCubit() : super("");
+  NameCubit() : super('');
 
   void updateName(String newName) {
     emit(newName);
   }
 
   void removeName() {
-    emit("");
+    emit('');
   }
 }
 
 class GenderCubit extends Cubit<String> {
-  GenderCubit() : super("");
+  GenderCubit() : super('');
 
   void genderUpdate({String? gender}) {
     emit(gender!);
   }
 
   void genderResetState() {
-    emit("");
+    emit('');
   }
 }
 
 class EmailCubit extends Cubit<String> {
-  EmailCubit() : super("");
+  EmailCubit() : super('');
 
   void updateEmail(String newEmail) {
     emit(newEmail);
   }
 
   void emailReset() {
-    emit("");
+    emit('');
   }
 }
 
 class MyImageCubit extends Cubit<String> {
-  MyImageCubit() : super("");
+  MyImageCubit() : super('');
 
   void updateMyImage(String newImage) {
     emit(newImage);
   }
 
   void imageReset() {
-    emit("");
+    emit('');
   }
 }
 
 class PhoneCubit extends Cubit<String> {
-  PhoneCubit() : super("");
+  PhoneCubit() : super('');
 
   void updatePhone(String newPhone) {
     emit(newPhone);
   }
 
   void phoneReset() {
-    emit("");
+    emit('');
   }
 }

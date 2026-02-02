@@ -1,12 +1,13 @@
 import 'dart:convert';
-import 'package:ride_on/features/auth/domain/entities/login_data.dart';
-import 'package:ride_on/features/auth/data/repositories/auth_repository.dart';
-import 'package:ride_on/core/extensions/workspace.dart';
+
 import 'package:equatable/equatable.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:ride_on/features/booking/presentation/cubit/book_ride_cubit.dart';
-import 'package:ride_on/shared/data_store.dart';
+import 'package:ride_on/core/session/session_manager.dart';
+import 'package:ride_on/core/storage/storage_service.dart';
+import 'package:ride_on/core/types/result.dart';
+import 'package:ride_on/features/auth/domain/entities/login_data.dart';
+import 'package:ride_on/features/auth/domain/usecases/change_phone_use_case.dart';
+import 'package:ride_on/features/auth/domain/usecases/verify_otp_use_case.dart';
 
 abstract class OtpVerifyState extends Equatable {
   @override
@@ -33,73 +34,85 @@ class OtpFailure extends OtpVerifyState {
 }
 
 class AuthOtpVerifyCubit extends Cubit<OtpVerifyState> {
-  final AuthRepository authRepository;
+  final VerifyOtpUseCase _verifyOtpUseCase;
+  final ConfirmPhoneChangeUseCase _confirmPhoneChangeUseCase;
+  final SessionManager _sessionManager;
+  final StorageService _storage;
 
-  AuthOtpVerifyCubit(this.authRepository) : super(OtpInitial());
+  AuthOtpVerifyCubit(
+    this._verifyOtpUseCase,
+    this._confirmPhoneChangeUseCase,
+    this._sessionManager,
+    this._storage,
+  ) : super(OtpInitial());
 
-  Future<void> otpVerification(
-      {BuildContext? context,
-      String? phone,
-      String? otpValue,
-      String? countryCode,
-      String? email,
-      String? resetToken,
-      String? defaultCountry,
-      bool? changeEmail,
-      bool? changeMobile,
-      bool? loginWithGoogle}) async {
+  Future<void> otpVerification({
+    required String phone,
+    required String otpValue,
+    required String countryCode,
+    String? email,
+    String? resetToken,
+    String? defaultCountry,
+    bool changeMobile = false,
+    bool loginWithGoogle = false,
+  }) async {
     try {
       emit(OtpLoading());
 
-      if (changeMobile == true || loginWithGoogle == true) {
-        final response = await authRepository.forChangePhoneNumber(
+      if (changeMobile || loginWithGoogle) {
+        final result = await _confirmPhoneChangeUseCase(
+          ConfirmPhoneChangeParams(
             number: phone,
-            cuntryCode: countryCode,
+            countryCode: countryCode,
             otp: otpValue,
-            defaultCountry: defaultCountry);
-        if (response['status'] == 200) {
-          loginModel = LoginModel.fromJson(response);
-          UserData userObj = UserData();
-          userObj.saveLoginData("UserData", jsonEncode(response));
-          emit(OtpSuccess(LoginModel.fromJson(response),
-              successMessage: response["message"]));
-        } else {
-          emit(OtpFailure(response['error']));
-        }
+            defaultCountry: defaultCountry ?? '',
+          ),
+        );
+        _handleResult(result);
       } else {
-        final response = await authRepository.otpVerify(
+        final result = await _verifyOtpUseCase(
+          VerifyOtpParams(
             phone: phone,
             otpValue: otpValue,
             countryCode: countryCode,
             email: email,
-            resetToken: otpValue,
-            changeEmail: changeEmail,
-            changeMobile: changeMobile,
-            defaultCountry: defaultCountry);
+            resetToken: resetToken,
+            defaultCountry: defaultCountry,
+          ),
+        );
 
-        if (response["status"] == 200) {
-          box.put('Remember', true);
-          box.put('Firstuser', true);
-          loginModel = LoginModel.fromJson(response);
-          context?.read<BookRideRealTimeDataBaseCubit>().updateUserDetails(
-              userName: loginModel!.data!.firstName,
-              userPhoneNumber:
-                  "${loginModel!.data!.phoneCountry} ${loginModel!.data!.phone}",
-              userId: loginModel!.data!.id!.toInt());
+        switch (result) {
+          case Success(:final data):
+            await _storage.putBool('Remember', true);
+            await _storage.putBool('Firstuser', true);
 
-          UserData userObj = UserData();
+            _sessionManager.setSession(
+              userToken: data.data?.token ?? '',
+              bearerToken: _sessionManager.bearerToken,
+              user: data,
+            );
 
-          userObj.saveLoginData("UserData", jsonEncode(response));
-          emit(
-            OtpSuccess(LoginModel.fromJson(response),
-                successMessage: response["message"]),
-          );
-        } else {
-          emit(OtpFailure(response['error']));
+            await _storage.putString(
+                'UserData', jsonEncode(data.toJson()));
+
+            emit(OtpSuccess(data, successMessage: data.message));
+          case Failure(:final exception):
+            emit(OtpFailure(exception.message));
         }
       }
     } catch (e) {
-      emit(OtpFailure("Something went wrong $e"));
+      emit(OtpFailure('Something went wrong: $e'));
+    }
+  }
+
+  void _handleResult(Result<LoginModel> result) {
+    switch (result) {
+      case Success(:final data):
+        _sessionManager.setLoginModel(data);
+        _storage.putString('UserData', jsonEncode(data.toJson()));
+        emit(OtpSuccess(data, successMessage: data.message));
+      case Failure(:final exception):
+        emit(OtpFailure(exception.message));
     }
   }
 

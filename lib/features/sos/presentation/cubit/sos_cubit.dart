@@ -1,10 +1,14 @@
-import 'package:flutter/cupertino.dart';
+import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:ride_on/features/sos/domain/sos_data.dart';
+import 'package:ride_on/core/types/result.dart';
+import 'package:ride_on/core/types/use_case.dart';
+import 'package:ride_on/features/sos/domain/usecases/get_sos_use_case.dart';
+import 'package:ride_on/features/sos/domain/entities/sos_data.dart';
 
-import '../../../profile/data/profile_repository.dart';
-
-abstract class SosState {}
+abstract class SosState extends Equatable {
+  @override
+  List<Object?> get props => [];
+}
 
 class SosInitial extends SosState {}
 
@@ -13,30 +17,34 @@ class SosLoading extends SosState {}
 class SosSuccess extends SosState {
   final SosData sosData;
   SosSuccess(this.sosData);
+
+  @override
+  List<Object?> get props => [sosData];
 }
 
 class SosFailed extends SosState {
   final String error;
   SosFailed(this.error);
+
+  @override
+  List<Object?> get props => [error];
 }
 
 class SosCubit extends Cubit<SosState> {
-  final ProfileRepository userProfileRepository;
+  final GetSosUseCase _getSosUseCase;
 
-  SosCubit(this.userProfileRepository) : super(SosInitial());
+  SosCubit(this._getSosUseCase) : super(SosInitial());
 
-  Future<void> getSosList(BuildContext context) async {
+  Future<void> getSosList() async {
     emit(SosLoading());
     try {
-      final response = await userProfileRepository.getSosData(postData: {});
+      final result = await _getSosUseCase(const NoParams());
 
-      if (response["status"] == 200) {
-        /// Fix: send ONLY response["data"] into SosData
-        SosData sosData = SosData.fromJson(response["data"]);
-
-        emit(SosSuccess(sosData));
-      } else {
-        emit(SosFailed(response["error"] ?? "Something went wrong"));
+      switch (result) {
+        case Success(:final data):
+          emit(SosSuccess(data));
+        case Failure(:final exception):
+          emit(SosFailed(exception.message));
       }
     } catch (e) {
       emit(SosFailed(e.toString()));

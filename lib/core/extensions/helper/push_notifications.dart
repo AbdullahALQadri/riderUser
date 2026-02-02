@@ -7,9 +7,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:onesignal_flutter/onesignal_flutter.dart';
 import '../../services/config.dart';
+import 'package:ride_on/core/di/injection_container.dart';
+import 'package:ride_on/core/network/api_client.dart';
 import '../../utils/common_widget.dart';
 import '../workspace.dart';
- import '../../services/http.dart';
 
 late AndroidNotificationChannel channel;
 bool isFlutterLocalNotificationsInitialized = false;
@@ -133,10 +134,9 @@ Future<void> getFCMToken() async {
   try {
     var fcmToken = await FirebaseMessaging.instance.getToken();
     if (fcmToken != null) {
-  await httpPost(
+  await sl<ApiClient>().post(
         Config.fcmUpdate,
-        {"fcm": fcmToken, "player_id": oneSignalPlayerId??""},
-        context: navigatorKey.currentContext!,
+        {"fcm": fcmToken, "player_id": oneSignalPlayerId ?? ""},
       );
 
       await OneSignal.login(fcmToken);

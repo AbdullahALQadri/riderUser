@@ -102,7 +102,6 @@ Widget loginForm(
                 return;
               }
               context.read<AuthLoginCubit>().login(
-                  context: context,
                   phoneCountry: context
                           .read<SetCountryCubit>()
                           .state
@@ -150,14 +149,14 @@ Widget loginForm(
             loginWithOtherButton(
                 icon: SvgPicture.asset("assets/images/google_icon.svg"),
                 onTap: () {
-                  context.read<GoogleLoginCubit>().googleLogin(context);
+                  context.read<GoogleLoginCubit>().googleLogin();
                 }),
             if (Platform.isIOS) const SizedBox(width: 25),
             if (Platform.isIOS)
               loginWithOtherButton(
                   icon: SvgPicture.asset("assets/images/apple_icon.svg"),
                   onTap: () {
-                    context.read<AppleLoginCubit>().appleLogin(context);
+                    context.read<AppleLoginCubit>().appleLogin();
                   })
           ],
         ),

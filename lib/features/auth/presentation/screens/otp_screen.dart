@@ -208,7 +208,6 @@ class _OtpScreenState extends State<OtpScreen> {
                                           context
                                               .read<AuthUserAuthenticateCubit>()
                                               .userAuthenticate(
-                                                  context: context,
                                                   phoneNumber: widget.number!,
                                                   phoneCountry: widget
                                                           .countryCode!
@@ -222,8 +221,7 @@ class _OtpScreenState extends State<OtpScreen> {
                                           context
                                               .read<AuthOtpVerifyCubit>()
                                               .otpVerification(
-                                                  context: context,
-                                                  phone: widget.number,
+                                                  phone: widget.number ?? '',
                                                   otpValue:
                                                       textEditingOtpController
                                                           .text,
@@ -233,14 +231,12 @@ class _OtpScreenState extends State<OtpScreen> {
                                                       ? widget.countryCode!
                                                       : "+${widget.countryCode!}",
                                                   email: widget.email,
-                                                  changeEmail:
-                                                      widget.changeEmail,
                                                   changeMobile:
-                                                      widget.changeMobile,
+                                                      widget.changeMobile ?? false,
                                                   defaultCountry:
                                                       widget.defaultCountry,
                                                   loginWithGoogle: widget
-                                                      .loginWithSocialMedia);
+                                                      .loginWithSocialMedia ?? false);
                                         }
                                       }
                                     },
@@ -253,7 +249,7 @@ class _OtpScreenState extends State<OtpScreen> {
                                       context
                                           .read<AuthResendOtpCubit>()
                                           .resendOtp(
-                                            phone: widget.number,
+                                            phone: widget.number ?? '',
                                             phoneCountry: widget.countryCode!
                                                     .startsWith("+")
                                                 ? widget.countryCode!

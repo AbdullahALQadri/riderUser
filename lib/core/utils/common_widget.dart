@@ -11,10 +11,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
-import 'package:hive/hive.dart';
 import 'package:provider/provider.dart';
 import 'package:ride_on/features/auth/presentation/screens/login_screen.dart';
-import 'package:ride_on/shared/data_store.dart';
+import 'package:ride_on/core/di/injection_container.dart';
+import 'package:ride_on/core/storage/storage_service.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:ride_on/core/utils/theme/project_color.dart';
 import 'package:ride_on/core/utils/theme/theme_style.dart';
@@ -535,15 +535,14 @@ Future<Uint8List> createCustomMarkerImage(String imageUrl) async {
 }
 
 logout(BuildContext context) async {
-  var boxs = await Hive.openBox('appBox');
-  await boxs.clear();
+  await sl<StorageService>().clearAll();
 
-  box.delete('HomeData');
+  sl<StorageService>().remove('HomeData');
   appLocale = const Locale('en');
   context.read<LanguageCubit>().loadCurrentLanguage();
   bool defaultDarkMode = false;
 
-  box.put("getDarkValue", defaultDarkMode);
+  sl<StorageService>().put("getDarkValue", defaultDarkMode);
   notifires.setIsDark = defaultDarkMode;
   token = "";
   Navigator.pushAndRemoveUntil(
@@ -1320,7 +1319,7 @@ class DeleteConfirmationDialogs extends StatelessWidget {
                       onPressed: () {
                         context
                             .read<DeleteAccountCubit>()
-                            .deleteAccount(context);
+                            .deleteAccount();
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: themeColor,

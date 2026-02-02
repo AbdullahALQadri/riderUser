@@ -1,19 +1,12 @@
-// ignore_for_file: depend_on_referenced_packages
-
-import 'dart:async';
-import 'dart:math';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:geoflutterfire_plus/geoflutterfire_plus.dart';
 import 'package:ride_on/core/models/map_data.dart';
 import 'dart:ui' as ui;
-import 'package:ride_on/core/extensions/workspace.dart';
-import 'package:ride_on/core/services/mapbox_service.dart';
+import 'package:ride_on/core/storage/storage_service.dart';
+import 'package:ride_on/features/home/domain/repositories/i_home_repository.dart';
 import 'package:ride_on/features/vehicle/presentation/cubit/general_cubit.dart';
-import 'package:ride_on/shared/data_store.dart';
 
 abstract class DriverNearByState extends Equatable {
   @override
@@ -52,173 +45,52 @@ class DriverError extends DriverNearByState {
 }
 
 class DriverNearByCubit extends Cubit<DriverNearByState> {
-  DriverNearByCubit() : super(DriverInitial());
+  final IHomeRepository _repository;
+  final StorageService _storage;
 
-  final FirebaseFirestore firestore = FirebaseFirestore.instance;
+  DriverNearByCubit(this._repository, this._storage) : super(DriverInitial());
 
-  Future<void> getNearbyDrivers(
-      {double? pickupLat,
-      double? pickupLng,
-      String? vehicleTypeId,
-      double? distance,
-      bool? checkRestart}) async {
+  Future<void> getNearbyDrivers({
+    double? pickupLat,
+    double? pickupLng,
+    String? vehicleTypeId,
+    double? distance,
+    bool? checkRestart,
+  }) async {
     emit(DriverLoading());
-    final rideId = box.get("rideId");
+    final rideId = _storage.getString("rideId");
 
     try {
-      double degreesToRadians(double degrees) {
-        return degrees * pi / 180;
-      }
-
-      double calculateDistance(
-          double lat1, double lon1, double lat2, double lon2) {
-        const double earthRadius = 6371.0;
-
-        final double dLat = degreesToRadians(lat2 - lat1);
-        final double dLon = degreesToRadians(lon2 - lon1);
-
-        final double a = sin(dLat / 2) * sin(dLat / 2) +
-            cos(degreesToRadians(lat1)) *
-                cos(degreesToRadians(lat2)) *
-                sin(dLon / 2) *
-                sin(dLon / 2);
-
-        final double c = 2 * atan2(sqrt(a), sqrt(1 - a));
-
-        return earthRadius * c;
-      }
-
-      final collectionRef = firestore.collection('drivers');
-      final center = GeoFirePoint(GeoPoint(
-        pickupLat ?? 0.0,
-        pickupLng ?? 0.0,
-      ));
-
-      final geoCollection = GeoCollectionReference(collectionRef);
-
-      final docs = await geoCollection.fetchWithin(
-        center: center,
-        radiusInKm: distance ?? 15.0,
-        field: 'geo',
-        geopointFrom: (data) {
-          final geo = data['geo'] as Map<String, dynamic>?;
-          return geo?['geopoint'] as GeoPoint;
-        },
-        strictMode: true,
-        queryBuilder: (query) => query
-            .where('driverStatus', isEqualTo: 'active')
-            .where("docApprovedStatus", isEqualTo: 'approved')
-            .where("itemTypeId", isEqualTo: vehicleTypeId)
-            .where("rideStatus", isEqualTo: 'available'),
+      final drivers = await _repository.getNearbyDrivers(
+        latitude: pickupLat ?? 0.0,
+        longitude: pickupLng ?? 0.0,
+        radiusKm: distance ?? 15.0,
+        itemTypeId: vehicleTypeId ?? '0',
+        rideId: rideId,
       );
 
-      final nearbyDrivers = docs
-          .map((doc) {
-            final data = doc.data();
-            if (data == null) return null;
-
-            final geoData = data['geo'] as Map<String, dynamic>?;
-            final geopoint = geoData?['geopoint'] as GeoPoint?;
-            final rejectedRides =
-                data['rejected_rides'] as List<dynamic>? ?? [];
-            final timestamp = data['timestamp'];
-
-            if (rejectedRides.contains(rideId)) {
-              return null;
-            }
-
-            final context = navigatorKey.currentContext;
-            if (context != null) {
-              final lastActiveState = context.read<LastActiveApp>().state.value;
-
-              if (lastActiveState != null &&
-                  lastActiveState.toString() != "0" &&
-                  lastActiveState.toString().isNotEmpty) {
-                debugPrint('Using Last active: $lastActiveState');
-
-                if (timestamp is Timestamp) {
-                  final lastUpdate = timestamp.toDate();
-                  final now = DateTime.now();
-                  final difference = now.difference(lastUpdate).inMinutes;
-
-                  if (difference > 20) {
-                    debugPrint(
-                        "Driver ${doc.id} removed: last update $difference min ago");
-                    return null;
-                  }
-                } else {
-                  debugPrint(
-                      "Driver ${doc.id} removed: no valid timestamp found");
-                  return null;
-                }
-              } else {
-                debugPrint(
-                    "Driver ${doc.id} skipped: LastActiveApp is empty or 0");
-              }
-            } else {
-              debugPrint("No valid context found — skipping driver ${doc.id}");
-            }
-
-            if (geopoint != null) {
-              final distanceInKm = calculateDistance(
-                pickupLat ?? 0.0,
-                pickupLng ?? 0.0,
-                geopoint.latitude,
-                geopoint.longitude,
-              );
-
-              return {
-                'id': doc.id,
-                'latitude': geopoint.latitude,
-                'longitude': geopoint.longitude,
-                'distance': distanceInKm,
-                ...data,
-              };
-            }
-
-            return null;
-          })
-          .whereType<Map<String, dynamic>>()
+      final nearestDrivers = drivers
+          .map((driver) => driver.toJson())
           .toList();
 
-      nearbyDrivers.sort((a, b) {
-        final distanceA = a['distance'] as double;
-        final distanceB = b['distance'] as double;
-        return distanceA.compareTo(distanceB);
-      });
-      final nearestDrivers = nearbyDrivers.take(20).toList();
+      final context = WidgetsBinding.instance.rootElement;
+      final useMatrixFiltering = context != null &&
+          _readCubitValue<UseGoogleSourceDestination>(context) == "1";
 
-      debugPrint('Nearest 20 Drivers: ${nearestDrivers.length}');
-      debugPrint('all nearbyDrivers ${nearbyDrivers.length}');
-
-      if (navigatorKey.currentContext!
-              .read<UseGoogleSourceDestination>()
-              .state
-              .value ==
-          "1") {
+      if (useMatrixFiltering && nearestDrivers.isNotEmpty) {
         List<Map<String, dynamic>> finalFilteredDrivers = [];
 
-        List<List<Map<String, dynamic>>> chunkDrivers(
-            List<Map<String, dynamic>> list, int chunkSize) {
-          List<List<Map<String, dynamic>>> chunks = [];
-          for (var i = 0; i < list.length; i += chunkSize) {
-            chunks.add(list.sublist(
-                i, i + chunkSize > list.length ? list.length : i + chunkSize));
-          }
-          return chunks;
-        }
-
-        final driverChunks = chunkDrivers(nearestDrivers, 25);
+        final driverChunks = _chunkList(nearestDrivers, 25);
 
         final futures = driverChunks.map((chunk) async {
           final origins = chunk
               .map((driver) => [
-                    driver['latitude'] as double,
-                    driver['longitude'] as double,
+                    (driver['latitude'] as double?) ?? 0.0,
+                    (driver['longitude'] as double?) ?? 0.0,
                   ])
               .toList();
 
-          final results = await MapboxService().getMatrix(
+          final results = await _repository.getMatrix(
             origins: origins,
             destinations: [
               [pickupLat ?? 0.0, pickupLng ?? 0.0]
@@ -227,7 +99,8 @@ class DriverNearByCubit extends Cubit<DriverNearByState> {
 
           List<Map<String, dynamic>> filtered = [];
           for (int i = 0; i < chunk.length && i < results.length; i++) {
-            final distanceKm = results[i].distanceMeters / 1000;
+            final distanceKm =
+                (results[i]['distanceMeters'] ?? 0.0) / 1000;
             if (distanceKm <= (distance ?? 15.0)) {
               filtered.add(chunk[i]);
             }
@@ -236,7 +109,6 @@ class DriverNearByCubit extends Cubit<DriverNearByState> {
         }).toList();
 
         final results = await Future.wait(futures);
-
         for (var list in results) {
           finalFilteredDrivers.addAll(list);
         }
@@ -256,6 +128,24 @@ class DriverNearByCubit extends Cubit<DriverNearByState> {
       emit(DriverError(e.toString()));
       debugPrint("Error fetching nearby drivers (once): $e");
     }
+  }
+
+  String? _readCubitValue<T extends Cubit<SimpleState<String?>>>(
+      BuildContext context) {
+    try {
+      return context.read<T>().state.value;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  List<List<T>> _chunkList<T>(List<T> list, int chunkSize) {
+    List<List<T>> chunks = [];
+    for (var i = 0; i < list.length; i += chunkSize) {
+      chunks.add(list.sublist(
+          i, i + chunkSize > list.length ? list.length : i + chunkSize));
+    }
+    return chunks;
   }
 
   resetNearByDriverState() {
@@ -383,7 +273,9 @@ class GetPolylineUpdatedError extends GetPolylineState {
 }
 
 class GetPolylineCubit extends Cubit<GetPolylineState> {
-  GetPolylineCubit() : super(GetPolylineInitial());
+  final IHomeRepository _repository;
+
+  GetPolylineCubit(this._repository) : super(GetPolylineInitial());
 
   final Map<String, MapPolylineData> _polylines = {};
 
@@ -405,14 +297,17 @@ class GetPolylineCubit extends Cubit<GetPolylineState> {
 
       emit(GetPolylineLoading(_polylines.values.toSet()));
 
-      final result = await MapboxService().getDirections(
-        sourceLat: sourcelat,
-        sourceLng: sourcelng,
+      final result = await _repository.getRouteDirections(
+        originLat: sourcelat,
+        originLng: sourcelng,
         destLat: destinationlat,
         destLng: destinationlng,
+        mode: 'driving',
       );
 
-      if (result != null) {
+      final coordinates = result['coordinates'] as List?;
+
+      if (coordinates != null && coordinates.isNotEmpty) {
         final polylineId =
             isPickupRoute ? "DriverPickupToUser" : "DriverDropoffToUser";
 
@@ -423,7 +318,7 @@ class GetPolylineCubit extends Cubit<GetPolylineState> {
 
         _polylines[polylineId] = MapPolylineData(
           id: polylineId,
-          points: result.coordinates,
+          points: coordinates.cast<List<double>>(),
           color: isPickupRoute ? Colors.blue : Colors.green,
           width: 5,
         );

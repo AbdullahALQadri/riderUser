@@ -1,28 +1,58 @@
+import 'dart:convert';
+
 import 'package:ride_on/app/app_localizations.dart';
 import 'package:ride_on/app/register_cubits.dart';
+import 'package:ride_on/core/di/injection_container.dart';
+import 'package:ride_on/core/network/session_expiry_handler.dart';
+import 'package:ride_on/core/security/device_security_service.dart';
+import 'package:ride_on/core/security/security_warning_dialog.dart';
+import 'package:ride_on/core/services/config.dart';
 import 'package:ride_on/core/services/mapbox_service.dart';
+import 'package:ride_on/core/session/session_manager.dart';
+import 'package:ride_on/core/utils/common_widget.dart';
+import 'package:ride_on/features/auth/presentation/screens/login_screen.dart';
 import 'package:ride_on/features/auth/presentation/screens/splash/initial_screen.dart';
 import 'package:ride_on/features/onBoarding/presentation/cubit/localizations_cubit.dart';
 import 'package:ride_on/core/extensions/workspace.dart';
 import 'package:bot_toast/bot_toast.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart' hide Size;
 import 'package:provider/provider.dart';
+
+import 'app/route_settings.dart';
 import 'core/extensions/helper/push_notifications.dart';
 import 'core/utils/theme/project_color.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
+
+  // Initialize Hive with encrypted appBox
   await Hive.initFlutter();
-  await Hive.openBox('appBox');
+  await _openEncryptedAppBox();
   await Hive.openBox('lanBox');
+
+  // Fail early if SECRET_KEY was not provided at build time.
+  if (!kDebugMode && Config.secretKey.isEmpty) {
+    throw StateError(
+      'SECRET_KEY must be provided via --dart-define=SECRET_KEY=xxx for release builds.',
+    );
+  }
+
+  // Initialize dependency injection
+  await initDependencies();
+
+  // Load session from encrypted storage into SessionManager
+  await sl<SessionManager>().loadFromStorage();
+
   await initializeNotifications();
   await setupOneSignal();
 
@@ -33,10 +63,18 @@ void main() async {
   } catch (e) {
     debugPrint('Failed to initialize Mapbox token: $e');
   }
+
   SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
   ]);
-  FlutterError.onError = (FlutterErrorDetails details) {};
+
+  // Log Flutter errors instead of silently swallowing them.
+  FlutterError.onError = (FlutterErrorDetails details) {
+    if (kDebugMode) {
+      FlutterError.dumpErrorToConsole(details);
+    }
+  };
+
   runApp(
     MultiBlocProvider(
       providers: [
@@ -58,6 +96,7 @@ void main() async {
             }
             return MaterialApp(
               navigatorKey: navigatorKey,
+              navigatorObservers: [BotToastNavigatorObserver()],
               builder: BotToastInit(),
               theme: ThemeData(
                 fontFamily: 'Gilroy Regular',
@@ -74,11 +113,107 @@ void main() async {
                 GlobalCupertinoLocalizations.delegate,
               ],
               debugShowCheckedModeBanner: false,
-              home: const InitialScreen(),
+              home: const _SecurityGate(),
             );
           });
         },
       ),
     ),
   );
+
+  // Register the session expiry handler now that navigatorKey is available.
+  registerSessionExpiryHandler(_AppSessionExpiryHandler());
+}
+
+/// Opens the appBox with AES encryption.
+/// On first install, generates a new key and stores it in secure storage.
+/// If upgrading from unencrypted box, deletes old data and re-creates.
+Future<void> _openEncryptedAppBox() async {
+  const secureStorage = FlutterSecureStorage();
+  String? encodedKey = await secureStorage.read(key: 'hive_encryption_key');
+
+  if (encodedKey == null) {
+    final key = Hive.generateSecureKey();
+    encodedKey = base64UrlEncode(key);
+    await secureStorage.write(key: 'hive_encryption_key', value: encodedKey);
+  }
+
+  final encryptionKey = base64Url.decode(encodedKey);
+  final cipher = HiveAesCipher(encryptionKey);
+
+  try {
+    await Hive.openBox('appBox', encryptionCipher: cipher);
+  } catch (_) {
+    // Migration: old unencrypted box — delete and recreate encrypted.
+    // User will need to re-login after this one-time upgrade.
+    await Hive.deleteBoxFromDisk('appBox');
+    await Hive.openBox('appBox', encryptionCipher: cipher);
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Session expiry handler — UI-layer implementation
+// -----------------------------------------------------------------------------
+
+/// Concrete [SessionExpiryHandler] that shows a toast and navigates
+/// to the login screen when the session expires (HTTP 419).
+class _AppSessionExpiryHandler implements SessionExpiryHandler {
+  @override
+  void onSessionExpired() {
+    showErrorToastMessage('Session expired. Please log in again.');
+    Future.delayed(const Duration(seconds: 1), () {
+      final context = navigatorKey.currentContext;
+      if (context != null) {
+        sl<SessionManager>().clearSession();
+        goToWithClear(const LoginScreen());
+      }
+    });
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Security gate
+// -----------------------------------------------------------------------------
+
+/// Wrapper that runs root/jailbreak detection on first build,
+/// then shows InitialScreen.
+class _SecurityGate extends StatefulWidget {
+  const _SecurityGate();
+
+  @override
+  State<_SecurityGate> createState() => _SecurityGateState();
+}
+
+class _SecurityGateState extends State<_SecurityGate> {
+  bool _checked = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _runSecurityCheck();
+  }
+
+  Future<void> _runSecurityCheck() async {
+    final securityService = sl<DeviceSecurityService>();
+    final isCompromised = await securityService.isDeviceCompromised();
+
+    if (mounted) {
+      setState(() => _checked = true);
+      if (isCompromised) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          showSecurityWarningDialog(context);
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_checked) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+    return const InitialScreen();
+  }
 }

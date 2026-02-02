@@ -4,8 +4,9 @@ import 'package:ride_on/app/route_settings.dart';
 import 'package:ride_on/features/booking/domain/entities/ride_request.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
-import 'package:hive/hive.dart';
 import 'package:provider/provider.dart';
+import 'package:ride_on/core/di/injection_container.dart';
+import 'package:ride_on/core/storage/storage_service.dart';
 import 'package:ride_on/features/auth/presentation/screens/splash/splash_screen.dart';
 import 'package:ride_on/features/booking/presentation/cubit/book_ride_cubit.dart';
 import 'package:ride_on/features/home/presentation/cubit/item_home_screen.dart';
@@ -24,12 +25,11 @@ class InitialScreen extends StatefulWidget {
 }
 
 class _InitialScreenState extends State<InitialScreen> {
-  late Box box;
+  final StorageService _storage = sl<StorageService>();
 
   @override
   void initState() {
     super.initState();
-    box = Hive.box('appBox');
     handleNavigation();
     getCurrency(context);
   }
@@ -39,14 +39,14 @@ class _InitialScreenState extends State<InitialScreen> {
   RideRequest? ridedata;
 
   void handleNavigation() {
-    final bool isFirstUser = box.get('Firstuser', defaultValue: false) != true;
+    final bool isFirstUser = (_storage.get('Firstuser') ?? false) != true;
 
     final duration = Duration(seconds: isFirstUser ? 4 : 0);
     Timer(duration, () {
       if (isFirstUser) {
         navigateToScreen(context, () => const Onboardingscreen());
       } else {
-        data = box.get('ride_data');
+        data = _storage.get('ride_data');
         if (data == null) {
           navigateToScreen(context, () => const ItemHomeScreen());
         } else {
@@ -76,7 +76,7 @@ class _InitialScreenState extends State<InitialScreen> {
                   dropoffAddressLongitude: data["dropLng"].toString());
 
               Map<String, dynamic> vehicle =
-                  jsonDecode(box.get('selected_vehicle'));
+                  jsonDecode(_storage.get('selected_vehicle'));
               bookride.updateDropOffAddress(
                   dropoffAddress: data["dropAddress"]);
               bookride.updatePickupAddress(pickupAddress: data["pickAddress"]);
@@ -85,49 +85,49 @@ class _InitialScreenState extends State<InitialScreen> {
                 goToWithReplacement(SendRideRequestScreen(
                   selectedVehicleData: vehicle,
                   statusOfRide: "accepted",
-                  pickUpOtp: box.get("PickOtp"),
-                  bookingId: box.get("bookingId").toString(),
+                  pickUpOtp: _storage.get("PickOtp"),
+                  bookingId: _storage.get("bookingId").toString(),
                   rideId: data["rideId"],
-                  paymentUrl: box.get("payment_url"),
+                  paymentUrl: _storage.get("payment_url"),
                 ));
               } else if (state.status == "ongoing") {
                 goToWithReplacement(SendRideRequestScreen(
                   selectedVehicleData: vehicle,
                   statusOfRide: "ongoing",
-                  pickUpOtp: box.get("PickOtp"),
-                  bookingId: box.get("bookingId").toString(),
+                  pickUpOtp: _storage.get("PickOtp"),
+                  bookingId: _storage.get("bookingId").toString(),
                   rideId: data["rideId"],
-                  paymentUrl: box.get("payment_url"),
+                  paymentUrl: _storage.get("payment_url"),
                 ));
               } else if (state.status == "completed" &&
                   state.paymentStatus == "collected") {
-                box.delete("ride_data");
+                _storage.remove("ride_data");
                 navigateToScreen(context, () => const ItemHomeScreen());
               } else if (state.status == "completed" &&
                   state.paymentStatus == "") {
                 navigateToScreen(
                     context,
                     () => RiderPaymentScreen(
-                          bookingId: box.get("bookingId").toString(),
+                          bookingId: _storage.get("bookingId").toString(),
                           rideId: data["rideId"],
                           fare: vehicle["fare"],
-                          paymentUrl: box.get("payment_url"),
+                          paymentUrl: _storage.get("payment_url"),
                         ));
               } else if (state.status == "rejected") {
-                box.delete("ride_data");
-                box.delete("payment_url");
-                box.delete("PickOtp");
-                box.delete("bookingId");
-                box.delete("selected_vehicle");
+                _storage.remove("ride_data");
+                _storage.remove("payment_url");
+                _storage.remove("PickOtp");
+                _storage.remove("bookingId");
+                _storage.remove("selected_vehicle");
 
                 navigateToScreen(context, () => const ItemHomeScreen());
               }
             } else if (state is CheckRideFailed) {
-              box.delete("ride_data");
-              box.delete("payment_url");
-              box.delete("PickOtp");
-              box.delete("bookingId");
-              box.delete("selected_vehicle");
+              _storage.remove("ride_data");
+              _storage.remove("payment_url");
+              _storage.remove("PickOtp");
+              _storage.remove("bookingId");
+              _storage.remove("selected_vehicle");
 
               navigateToScreen(context, () => const ItemHomeScreen());
             }

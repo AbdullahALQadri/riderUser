@@ -1,7 +1,7 @@
-import 'package:ride_on/features/profile/data/profile_repository.dart';
-import 'package:ride_on/features/profile/domain/static_data.dart';
+import 'package:ride_on/core/types/result.dart';
+import 'package:ride_on/features/profile/domain/entities/static_data.dart';
+import 'package:ride_on/features/profile/domain/usecases/get_static_page_use_case.dart';
 import 'package:equatable/equatable.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 abstract class StaticPageState extends Equatable {
@@ -32,19 +32,24 @@ class StaticPageFailure extends StaticPageState {
 }
 
 class StaticPageCubits extends Cubit<StaticPageState> {
-  final ProfileRepository repository;
-  StaticPageCubits(this.repository) : super(StaticPageInitial());
-  Future<void> getStaticData(BuildContext context, {String? data}) async {
+  final GetStaticPageUseCase _getStaticPageUseCase;
+
+  StaticPageCubits(this._getStaticPageUseCase) : super(StaticPageInitial());
+
+  Future<void> getStaticData({required String pageId}) async {
     try {
       emit(StaticPageLoading());
-      final response = await repository.getStaticPage(context, "$data");
-      if (response['status'] == 200) {
-        emit(StaticPageSuccess(StaticModel.fromJson(response)));
-      } else {
-        emit(StaticPageFailure(response['error']));
+      final result =
+          await _getStaticPageUseCase(StaticPageParams(pageId: pageId));
+
+      switch (result) {
+        case Success(:final data):
+          emit(StaticPageSuccess(data));
+        case Failure(:final exception):
+          emit(StaticPageFailure(exception.message));
       }
     } catch (e) {
-      emit(StaticPageFailure("Something went wrong"));
+      emit(StaticPageFailure('Something went wrong'));
     }
   }
 }

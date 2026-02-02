@@ -35,6 +35,12 @@ class _PhoneUpdateScreenState extends State<PhoneUpdateScreen> {
   }
 
   @override
+  void dispose() {
+    phoneText.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     notifires = Provider.of<ColorNotifires>(context, listen: true);
 
@@ -134,7 +140,7 @@ class _PhoneUpdateScreenState extends State<PhoneUpdateScreen> {
                                     .read<SetCountryCubit>()
                                     .state
                                     .dialCode,
-                                defaultCuntry: context
+                                defaultCountry: context
                                     .read<SetCountryCubit>()
                                     .state
                                     .countryCode);

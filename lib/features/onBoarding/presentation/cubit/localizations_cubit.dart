@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:ride_on/shared/data_store.dart';
+import 'package:ride_on/core/di/injection_container.dart';
+import 'package:ride_on/core/storage/storage_service.dart';
 
 abstract class LanguageState {}
 
@@ -19,22 +20,21 @@ class LanguageCubit extends Cubit<LanguageState> {
   LanguageCubit() : super(LanguageInitial());
 
   void loadCurrentLanguage() {
-    var language = lanBox.get("lCode");
+    var language = sl<StorageService>().getLanguage("lCode");
     emit(LanguageLoader(language));
   }
 
   void changeLanguage(dynamic language) {
-    emit(LanguageLoader(language)); // Emit the new language
+    emit(LanguageLoader(language));
   }
 
-  // Get the language code
   dynamic currentLanguageCode() {
-    return lanBox.get("lCode");
+    return sl<StorageService>().getLanguage("lCode");
   }
 }
 
 class LCodeCubit extends Cubit<String> {
-  LCodeCubit() : super(lanBox.get("lCode") ?? 'en'); // default language code
+  LCodeCubit() : super(sl<StorageService>().getLanguage("lCode") ?? 'en');
 
   void changeLanguage(String code) => emit(code);
 }

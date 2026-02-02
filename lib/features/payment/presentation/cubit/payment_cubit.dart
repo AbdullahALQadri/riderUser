@@ -1,8 +1,7 @@
-import 'package:ride_on/features/payment/data/payment_repository.dart'
-    show PaymentRepository;
 import 'package:equatable/equatable.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:ride_on/core/types/result.dart';
+import 'package:ride_on/features/payment/domain/usecases/update_payment_use_case.dart';
 
 enum PaymentMethod { cash, online }
 
@@ -30,30 +29,34 @@ class UpdatePaymentFailure extends UpdatePaymentByUserState {
   final String? paymentMessage;
   UpdatePaymentFailure({this.paymentMessage});
   @override
-  List<Object?> get props => [];
+  List<Object?> get props => [paymentMessage];
 }
 
 class UpdatePaymentByUserCubit extends Cubit<UpdatePaymentByUserState> {
-  PaymentRepository paymentRepository;
-  UpdatePaymentByUserCubit(this.paymentRepository)
+  final UpdatePaymentUseCase _updatePaymentUseCase;
+
+  UpdatePaymentByUserCubit(this._updatePaymentUseCase)
       : super(UpdatePaymentInitial());
 
-  Future<void> updatePaymentStatusByUser(
-      {required BuildContext context,
-      required String bookingId,
-      required String paymentMethod}) async {
+  Future<void> updatePaymentStatusByUser({
+    required String bookingId,
+    required String paymentMethod,
+  }) async {
     try {
       emit(UpdatePaymentLoading());
+      final result = await _updatePaymentUseCase(UpdatePaymentParams(
+        bookingId: bookingId,
+        paymentMethod: paymentMethod,
+      ));
 
-      var response = await paymentRepository.updatePaymentStatusByUser(
-          context: context, bookingId: bookingId, paymentMethod: paymentMethod);
-      if (response["status"] == 200) {
-        emit(UpdatePaymentSuceess());
-      } else {
-        emit(UpdatePaymentFailure(paymentMessage: response["error"]));
+      switch (result) {
+        case Success():
+          emit(UpdatePaymentSuceess());
+        case Failure(:final exception):
+          emit(UpdatePaymentFailure(paymentMessage: exception.message));
       }
     } catch (err) {
-      emit(UpdatePaymentFailure(paymentMessage: "$err"));
+      emit(UpdatePaymentFailure(paymentMessage: '$err'));
     }
   }
 

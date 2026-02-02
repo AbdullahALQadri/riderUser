@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ride_on/core/utils/theme/project_color.dart';
 import 'package:ride_on/core/utils/theme/theme_style.dart';
 import 'package:ride_on/core/utils/translate.dart';
-import 'package:ride_on/features/sos/domain/sos_data.dart';
+import 'package:ride_on/features/sos/domain/entities/sos_data.dart';
 import 'package:ride_on/features/sos/presentation/cubit/sos_cubit.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -56,7 +56,7 @@ class _SosButtonWidgetState extends State<SosButtonWidget>
             scale: _animation,
             child: GestureDetector(
               onTap: () {
-                context.read<SosCubit>().getSosList(context);
+                context.read<SosCubit>().getSosList();
                 _showSosDialog(context);
               },
               child: Container(

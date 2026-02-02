@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:ride_on/core/utils/translate.dart';
-import 'package:ride_on/features/history/domain/history_data.dart';
+import 'package:ride_on/features/history/domain/entities/history_data.dart';
 import 'package:flutter/material.dart';
 import 'package:ride_on/features/history/presentation/widgets/build_bill_details_section.dart';
 import 'package:ride_on/features/history/presentation/widgets/build_driver_info.dart';

@@ -134,7 +134,6 @@ class CouponSection extends StatelessWidget {
                                   "wallet_amount": "",
                                   "selected_currency_code": currency
                                 },
-                                context: context,
                               );
                             },
                       child: state is CouponLoadingState

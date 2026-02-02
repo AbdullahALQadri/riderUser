@@ -25,7 +25,7 @@ class _StaticScreenState extends State<StaticScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    context.read<StaticPageCubits>().getStaticData(context, data: widget.data);
+    context.read<StaticPageCubits>().getStaticData(pageId: widget.data);
   }
 
   @override

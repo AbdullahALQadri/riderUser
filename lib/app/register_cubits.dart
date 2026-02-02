@@ -1,8 +1,20 @@
-import 'package:ride_on/features/auth/data/repositories/auth_repository.dart';
-import 'package:ride_on/features/history/data/history_repository.dart';
-
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/single_child_widget.dart';
+import 'package:ride_on/core/di/injection_container.dart';
+import 'package:ride_on/core/network/connectivity_cubit.dart';
+import 'package:ride_on/core/session/session_manager.dart';
+import 'package:ride_on/features/booking/domain/repositories/i_booking_repository.dart';
+import 'package:ride_on/features/home/domain/repositories/i_home_repository.dart';
+import 'package:ride_on/features/map/domain/repositories/i_map_repository.dart';
+import 'package:ride_on/core/storage/storage_service.dart';
+import 'package:ride_on/features/auth/domain/usecases/change_email_use_case.dart';
+import 'package:ride_on/features/auth/domain/usecases/change_phone_use_case.dart';
+import 'package:ride_on/features/auth/domain/usecases/login_use_case.dart';
+import 'package:ride_on/features/auth/domain/usecases/resend_otp_use_case.dart';
+import 'package:ride_on/features/auth/domain/usecases/sign_up_use_case.dart';
+import 'package:ride_on/features/auth/domain/usecases/social_login_use_case.dart';
+import 'package:ride_on/features/auth/domain/usecases/user_authenticate_use_case.dart';
+import 'package:ride_on/features/auth/domain/usecases/verify_otp_use_case.dart';
 import 'package:ride_on/features/auth/presentation/cubit/apple_login_cubit.dart';
 import 'package:ride_on/features/auth/presentation/cubit/change_email_cubit.dart';
 import 'package:ride_on/features/auth/presentation/cubit/change_phone_number_cubit.dart';
@@ -18,14 +30,24 @@ import 'package:ride_on/features/home/presentation/cubit/get_item_price_cubit.da
 import 'package:ride_on/features/home/presentation/cubit/get_nearby_drivers_cubit.dart';
 import 'package:ride_on/features/home/presentation/cubit/user_current_location_cubit.dart';
 import 'package:ride_on/features/map/presentation/cubit/set_marker_cubit.dart';
+import 'package:ride_on/features/payment/domain/usecases/update_payment_use_case.dart';
+import 'package:ride_on/features/payment/domain/usecases/apply_coupon_use_case.dart';
 import 'package:ride_on/features/payment/presentation/cubit/coupon_cubit.dart';
+import 'package:ride_on/features/profile/domain/usecases/delete_account_use_case.dart';
+import 'package:ride_on/features/profile/domain/usecases/edit_profile_use_case.dart';
+import 'package:ride_on/features/profile/domain/usecases/upload_image_use_case.dart';
+import 'package:ride_on/features/sos/domain/usecases/get_sos_use_case.dart';
+import 'package:ride_on/features/profile/domain/usecases/get_static_page_use_case.dart';
+import 'package:ride_on/features/profile/domain/usecases/get_general_settings_use_case.dart';
 import 'package:ride_on/features/profile/presentation/cubit/static_page.dart';
+import 'package:ride_on/features/review/domain/usecases/submit_review_use_case.dart';
 import 'package:ride_on/features/sos/presentation/cubit/sos_cubit.dart';
+import 'package:ride_on/features/vehicle/domain/usecases/get_categories_use_case.dart';
+import 'package:ride_on/features/vehicle/domain/usecases/get_item_price_use_case.dart';
+import 'package:ride_on/features/vehicle/domain/usecases/book_ride_use_case.dart';
+import 'package:ride_on/features/vehicle/domain/usecases/update_ride_status_use_case.dart';
+import 'package:ride_on/features/history/domain/usecases/get_history_use_case.dart';
 
-import '../features/payment/data/payment_repository.dart';
-import '../features/profile/data/profile_repository.dart';
-import '../features/review/data/review_repository.dart';
-import '../features/vehicle/data/vehicle_repository.dart';
 import '../features/vehicle/presentation/cubit/general_cubit.dart';
 import '../features/history/presentation/cubit/history_cubit.dart';
 import '../features/onBoarding/presentation/cubit/localizations_cubit.dart';
@@ -42,63 +64,141 @@ import '../features/vehicle/presentation/cubit/get_vehicle_cetgegory_cubit.dart'
 
 class RegisterCubits {
   List<SingleChildWidget> providers = [
+    // Connectivity
+    BlocProvider(create: (context) => ConnectivityCubit()),
+
+    // Language
     BlocProvider(create: (context) => LanguageCubit()),
     BlocProvider(create: (context) => LCodeCubit()),
-    BlocProvider(create: (context) => AuthLoginCubit(AuthRepository())),
-    BlocProvider(create: (context) => AppleLoginCubit(AuthRepository())),
-    BlocProvider(create: (context) => AuthSignUpCubit(AuthRepository())),
-    BlocProvider(create: (context) => AuthOtpVerifyCubit(AuthRepository())),
-    BlocProvider(create: (context) => AuthResendOtpCubit(AuthRepository())),
+
+    // Auth — use cases + services from get_it
     BlocProvider(
-        create: (context) => AuthUserAuthenticateCubit(AuthRepository())),
-    BlocProvider(create: (context) => GetVehicleDataCubit(VehicleRepository())),
-    BlocProvider(create: (context) => DeleteAccountCubit(ProfileRepository())),
+        create: (context) => AuthLoginCubit(
+              sl<LoginUseCase>(),
+              sl<SessionManager>(),
+            )),
+    BlocProvider(
+        create: (context) => AuthSignUpCubit(
+              sl<SignUpUseCase>(),
+              sl<SessionManager>(),
+            )),
+    BlocProvider(
+        create: (context) => AuthOtpVerifyCubit(
+              sl<VerifyOtpUseCase>(),
+              sl<ConfirmPhoneChangeUseCase>(),
+              sl<SessionManager>(),
+              sl<StorageService>(),
+            )),
+    BlocProvider(
+        create: (context) => AuthResendOtpCubit(sl<ResendOtpUseCase>())),
+    BlocProvider(
+        create: (context) => AuthUserAuthenticateCubit(
+              sl<UserAuthenticateUseCase>(),
+              sl<SessionManager>(),
+              sl<StorageService>(),
+            )),
+    BlocProvider(
+        create: (context) => GoogleLoginCubit(
+              sl<SocialLoginUseCase>(),
+              sl<ChangePhoneUseCase>(),
+              sl<SessionManager>(),
+              sl<StorageService>(),
+            )),
+    BlocProvider(
+        create: (context) => AppleLoginCubit(
+              sl<SocialLoginUseCase>(),
+              sl<ChangePhoneUseCase>(),
+              sl<SessionManager>(),
+              sl<StorageService>(),
+            )),
+    BlocProvider(
+        create: (context) => ChangeEmailCubits(sl<ChangeEmailUseCase>())),
+    BlocProvider(
+        create: (context) => ChangePhoneCubits(sl<ChangePhoneUseCase>())),
+    BlocProvider(
+        create: (context) => EmailOtpCubit(
+              sl<ConfirmEmailChangeUseCase>(),
+              sl<ResendEmailOtpUseCase>(),
+              sl<SessionManager>(),
+            )),
+
+    // Vehicle — use cases from get_it
+    BlocProvider(
+        create: (context) => GetVehicleDataCubit(sl<GetCategoriesUseCase>())),
+    BlocProvider(
+        create: (context) => GetItemPriceCubit(sl<GetItemPriceUseCase>())),
+    BlocProvider(
+        create: (context) => BookRideUserCubit(
+              sl<BookRideUseCase>(),
+              sl<StorageService>(),
+            )),
+    BlocProvider(
+        create: (context) =>
+            UpdateRideStatusInDatabaseCubit(sl<UpdateRideStatusUseCase>())),
+
+    // Profile — use cases from get_it
+    BlocProvider(
+        create: (context) => DeleteAccountCubit(sl<DeleteAccountUseCase>())),
+    BlocProvider(
+        create: (context) => UpdateProfileCubit(
+              sl<EditProfileUseCase>(),
+              sl<UploadImageUseCase>(),
+            )),
+    BlocProvider(
+        create: (context) => GeneralCubit(
+              sl<GetGeneralSettingsUseCase>(),
+              sl<SessionManager>(),
+              sl<StorageService>(),
+            )),
+    BlocProvider(create: (context) => SosCubit(sl<GetSosUseCase>())),
+    BlocProvider(
+        create: (context) => StaticPageCubits(sl<GetStaticPageUseCase>())),
+
+    // Payment — use cases from get_it
+    BlocProvider(
+        create: (context) =>
+            UpdatePaymentByUserCubit(sl<UpdatePaymentUseCase>())),
+    BlocProvider(create: (context) => CouponCubit(sl<ApplyCouponUseCase>())),
+
+    // Review — use case from get_it
+    BlocProvider(create: (context) => ReviewCubit(sl<SubmitReviewUseCase>())),
+
+    // History — use case from get_it
+    BlocProvider(create: (context) => HistoryCubit(sl<GetHistoryUseCase>())),
+
+    // Cubits without repository dependencies
     BlocProvider(create: (context) => VehicleDataUpdateCubit()),
-    BlocProvider(create: (context) => GoogleLoginCubit(AuthRepository())),
     BlocProvider(create: (context) => SetCountryCubit()),
-    BlocProvider(create: (context) => LogoutCubit()),
+    BlocProvider(
+        create: (context) => LogoutCubit(
+              sl<SessionManager>(),
+              sl<StorageService>(),
+            )),
     BlocProvider(create: (context) => BookRideRealTimeDataBaseCubit()),
     BlocProvider(create: (context) => LocationUserCubit()),
-    BlocProvider(create: (context) => UpdateCurrentAddressCubit()),
+    BlocProvider(create: (context) => UpdateCurrentAddressCubit(sl<IHomeRepository>())),
     BlocProvider(create: (context) => SelectedAddressCubit()),
-    BlocProvider(create: (context) => GetSuggestionAddressCubit()),
-    BlocProvider(create: (context) => GetCordinatesCubit()),
-    BlocProvider(create: (context) => DriverNearByCubit()),
+    BlocProvider(create: (context) => GetSuggestionAddressCubit(sl<IHomeRepository>())),
+    BlocProvider(create: (context) => GetCordinatesCubit(sl<IHomeRepository>())),
+    BlocProvider(create: (context) => DriverNearByCubit(sl<IHomeRepository>(), sl<StorageService>())),
     BlocProvider(create: (context) => DriverMapCubit()),
-    BlocProvider(create: (context) => GetPolylineCubit()),
+    BlocProvider(create: (context) => GetPolylineCubit(sl<IHomeRepository>())),
     BlocProvider(create: (context) => SetVehicleCategoryCubit()),
     BlocProvider(create: (context) => MarkerCubit()),
-    BlocProvider(create: (context) => GetUpdatedLocationCubit()),
-    BlocProvider(create: (context) => GetItemPriceCubit(VehicleRepository())),
-    BlocProvider(create: (context) => GetDistanceRouteCubit()),
-    BlocProvider(create: (context) => BookRideUserCubit(VehicleRepository())),
-    BlocProvider(create: (context) => RideRequestCubit()),
-    BlocProvider(create: (context) => GetRideRequestStatusCubit()),
-    BlocProvider(create: (context) => ReviewCubit(ReviewRepository())),
-    BlocProvider(
-        create: (context) => UpdatePaymentByUserCubit(PaymentRepository())),
+    BlocProvider(create: (context) => GetUpdatedLocationCubit(sl<IMapRepository>())),
+    BlocProvider(create: (context) => GetDistanceRouteCubit(sl<IHomeRepository>())),
+    BlocProvider(create: (context) => RideRequestCubit(sl<IBookingRepository>(), sl<StorageService>())),
+    BlocProvider(create: (context) => GetRideRequestStatusCubit(sl<IBookingRepository>())),
     BlocProvider(create: (context) => PaymentCubit()),
-    BlocProvider(create: (context) => UpdateRideRequestParameterCubit()),
-    BlocProvider(create: (context) => HistoryCubit(HistoryRepository())),
-    BlocProvider(create: (context) => UpdateProfileCubit(ProfileRepository())),
+    BlocProvider(create: (context) => UpdateRideRequestParameterCubit(sl<IBookingRepository>())),
     BlocProvider(create: (context) => MyImageCubit()),
     BlocProvider(create: (context) => NameCubit()),
     BlocProvider(create: (context) => PhoneCubit()),
     BlocProvider(create: (context) => EmailCubit()),
-    BlocProvider(create: (context) => ChangeEmailCubits(AuthRepository())),
-    BlocProvider(create: (context) => ChangePhoneCubits(AuthRepository())),
-    BlocProvider(create: (context) => EmailOtpCubit(AuthRepository())),
-    BlocProvider(create: (context) => UpdateSearchMapAddressCubit()),
-    BlocProvider(create: (context) => GeneralCubit(ProfileRepository())),
-    BlocProvider(create: (context) => SosCubit(ProfileRepository())),
-    BlocProvider(create: (context) => StaticPageCubits(ProfileRepository())),
-    BlocProvider(create: (context) => CheckStatusCubit()),
-    BlocProvider(create: (context) => GetRideRequestPaymentCubit()),
-    BlocProvider(
-        create: (context) =>
-            UpdateRideStatusInDatabaseCubit(VehicleRepository())),
+    BlocProvider(create: (context) => UpdateSearchMapAddressCubit(sl<IHomeRepository>())),
+    BlocProvider(create: (context) => CheckStatusCubit(sl<IBookingRepository>())),
+    BlocProvider(create: (context) => GetRideRequestPaymentCubit(sl<IBookingRepository>())),
     BlocProvider(create: (context) => UserMarkerCubit()),
-    BlocProvider(create: (context) => LanguageCubit()),
     BlocProvider(create: (context) => FirebaseUpdateIntervalCubit()),
     BlocProvider(create: (context) => LocationAccuracyThresholdCubit()),
     BlocProvider(create: (context) => BackgroundLocationIntervalCubit()),
@@ -108,6 +208,5 @@ class RegisterCubits {
     BlocProvider(create: (context) => UseGoogleSourceDestination()),
     BlocProvider(create: (context) => MinimumHitsTimeToUpdateTime()),
     BlocProvider(create: (context) => LastActiveApp()),
-    BlocProvider(create: (context) => CouponCubit(PaymentRepository())),
   ];
 }

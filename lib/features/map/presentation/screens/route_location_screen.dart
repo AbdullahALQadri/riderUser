@@ -6,7 +6,8 @@ import 'package:ride_on/core/utils/translate.dart';
 import 'package:ride_on/core/widgets/menu_popup_widget.dart';
 import 'package:ride_on/features/booking/presentation/cubit/book_ride_cubit.dart';
 import 'package:ride_on/features/home/presentation/cubit/user_current_location_cubit.dart';
-import 'package:ride_on/shared/data_store.dart';
+import 'package:ride_on/core/di/injection_container.dart';
+import 'package:ride_on/core/storage/storage_service.dart';
 import '../../../../core/utils/common_widget.dart';
 import '../../../../core/utils/theme/project_color.dart';
 import '../../../../core/utils/theme/theme_style.dart';
@@ -41,7 +42,7 @@ class _UserSearchLocationState extends State<UserSearchLocation> {
     final cubit = context.read<SelectedAddressCubit>();
     cubit.pickupAddressController.text = widget.currentAddress ?? "";
     cubit.dropOffAddressController.text = "";
-    // box.delete("recent_drop_locations");
+    // sl<StorageService>().remove("recent_drop_locations");
     _loadRecentDropLocations();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -159,7 +160,7 @@ class _UserSearchLocationState extends State<UserSearchLocation> {
   List<Map<String, String>> recentDropLocations = [];
 
   void _loadRecentDropLocations() {
-    final storedList = box.get('recent_drop_locations', defaultValue: []);
+    final storedList = sl<StorageService>().get('recent_drop_locations') ?? [];
     if (storedList is List) {
       recentDropLocations =
           storedList.map((e) => Map<String, String>.from(e)).toList();
@@ -183,7 +184,7 @@ class _UserSearchLocationState extends State<UserSearchLocation> {
     }
 
     // Save in Hive
-    box.put('recent_drop_locations', recentDropLocations);
+    sl<StorageService>().put('recent_drop_locations', recentDropLocations);
   }
 
   Widget _buildLocationFields() {
@@ -353,7 +354,8 @@ class _UserSearchLocationState extends State<UserSearchLocation> {
             padding: EdgeInsets.zero,
             itemCount: suggestions.length,
             itemBuilder: (_, index) {
-              final address = suggestions[index];
+              final suggestion = suggestions[index];
+              final address = suggestion.description;
               return ListTile(
                 leading: ClipOval(
                   child: Container(

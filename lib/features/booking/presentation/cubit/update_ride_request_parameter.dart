@@ -1,47 +1,52 @@
-// ignore_for_file: empty_catches
-
-import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:ride_on/features/booking/domain/repositories/i_booking_repository.dart';
 
 class UpdateRideRequestParameterCubit extends Cubit<String> {
-  UpdateRideRequestParameterCubit() : super("");
-  final DatabaseReference _rideRequestsRef =
-      FirebaseDatabase.instance.ref().child('ride_requests');
+  final IBookingRepository _repository;
 
-// Method to update the payment status using the ride ID
-  void updatePaymentStatus(
-      {required String rideId, required String paymentStatus}) {
-    _rideRequestsRef.child(rideId).update({
-      'paymentStatus': paymentStatus,
-    }).then((_) {
+  UpdateRideRequestParameterCubit(this._repository) : super("");
 
-    }).catchError((error) {
-
-    });
-    _rideRequestsRef.child(rideId).remove();
+  void updatePaymentStatus({
+    required String rideId,
+    required String paymentStatus,
+  }) async {
+    try {
+      await _repository.updateRideParameters(
+        rideId: rideId,
+        parameters: {'paymentStatus': paymentStatus},
+      );
+      await _repository.removeRideRequest(rideId);
+    } catch (_) {}
   }
 
-  void updatePaymentMehod(
-      {required String rideId, required String paymentMethod}) {
-    _rideRequestsRef.child(rideId).update({
-      'paymentMethod': paymentMethod,
-    }).then((_) {
-
-    }).catchError((error) {
-
-    });
+  void updatePaymentMehod({
+    required String rideId,
+    required String paymentMethod,
+  }) async {
+    try {
+      await _repository.updateRideParameters(
+        rideId: rideId,
+        parameters: {'paymentMethod': paymentMethod},
+      );
+    } catch (_) {}
   }
-  void updatePaymentAmountFirebase(
-      {required String rideId, required String totalFare,required String couponApply,required String discountFare}) {
-    _rideRequestsRef.child(rideId).update({
-      'travelCharges': totalFare,
-      'couponApply':couponApply,
-      'discountFare':discountFare
-    }).then((_) {
 
-    }).catchError((error) {
-
-    });
+  void updatePaymentAmountFirebase({
+    required String rideId,
+    required String totalFare,
+    required String couponApply,
+    required String discountFare,
+  }) async {
+    try {
+      await _repository.updateRideParameters(
+        rideId: rideId,
+        parameters: {
+          'travelCharges': totalFare,
+          'couponApply': couponApply,
+          'discountFare': discountFare,
+        },
+      );
+    } catch (_) {}
   }
 
   Future<void> updateFirebaseUserParameter({
@@ -50,11 +55,12 @@ class UpdateRideRequestParameterCubit extends Cubit<String> {
   }) async {
     try {
       if (rideId.isNotEmpty) {
-        await _rideRequestsRef.child(rideId).update({...userParameter});
+        await _repository.updateRideParameters(
+          rideId: rideId,
+          parameters: userParameter,
+        );
       }
-    } catch (e) {
-
-    }
+    } catch (_) {}
   }
 
   void resetState() {

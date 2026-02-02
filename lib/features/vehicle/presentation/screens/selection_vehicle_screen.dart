@@ -1,8 +1,9 @@
 import 'dart:async';
 import 'dart:math';
 import 'dart:typed_data';
-import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
+import 'package:ride_on/core/di/injection_container.dart';
+import 'package:ride_on/features/booking/domain/repositories/i_booking_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart' hide Size;
 import 'package:ride_on/core/models/map_data.dart';
@@ -11,7 +12,7 @@ import 'package:ride_on/features/booking/presentation/cubit/book_ride_cubit.dart
 import 'package:ride_on/features/home/presentation/cubit/get_item_price_cubit.dart';
 import 'package:ride_on/features/home/presentation/cubit/get_nearby_drivers_cubit.dart';
 import 'package:ride_on/features/map/presentation/screens/send_ride_request_screen.dart';
-import 'package:ride_on/shared/data_store.dart';
+import 'package:ride_on/core/storage/storage_service.dart';
 import '../../../../core/utils/common_widget.dart';
 import '../../../../core/utils/theme/project_color.dart';
 import '../../../booking/presentation/cubit/ride_request_cubit.dart';
@@ -373,7 +374,7 @@ class _SelectionVehicleScreenState extends State<SelectionVehicleScreen> {
                           .read<DriverNearByCubit>()
                           .resetNearByDriverState();
                       context.read<RideRequestCubit>().resetState();
-                      box.delete("rideId");
+                      sl<StorageService>().remove("rideId");
 
                       goTo(SendRideRequestScreen(
                         selectedVehicleData: widget.fareList[setIndex],
@@ -388,16 +389,17 @@ class _SelectionVehicleScreenState extends State<SelectionVehicleScreen> {
   }
 
   void updateRide({String? rideId, String? bookingId}) {
-    final rideRequestRef =
-        FirebaseDatabase.instance.ref().child("ride_requests");
     if (rideId != null &&
         rideId.isNotEmpty &&
         bookingId != null &&
         bookingId.isNotEmpty) {
-      rideRequestRef.child(rideId).update({
-        'bookingId': bookingId,
-        'status': 'Confirmed',
-      }).then((_) {
+      sl<IBookingRepository>().updateRideParameters(
+        rideId: rideId,
+        parameters: {
+          'bookingId': bookingId,
+          'status': 'Confirmed',
+        },
+      ).then((_) {
         debugPrint("Ride updated successfully.");
       }).catchError((error) {
         debugPrint("Failed to update ride: $error");

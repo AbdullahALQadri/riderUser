@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:ride_on/core/utils/theme/theme_style.dart';
 import 'package:ride_on/core/utils/translate.dart';
-import 'package:ride_on/features/history/domain/history_data.dart';
+import 'package:ride_on/features/history/domain/entities/history_data.dart';
 
 Widget buildBillDetailsSection(
     {required BuildContext context,

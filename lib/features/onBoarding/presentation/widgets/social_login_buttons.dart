@@ -25,7 +25,7 @@ class SocialLoginButtons extends StatelessWidget {
           children: [
             InkWell(
               onTap: () {
-                context.read<GoogleLoginCubit>().googleLogin(context);
+                context.read<GoogleLoginCubit>().googleLogin();
               },
               child: Container(
                 padding: const EdgeInsets.all(10),
@@ -40,7 +40,7 @@ class SocialLoginButtons extends StatelessWidget {
             if (Platform.isIOS)
               InkWell(
                 onTap: () {
-                  context.read<AppleLoginCubit>().appleLogin(context);
+                  context.read<AppleLoginCubit>().appleLogin();
                 },
                 child: Container(
                   padding: const EdgeInsets.all(12),

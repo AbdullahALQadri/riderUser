@@ -1,21 +1,15 @@
-// ignore_for_file: use_build_context_synchronously
-
-import 'dart:convert';
-
-import 'package:ride_on/core/extensions/helper/push_notifications.dart';
-import 'package:ride_on/core/utils/common_widget.dart';
-import 'package:ride_on/features/auth/domain/entities/check_mobile.dart';
-import 'package:ride_on/features/auth/domain/entities/login_data.dart';
-import 'package:ride_on/features/auth/data/repositories/auth_repository.dart';
-import 'package:ride_on/core/extensions/workspace.dart';
 import 'package:equatable/equatable.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-import 'package:ride_on/features/auth/presentation/cubit/user_authenticate_cubit.dart';
-import 'package:ride_on/features/booking/presentation/cubit/book_ride_cubit.dart';
-import 'package:ride_on/shared/data_store.dart';
+import 'package:ride_on/core/extensions/helper/push_notifications.dart';
+import 'package:ride_on/core/session/session_manager.dart';
+import 'package:ride_on/core/storage/storage_service.dart';
+import 'package:ride_on/core/types/result.dart';
+import 'package:ride_on/features/auth/domain/entities/check_mobile.dart';
+import 'package:ride_on/features/auth/domain/entities/login_data.dart';
+import 'package:ride_on/features/auth/domain/usecases/change_phone_use_case.dart';
+import 'package:ride_on/features/auth/domain/usecases/social_login_use_case.dart';
 
 abstract class GoogleLoginState extends Equatable {
   @override
@@ -36,108 +30,6 @@ class GoogleLoginFailure extends GoogleLoginState {
   GoogleLoginFailure(this.error);
   @override
   List<Object?> get props => [error];
-}
-
-class GoogleLoginCubit extends Cubit<GoogleLoginState> {
-  AuthRepository authRepository;
-  GoogleLoginCubit(this.authRepository) : super(GoogleInitial());
-
-  Future<void> googleLogin(BuildContext context) async {
-    final GoogleSignIn googleSignIn = GoogleSignIn(
-      scopes: ['email', 'profile'],
-    );
-
-    await googleSignIn.signOut();
-    try {
-      Widgets.showLoader(context);
-
-      var result = await googleSignIn.signIn();
-      if (result != null) {
-        GoogleSignInAuthentication? googleAuth = await result.authentication;
-        OAuthCredential credential = GoogleAuthProvider.credential(
-          accessToken: googleAuth.accessToken,
-          idToken: googleAuth.idToken,
-        );
-        UserCredential userCredential =
-            await FirebaseAuth.instance.signInWithCredential(credential);
-        User? firebaseUser = userCredential.user;
-        if (firebaseUser != null) {
-          final response = await authRepository.socialLogin(
-            "${result.displayName}",
-            result.email,
-            result.id,
-            "${result.photoUrl}",
-            "google",
-            "",
-            "",
-          );
-          if (response["status"] == 200) {
-            LoginModel socialLoginModel = LoginModel.fromJson(response);
-            box.put("UserData", jsonEncode(socialLoginModel.toJson()));
-            loginModel = LoginModel.fromJson(socialLoginModel.toJson());
-            context.read<BookRideRealTimeDataBaseCubit>().updateUserDetails(
-                userName: loginModel!.data!.firstName,
-                userPhoneNumber:
-                    "${loginModel!.data!.phoneCountry} ${loginModel!.data!.phone}",
-                userId: loginModel!.data!.id!.toInt());
-
-            box.put('Remember', true);
-            box.put('Firstuser', true);
-            UserData userObj = UserData();
-            userObj.saveLoginData("UserData", jsonEncode(response));
-            getFCMToken();
-            token = socialLoginModel.data?.token ?? "";
-
-            if (socialLoginModel.data!.phone == null) {
-              Widgets.hideLoder(context);
-              emit(AddPhoneNumberState(socialLoginModel));
-            } else {
-              Widgets.hideLoder(context);
-              emit(GoogleLoginSucess());
-            }
-          }
-        }
-      } else {
-        Widgets.hideLoder(context);
-      }
-    } catch (error) {
-      Widgets.hideLoder(context);
-      emit(GoogleLoginFailure(error.toString()));
-    }
-  }
-
-  Future<void> updatePhonePhone(
-    BuildContext context, {
-    String? phone,
-    String? countryCode,
-    String? defaultCode,
-    String? socialEmail,
-  }) async {
-    try {
-      Widgets.showLoader(context);
-      final response = await authRepository.changePhone(
-          phone: phone,
-          countryCode: countryCode,
-          defaultCode: defaultCode,
-          socialEmail: socialEmail);
-      Widgets.hideLoder(context);
-
-      if (response["status"] == 200) {
-        context.read<SetCountryCubit>().reset();
-        emit(GoogleUpdatePhoneSuccess(CheckMobileModel.fromJson(response)));
-      } else {
-        emit(GoogleCheckFailureState(response["error"]));
-      }
-    } catch (e) {
-      context.read<SetCountryCubit>().reset();
-      Widgets.hideLoder(context);
-      emit(GoogleCheckFailureState("Failed to check host status."));
-    }
-  }
-
-  void resetState() {
-    emit(GoogleInitial());
-  }
 }
 
 class AddPhoneNumberState extends GoogleLoginState {
@@ -167,4 +59,99 @@ class GoogleCheckFailureState extends GoogleLoginState {
 
   @override
   List<Object?> get props => [error];
+}
+
+class GoogleLoginCubit extends Cubit<GoogleLoginState> {
+  final SocialLoginUseCase _socialLoginUseCase;
+  final ChangePhoneUseCase _changePhoneUseCase;
+  final SessionManager _sessionManager;
+  final StorageService _storage;
+
+  GoogleLoginCubit(
+    this._socialLoginUseCase,
+    this._changePhoneUseCase,
+    this._sessionManager,
+    this._storage,
+  ) : super(GoogleInitial());
+
+  Future<void> googleLogin() async {
+    final GoogleSignIn googleSignIn = GoogleSignIn(
+      scopes: ['email', 'profile'],
+    );
+
+    await googleSignIn.signOut();
+    try {
+      emit(GoogleLoading());
+
+      var result = await googleSignIn.signIn();
+      if (result != null) {
+        GoogleSignInAuthentication? googleAuth = await result.authentication;
+        OAuthCredential credential = GoogleAuthProvider.credential(
+          accessToken: googleAuth.accessToken,
+          idToken: googleAuth.idToken,
+        );
+        UserCredential userCredential =
+            await FirebaseAuth.instance.signInWithCredential(credential);
+        User? firebaseUser = userCredential.user;
+        if (firebaseUser != null) {
+          final response = await _socialLoginUseCase(SocialLoginParams(
+            displayName: result.displayName ?? '',
+            email: result.email,
+            id: result.id,
+            profileImage: result.photoUrl ?? '',
+            loginType: 'google',
+          ));
+
+          switch (response) {
+            case Success(:final data):
+              _sessionManager.setUserToken(data.data?.token ?? '');
+              _sessionManager.setLoginModel(data);
+              _storage.putBool('Remember', true);
+              _storage.putBool('Firstuser', true);
+              getFCMToken();
+
+              if (data.data?.phone == null) {
+                emit(AddPhoneNumberState(data));
+              } else {
+                emit(GoogleLoginSucess());
+              }
+            case Failure(:final exception):
+              emit(GoogleLoginFailure(exception.message));
+          }
+        }
+      } else {
+        emit(GoogleInitial());
+      }
+    } catch (error) {
+      emit(GoogleLoginFailure(error.toString()));
+    }
+  }
+
+  Future<void> updatePhonePhone({
+    required String phone,
+    required String countryCode,
+    required String defaultCode,
+  }) async {
+    try {
+      emit(GoogleCheckLoadingState());
+      final result = await _changePhoneUseCase(ChangePhoneParams(
+        phone: phone,
+        countryCode: countryCode,
+        defaultCode: defaultCode,
+      ));
+
+      switch (result) {
+        case Success(:final data):
+          emit(GoogleUpdatePhoneSuccess(data));
+        case Failure(:final exception):
+          emit(GoogleCheckFailureState(exception.message));
+      }
+    } catch (e) {
+      emit(GoogleCheckFailureState('Failed to check host status.'));
+    }
+  }
+
+  void resetState() {
+    emit(GoogleInitial());
+  }
 }

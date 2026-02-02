@@ -1,8 +1,8 @@
-import 'package:ride_on/features/history/domain/history_data.dart';
-import 'package:ride_on/features/history/data/history_repository.dart';
+import 'package:ride_on/features/history/domain/entities/history_data.dart';
+import 'package:ride_on/features/history/domain/usecases/get_history_use_case.dart';
 import 'package:equatable/equatable.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:ride_on/core/types/result.dart';
 
 abstract class HistoryState extends Equatable {
   @override
@@ -31,27 +31,28 @@ class HistoryError extends HistoryState {
 }
 
 class HistoryCubit extends Cubit<HistoryState> {
-  HistoryRepository historyRepository;
-  HistoryCubit(this.historyRepository) : super(HistoryInitial());
+  final GetHistoryUseCase _getHistoryUseCase;
+
+  HistoryCubit(this._getHistoryUseCase) : super(HistoryInitial());
 
   Future<void> getHistoryData({
-    required BuildContext context,
     required Map<String, dynamic> bookingKeyMap,
   }) async {
     try {
       emit(HistoryLoading());
-      var response = await historyRepository.getHistoryData(
-          context: context, bookingKeyMap: bookingKeyMap);
-      if (response["status"] == 200) {
-        HistoryModel historyModel = HistoryModel.fromJson(response);
+      final result = await _getHistoryUseCase(bookingKeyMap);
 
-        emit(HistorySuccess(
-            bookings: historyModel.data!.bookings, historyModel: historyModel));
-      } else {
-        emit(HistoryError(errorMessage: response["error"]));
+      switch (result) {
+        case Success(:final data):
+          emit(HistorySuccess(
+            bookings: data.data?.bookings,
+            historyModel: data,
+          ));
+        case Failure(:final exception):
+          emit(HistoryError(errorMessage: exception.message));
       }
     } catch (error) {
-      emit(HistoryError(errorMessage: "$error"));
+      emit(HistoryError(errorMessage: '$error'));
     }
   }
 

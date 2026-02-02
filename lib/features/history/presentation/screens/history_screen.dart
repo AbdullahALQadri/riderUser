@@ -1,5 +1,5 @@
 import 'package:ride_on/core/utils/translate.dart';
-import 'package:ride_on/features/history/domain/history_data.dart';
+import 'package:ride_on/features/history/domain/entities/history_data.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -25,7 +25,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<HistoryCubit>().getHistoryData(
-          context: context,
           bookingKeyMap: {"typeId": "completed", "offset": "$offset"});
     });
   }
@@ -56,7 +55,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
   void onLoading() {
     isShimmer = false;
     context.read<HistoryCubit>().getHistoryData(
-        context: context,
         bookingKeyMap: {"typeId": "completed", "offset": "$offset"});
     refreshController.loadComplete();
   }
@@ -66,7 +64,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
     offset = 0;
     isShimmer = true;
     context.read<HistoryCubit>().getHistoryData(
-        context: context,
         bookingKeyMap: {"typeId": "completed", "offset": "$offset"});
     refreshController.loadComplete();
   }

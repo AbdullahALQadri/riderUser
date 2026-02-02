@@ -29,16 +29,23 @@ class _GoogleUpdateState extends State<GoogleUpdate> {
       TextEditingController();
 
   @override
+  void dispose() {
+    textEditingPhoneUpdateController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     notifires = Provider.of<ColorNotifires>(context, listen: true);
-    // ignore: deprecated_member_use
-    return WillPopScope(
-      onWillPop: () async {
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const LoginScreen()),
-        );
-        return false;
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const LoginScreen()),
+          );
+        }
       },
       child: Scaffold(
         backgroundColor: notifires.getbgcolor,
@@ -149,8 +156,6 @@ class _GoogleUpdateState extends State<GoogleUpdate> {
                             if (_formKey.currentState!.validate()) {
                               loginWithSocialMedia = true;
                               context.read<GoogleLoginCubit>().updatePhonePhone(
-                                  context,
-                                  socialEmail: widget.email ?? "",
                                   phone: textEditingPhoneUpdateController.text,
                                   countryCode: context
                                           .read<SetCountryCubit>()

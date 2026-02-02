@@ -1,8 +1,7 @@
 import 'package:equatable/equatable.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
-import '../../data/review_repository.dart';
+import 'package:ride_on/core/types/result.dart';
+import 'package:ride_on/features/review/domain/usecases/submit_review_use_case.dart';
 
 abstract class ReviewState extends Equatable {
   @override
@@ -22,33 +21,35 @@ class ReviewFailure extends ReviewState {
   final String? paymentMessage;
   ReviewFailure({this.paymentMessage});
   @override
-  List<Object?> get props => [];
+  List<Object?> get props => [paymentMessage];
 }
 
 class ReviewCubit extends Cubit<ReviewState> {
-  ReviewRepository reviewRepository;
-  ReviewCubit(this.reviewRepository) : super(ReviewInitial());
+  final SubmitReviewUseCase _submitReviewUseCase;
 
-  Future<void> submitReview(
-      {required BuildContext context,
-      required String bookingId,
-      required String rating,
-      required String message}) async {
+  ReviewCubit(this._submitReviewUseCase) : super(ReviewInitial());
+
+  Future<void> submitReview({
+    required String bookingId,
+    required String rating,
+    required String message,
+  }) async {
     try {
       emit(ReviewLoading());
+      final result = await _submitReviewUseCase(SubmitReviewParams(
+        bookingId: bookingId,
+        rating: rating,
+        message: message,
+      ));
 
-      var response = await reviewRepository.submitReview(
-          message: message,
-          context: context,
-          bookingId: bookingId,
-          rating: rating);
-      if (response["status"] == 200) {
-        emit(ReviewSuceess());
-      } else {
-        emit(ReviewFailure(paymentMessage: response["error"]));
+      switch (result) {
+        case Success():
+          emit(ReviewSuceess());
+        case Failure(:final exception):
+          emit(ReviewFailure(paymentMessage: exception.message));
       }
     } catch (err) {
-      emit(ReviewFailure(paymentMessage: "$err"));
+      emit(ReviewFailure(paymentMessage: '$err'));
     }
   }
 

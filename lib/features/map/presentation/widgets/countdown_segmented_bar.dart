@@ -8,7 +8,8 @@ import 'package:ride_on/core/utils/theme/theme_style.dart';
 import 'package:ride_on/core/utils/translate.dart';
 import 'package:ride_on/features/booking/presentation/cubit/book_ride_cubit.dart';
 import 'package:ride_on/features/home/presentation/cubit/get_nearby_drivers_cubit.dart';
-import 'package:ride_on/shared/data_store.dart';
+import 'package:ride_on/core/di/injection_container.dart';
+import 'package:ride_on/core/storage/storage_service.dart';
 import 'package:ride_on/features/vehicle/presentation/cubit/general_cubit.dart';
 import 'package:ride_on/features/vehicle/presentation/cubit/get_vehicle_cetgegory_cubit.dart';
 
@@ -132,7 +133,7 @@ class _CountdownSegmentedBarState extends State<CountdownSegmentedBar>
               const SizedBox(height: 20),
               InkWell(
                 onTap: () {
-                  box.delete("ride_data");
+                  sl<StorageService>().remove("ride_data");
                   Navigator.pop(context);
                   _resetCountdown();
                   final state =

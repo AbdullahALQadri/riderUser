@@ -1,8 +1,9 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:ride_on/core/types/result.dart';
+import 'package:ride_on/core/types/use_case.dart';
 import 'package:ride_on/features/home/domain/entities/catrgory.dart';
-
-import '../../data/vehicle_repository.dart';
+import 'package:ride_on/features/vehicle/domain/usecases/get_categories_use_case.dart';
 
 abstract class GetVehicleDataState extends Equatable {
   @override
@@ -31,22 +32,24 @@ class GetVehcileFailure extends GetVehicleDataState {
 }
 
 class GetVehicleDataCubit extends Cubit<GetVehicleDataState> {
-  final VehicleRepository vehicleRepository;
-  GetVehicleDataCubit(this.vehicleRepository) : super(GetVehicleInitial());
+  final GetCategoriesUseCase _getCategoriesUseCase;
+
+  GetVehicleDataCubit(this._getCategoriesUseCase) : super(GetVehicleInitial());
 
   Future<void> getAllCategories() async {
     try {
       emit(GetVehicleLoading());
-      final response = await vehicleRepository.getCategories();
-      if (response["status"] == 200) {
-        GetAllCategories getAllCategories = GetAllCategories.fromJson(response);
+      final result = await _getCategoriesUseCase(const NoParams());
 
-        emit(GetVehicleSuccess(getAllCategories.data!.itemTypes!));
-      } else {
-        emit(GetVehcileFailure(response["error"] ?? "Something went wrong"));
+      switch (result) {
+        case Success(:final data):
+          GetAllCategories getAllCategories = GetAllCategories.fromJson(data);
+          emit(GetVehicleSuccess(getAllCategories.data!.itemTypes!));
+        case Failure(:final exception):
+          emit(GetVehcileFailure(exception.message));
       }
     } catch (e) {
-      emit(GetVehcileFailure("Something went wrong $e"));
+      emit(GetVehcileFailure('Something went wrong $e'));
     }
   }
 
@@ -61,7 +64,7 @@ class VehicleDataUpdate extends Equatable {
 
   const VehicleDataUpdate({
     this.vehicleSelectedId = 0,
-    this.selectedDriverId = "",
+    this.selectedDriverId = '',
   });
   VehicleDataUpdate copyWith({
     int? vehicleSelectedId,

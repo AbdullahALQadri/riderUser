@@ -1,10 +1,9 @@
-import 'dart:convert';
-
-import 'package:ride_on/features/auth/domain/entities/login_data.dart';
-import 'package:ride_on/features/auth/data/repositories/auth_repository.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:ride_on/shared/data_store.dart';
+import 'package:ride_on/core/session/session_manager.dart';
+import 'package:ride_on/core/types/result.dart';
+import 'package:ride_on/features/auth/domain/entities/login_data.dart';
+import 'package:ride_on/features/auth/domain/usecases/change_email_use_case.dart';
 
 abstract class EmailOtpState extends Equatable {
   @override
@@ -40,40 +39,53 @@ class OtpSuccessForChangeEmailSate extends EmailOtpState {
 }
 
 class EmailOtpCubit extends Cubit<EmailOtpState> {
-  final AuthRepository repository;
+  final ConfirmEmailChangeUseCase _confirmEmailChangeUseCase;
+  final ResendEmailOtpUseCase _resendEmailOtpUseCase;
+  final SessionManager _sessionManager;
 
-  EmailOtpCubit(this.repository) : super(EmailOtpInitial());
+  EmailOtpCubit(
+    this._confirmEmailChangeUseCase,
+    this._resendEmailOtpUseCase,
+    this._sessionManager,
+  ) : super(EmailOtpInitial());
 
-  Future<void> emailOtpVerifyForChangeEmail(String email, String otp) async {
+  Future<void> emailOtpVerifyForChangeEmail({
+    required String email,
+    required String otp,
+  }) async {
     try {
       emit(EmailOtpLoading());
-      final response = await repository.forChangeEmail(email: email, otp: otp);
-      if (response["status"] == 200) {
-        LoginModel loginModel = LoginModel.fromJson(response);
-        UserData userObj = UserData();
-        userObj.saveLoginData("UserData", jsonEncode(response));
-        loginModel = loginModel;
-        emit(OtpSuccessForChangeEmailSate(loginModel));
-      } else {
-        emit(EmailOtpFailed(response["error"]));
+      final result = await _confirmEmailChangeUseCase(
+        ConfirmEmailChangeParams(otp: otp, email: email),
+      );
+
+      switch (result) {
+        case Success(:final data):
+          _sessionManager.setLoginModel(data);
+          emit(OtpSuccessForChangeEmailSate(data));
+        case Failure(:final exception):
+          emit(EmailOtpFailed(exception.message));
       }
     } catch (e) {
-      emit(EmailOtpFailed("something went wrong"));
+      emit(EmailOtpFailed('Something went wrong'));
     }
   }
 
   Future<void> resendOtpForChangeEmail(Map<String, dynamic> data) async {
     try {
       emit(EmailOtpLoading());
-      final response = await repository.resendEmailOtpForChange(data);
+      final result = await _resendEmailOtpUseCase(data);
 
-      if (response["status"] == 200) {
-        emit(ResendEmailOtpSuccess(response["data"]["reset_token"]));
-      } else {
-        emit(EmailOtpFailed(response["error"]));
+      switch (result) {
+        case Success(:final data):
+          emit(ResendEmailOtpSuccess(
+            data.rawData?['data']?['reset_token']?.toString() ?? '',
+          ));
+        case Failure(:final exception):
+          emit(EmailOtpFailed(exception.message));
       }
     } catch (e) {
-      emit(EmailOtpFailed("something went wrong"));
+      emit(EmailOtpFailed('Something went wrong'));
     }
   }
 

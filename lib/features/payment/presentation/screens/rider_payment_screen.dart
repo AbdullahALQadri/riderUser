@@ -15,7 +15,8 @@ import 'package:ride_on/features/payment/presentation/cubit/payment_cubit.dart';
 import 'package:ride_on/features/payment/presentation/screens/payment_geteway_screen.dart';
 import 'package:ride_on/features/booking/presentation/cubit/get_ride_request_status_cubit.dart';
 import 'package:ride_on/features/booking/presentation/cubit/update_ride_request_parameter.dart';
-import 'package:ride_on/shared/data_store.dart';
+import 'package:ride_on/core/di/injection_container.dart';
+import 'package:ride_on/core/storage/storage_service.dart';
 import '../widgets/driver_info_section.dart';
 import '../widgets/route_info_section.dart';
 import '../widgets/coupon_section.dart';
@@ -48,14 +49,20 @@ class _RiderPaymentScreenState extends State<RiderPaymentScreen> {
   bool couponApplied = false;
 
   @override
+  void dispose() {
+    couponController.dispose();
+    super.dispose();
+  }
+
+  @override
   void initState() {
     super.initState();
 
-    final bookingCount = box.get("bookingCount") ?? "0";
-    final savedCoupon = box.get("coupon") ?? "";
-    currency = box.get("currency");
+    final bookingCount = sl<StorageService>().get("bookingCount") ?? "0";
+    final savedCoupon = sl<StorageService>().get("coupon") ?? "";
+    currency = sl<StorageService>().get("currency");
 
-    final savedVehicle = box.get('selected_vehicle');
+    final savedVehicle = sl<StorageService>().get('selected_vehicle');
     if (savedVehicle != null && savedVehicle.isNotEmpty) {
       vehicle = jsonDecode(savedVehicle);
     }
@@ -96,7 +103,6 @@ class _RiderPaymentScreenState extends State<RiderPaymentScreen> {
         "wallet_amount": "",
         "selected_currency_code": currency
       },
-      context: context,
     );
   }
 
@@ -117,7 +123,7 @@ class _RiderPaymentScreenState extends State<RiderPaymentScreen> {
                   .read<GetRideRequestPaymentCubit>()
                   .listenToPaymentStatusAndMethod(rideId: widget.rideId!);
               if (paymentStatus == "Collected") {
-                box.delete("ride_data");
+                sl<StorageService>().remove("ride_data");
                 context.read<GetPolylineCubit>().resetPolylines();
                 context.read<BookRideRealTimeDataBaseCubit>().resetState();
                 clearAllRiderData(context);
@@ -137,7 +143,7 @@ class _RiderPaymentScreenState extends State<RiderPaymentScreen> {
 
               if (state["paymentStatus"] == "collected") {
                 paymentStatus = "collected";
-                box.delete("ride_data");
+                sl<StorageService>().remove("ride_data");
                 context.read<GetPolylineCubit>().resetPolylines();
                 context.read<BookRideRealTimeDataBaseCubit>().resetState();
                 if (isOpenReview) return;
@@ -169,7 +175,7 @@ class _RiderPaymentScreenState extends State<RiderPaymentScreen> {
                         const RouteInfoSection(),
 
                         const SizedBox(height: 20),
-                        box.get("bookingCount").toString() == "1"
+                        sl<StorageService>().get("bookingCount").toString() == "1"
                             ? Padding(
                                 padding:
                                     const EdgeInsets.symmetric(horizontal: 16),

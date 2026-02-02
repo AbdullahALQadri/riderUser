@@ -1,7 +1,8 @@
 // ignore_for_file: depend_on_referenced_packages
 
-import 'package:ride_on/core/services/mapbox_service.dart';
-import 'package:ride_on/features/vehicle/data/vehicle_repository.dart';
+import 'package:ride_on/core/types/result.dart';
+import 'package:ride_on/features/home/domain/repositories/i_home_repository.dart';
+import 'package:ride_on/features/vehicle/domain/usecases/get_item_price_use_case.dart';
 import 'package:ride_on/features/booking/domain/entities/get_item_price.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
@@ -17,9 +18,8 @@ class GetItemPriceInitial extends GetItemPriceState {}
 
 class GetItemPriceLoading extends GetItemPriceState {}
 
-// ignore: must_be_immutable
 class GetItemPriceUpdated extends GetItemPriceState {
-  GetItemPrice? getItemPriceData;
+  final GetItemPrice? getItemPriceData;
 
   GetItemPriceUpdated({this.getItemPriceData});
 
@@ -36,28 +36,30 @@ class GetItemPriceError extends GetItemPriceState {
 }
 
 class GetItemPriceCubit extends Cubit<GetItemPriceState> {
-  final VehicleRepository vehicleRepository;
+  final GetItemPriceUseCase _getItemPriceUseCase;
 
-  GetItemPriceCubit(this.vehicleRepository) : super(GetItemPriceInitial());
+  GetItemPriceCubit(this._getItemPriceUseCase) : super(GetItemPriceInitial());
 
   Future<void> getItemPrice({
     required int itemTypeId,
     required double distance,
-    required BuildContext context,
   }) async {
     try {
       emit(GetItemPriceLoading());
-      final response = await vehicleRepository.getItemPrice(
-          context: context, itemTypeId: itemTypeId, distance: distance);
-      if (response["status"] == 200) {
-        GetItemPrice getItemPrice = GetItemPrice.fromJson(response);
+      final result = await _getItemPriceUseCase(GetItemPriceParams(
+        itemTypeId: itemTypeId,
+        distance: distance,
+      ));
 
-        emit(GetItemPriceUpdated(getItemPriceData: getItemPrice));
-      } else {
-        emit(GetItemPriceError(error: response["error"]));
+      switch (result) {
+        case Success(:final data):
+          emit(GetItemPriceUpdated(
+              getItemPriceData: GetItemPrice.fromJson(data)));
+        case Failure(:final exception):
+          emit(GetItemPriceError(error: exception.message));
       }
     } catch (error) {
-      emit(GetItemPriceError(error: "$error"));
+      emit(GetItemPriceError(error: '$error'));
     }
   }
 
@@ -94,7 +96,8 @@ class GetDistanceRouteState extends Equatable {
 }
 
 class GetDistanceRouteCubit extends Cubit<GetDistanceRouteState> {
-  GetDistanceRouteCubit() : super(GetDistanceRouteState());
+  final IHomeRepository _repository;
+  GetDistanceRouteCubit(this._repository) : super(GetDistanceRouteState());
 
   Future<void> getDistanceAndFares({
     required BuildContext context,
@@ -203,16 +206,19 @@ class GetDistanceRouteCubit extends Cubit<GetDistanceRouteState> {
     required String mode,
   }) async {
     try {
-      final result = await MapboxService().getDirections(
-        sourceLat: double.parse(pickupLat),
-        sourceLng: double.parse(pickupLng),
+      final result = await _repository.getRouteDirections(
+        originLat: double.parse(pickupLat),
+        originLng: double.parse(pickupLng),
         destLat: double.parse(dropOffLat),
         destLng: double.parse(dropOffLng),
+        mode: mode,
       );
 
-      if (result != null) {
-        final distanceInKm = result.distanceMeters / 1000;
-        final mins = (result.durationSeconds / 60).round();
+      if (result.isNotEmpty) {
+        final distanceMeters = (result['distanceMeters'] as num?)?.toDouble() ?? 0;
+        final durationSeconds = (result['durationSeconds'] as num?)?.toDouble() ?? 0;
+        final distanceInKm = distanceMeters / 1000;
+        final mins = (durationSeconds / 60).round();
         final durationText =
             mins >= 60 ? '${mins ~/ 60} hr ${mins % 60} min' : '$mins min';
 

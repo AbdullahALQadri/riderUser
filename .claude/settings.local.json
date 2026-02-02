@@ -1,7 +1,22 @@
 {
   "permissions": {
     "allow": [
-      "Bash(dir:*)"
+      "Bash(dir:*)",
+      "Bash(tree:*)",
+      "Bash(ls:*)",
+      "Bash(flutter pub get:*)",
+      "Bash(flutter analyze:*)",
+      "Bash(findstr:*)",
+      "Bash(del \"c:\\\\Users\\\\MSI\\\\StudioProjects\\\\rider_user_app\\\\lib\\\\features\\\\profile\\\\domain\\\\usecases\\\\get_sos_use_case.dart\")",
+      "Bash(dart fix:*)",
+      "Bash(find:*)",
+      "Bash(while IFS= read -r file)",
+      "Bash(do sed -i 's|features/history/domain/history_data|features/history/domain/entities/history_data|g' \"$file\")",
+      "Bash(echo:*)",
+      "Bash(done)",
+      "Bash(del \"c:\\\\Users\\\\MSI\\\\StudioProjects\\\\rider_user_app\\\\lib\\\\shared\\\\data_store.dart\")",
+      "Bash(del \"c:\\\\Users\\\\MSI\\\\StudioProjects\\\\rider_user_app\\\\lib\\\\core\\\\services\\\\http.dart\")",
+      "Bash(flutter build:*)"
     ]
   }
 }

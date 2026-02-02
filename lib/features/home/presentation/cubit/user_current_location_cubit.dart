@@ -1,6 +1,6 @@
 import 'dart:async';
-import 'package:ride_on/core/services/mapbox_service.dart';
 import 'package:ride_on/features/home/domain/entities/catrgory.dart';
+import 'package:ride_on/features/home/domain/repositories/i_home_repository.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -112,7 +112,8 @@ class UpdateCurrentAddresSuccess extends UpdateCurrentAddressState {
 }
 
 class UpdateCurrentAddressCubit extends Cubit<UpdateCurrentAddressState> {
-  UpdateCurrentAddressCubit() : super(UpdateCurrentAddresInitial());
+  final IHomeRepository _repository;
+  UpdateCurrentAddressCubit(this._repository) : super(UpdateCurrentAddresInitial());
 
   Future<void> getAddressFromLatLng(
       {double? latitude, double? longitude}) async {
@@ -120,8 +121,8 @@ class UpdateCurrentAddressCubit extends Cubit<UpdateCurrentAddressState> {
       emit(UpdateCurrentAddressLoading());
 
       if (latitude != null && longitude != null) {
-        final address = await MapboxService()
-            .reverseGeocode(latitude: latitude, longitude: longitude);
+        final address = await _repository.reverseGeocode(
+            latitude: latitude, longitude: longitude);
         if (address != null) {
           emit(UpdateCurrentAddresSuccess(
               currentAddress: address, lat: latitude, lng: longitude));
@@ -157,14 +158,15 @@ class UpdateSearchMapAddresSuccess extends UpdateSearchMapAddressState {
 }
 
 class UpdateSearchMapAddressCubit extends Cubit<UpdateSearchMapAddressState> {
-  UpdateSearchMapAddressCubit() : super(UpdateSearchMapAddresInitial());
+  final IHomeRepository _repository;
+  UpdateSearchMapAddressCubit(this._repository) : super(UpdateSearchMapAddresInitial());
 
   Future<void> getAddressFromLatLng(
       {double? latitude, double? longitude}) async {
     try {
       if (latitude != null && longitude != null) {
-        final address = await MapboxService()
-            .reverseGeocode(latitude: latitude, longitude: longitude);
+        final address = await _repository.reverseGeocode(
+            latitude: latitude, longitude: longitude);
         if (address != null) {
           emit(UpdateSearchMapAddresSuccess(
               currentAddress: address, lat: latitude, lng: longitude));
@@ -185,15 +187,28 @@ class GetSuggestionAddressState extends Equatable {
   List<Object?> get props => [];
 }
 
+class AddressSuggestion {
+  final String description;
+  final double lat;
+  final double lng;
+
+  const AddressSuggestion({
+    required this.description,
+    required this.lat,
+    required this.lng,
+  });
+}
+
 class GetSuggestionAddressSuccess extends GetSuggestionAddressState {
-  final List<MapboxSuggestion>? suggestions;
+  final List<AddressSuggestion>? suggestions;
   GetSuggestionAddressSuccess({this.suggestions});
   @override
   List<Object?> get props => [suggestions];
 }
 
 class GetSuggestionAddressCubit extends Cubit<GetSuggestionAddressState> {
-  GetSuggestionAddressCubit() : super(GetSuggestionAddressState());
+  final IHomeRepository _repository;
+  GetSuggestionAddressCubit(this._repository) : super(GetSuggestionAddressState());
 
   Future<void> getSuggestions(String query) async {
     if (query.isEmpty) {
@@ -202,8 +217,14 @@ class GetSuggestionAddressCubit extends Cubit<GetSuggestionAddressState> {
     }
 
     try {
-      final suggestions =
-          await MapboxService().searchAutocomplete(query: query);
+      final results = await _repository.searchAutocomplete(query);
+      final suggestions = results
+          .map((s) => AddressSuggestion(
+                description: s['description'] as String,
+                lat: (s['lat'] as num).toDouble(),
+                lng: (s['lng'] as num).toDouble(),
+              ))
+          .toList();
       emit(GetSuggestionAddressSuccess(suggestions: suggestions));
     } catch (e) {
       emit(GetSuggestionAddressSuccess(suggestions: const []));
@@ -241,12 +262,13 @@ class GetCordinatesFailure extends GetCordinatesState {
 }
 
 class GetCordinatesCubit extends Cubit<GetCordinatesState> {
-  GetCordinatesCubit() : super(GetCordinatesState());
+  final IHomeRepository _repository;
+  GetCordinatesCubit(this._repository) : super(GetCordinatesState());
 
   Future<void> getCoordinates(
       {required String address, bool? checkStatus}) async {
     try {
-      final result = await MapboxService().forwardGeocode(address: address);
+      final result = await _repository.forwardGeocode(address);
       if (result != null) {
         emit(GetCordinatesSuccess(
           lattiude: result['lat'].toString(),

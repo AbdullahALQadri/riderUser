@@ -3,11 +3,12 @@
 import 'dart:async';
 import 'dart:ui' as ui;
 import 'package:equatable/equatable.dart';
-import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ride_on/core/models/map_data.dart';
 import 'package:ride_on/core/utils/common_widget.dart';
+import 'package:ride_on/features/map/domain/entities/driver_data.dart';
+import 'package:ride_on/features/map/domain/repositories/i_map_repository.dart';
 
 abstract class MarkerState extends Equatable {
   @override
@@ -85,37 +86,28 @@ class GetUpdatedLocationUpdated extends GetUpdatedLocationState {
 }
 
 class GetUpdatedLocationCubit extends Cubit<GetUpdatedLocationState> {
-  GetUpdatedLocationCubit() : super(GetUpdatedLocationInitial());
+  final IMapRepository _repository;
 
-  StreamSubscription<DatabaseEvent>? _driverLocationSubscription;
+  GetUpdatedLocationCubit(this._repository)
+      : super(GetUpdatedLocationInitial());
+
+  StreamSubscription<Driver?>? _driverLocationSubscription;
 
   void updateDriverLocation({int? selectedDriverId}) {
     if (selectedDriverId == null) return;
 
-    final DatabaseReference database = FirebaseDatabase.instance
-        .ref()
-        .child("drivers")
-        .child(selectedDriverId.toString());
-
     _driverLocationSubscription?.cancel();
 
-    _driverLocationSubscription = database.onValue.listen((event) {
-      if (event.snapshot.value != null && event.snapshot.value is Map) {
-        final driverData = event.snapshot.value as Map;
-        final location = driverData['location'];
-
-        if (location != null &&
-            location is Map &&
-            location['latitude'] != null &&
-            location['longitude'] != null) {
-          final double lat = double.parse(location['latitude'].toString());
-          final double lng = double.parse(location['longitude'].toString());
-
-          emit(GetUpdatedLocationUpdated(
-            lat: lat,
-            lng: lng,
-          ));
-        }
+    _driverLocationSubscription = _repository
+        .watchDriverLocation(selectedDriverId.toString())
+        .listen((driver) {
+      if (driver != null &&
+          driver.latitude != null &&
+          driver.longitude != null) {
+        emit(GetUpdatedLocationUpdated(
+          lat: driver.latitude!,
+          lng: driver.longitude!,
+        ));
       }
     }, onError: (error) {
       //

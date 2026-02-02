@@ -6,9 +6,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geolocator/geolocator.dart' hide Position;
 import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart' hide Size;
 import 'package:ride_on/core/services/location_service.dart';
-import 'package:ride_on/core/services/mapbox_service.dart';
+import 'package:ride_on/core/di/injection_container.dart';
 import 'package:ride_on/core/utils/translate.dart';
 import 'package:ride_on/features/booking/presentation/cubit/book_ride_cubit.dart';
+import 'package:ride_on/features/home/domain/repositories/i_home_repository.dart';
 import 'package:ride_on/features/home/presentation/cubit/user_current_location_cubit.dart';
 import '../../../../core/utils/common_widget.dart';
 import '../../../../core/utils/theme/project_color.dart';
@@ -34,7 +35,8 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
   Uint8List? _markerIconBytes;
   final TextEditingController _addressController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
-  List<MapboxSuggestion> _suggestions = [];
+  final IHomeRepository _homeRepository = sl<IHomeRepository>();
+  List<AddressSuggestion> _suggestions = [];
 
   bool _isLoadingLocation = true;
   bool _isReverseGeocoding = false;
@@ -278,7 +280,7 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
     setState(() => _isReverseGeocoding = true);
 
     try {
-      final address = await MapboxService().reverseGeocode(
+      final address = await _homeRepository.reverseGeocode(
         latitude: lat,
         longitude: lng,
       );
@@ -314,15 +316,15 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
         if (mounted) {
           setState(() {
             _suggestions = [
-              MapboxSuggestion(
+              AddressSuggestion(
                   description: '$query Street, Downtown',
                   lat: 31.9539,
                   lng: 35.9106),
-              MapboxSuggestion(
+              AddressSuggestion(
                   description: '$query Avenue, City Center',
                   lat: 31.9600,
                   lng: 35.9200),
-              MapboxSuggestion(
+              AddressSuggestion(
                   description: '$query Road, North District',
                   lat: 31.9700,
                   lng: 35.9300),
@@ -332,14 +334,20 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
         return;
       }
 
-      final results = await MapboxService().searchAutocomplete(query: query);
+      final results = await _homeRepository.searchAutocomplete(query);
       if (mounted) {
-        setState(() => _suggestions = results);
+        setState(() => _suggestions = results
+            .map((s) => AddressSuggestion(
+                  description: s['description'] as String,
+                  lat: (s['lat'] as num).toDouble(),
+                  lng: (s['lng'] as num).toDouble(),
+                ))
+            .toList());
       }
     });
   }
 
-  void _onSuggestionSelected(MapboxSuggestion suggestion) {
+  void _onSuggestionSelected(AddressSuggestion suggestion) {
     _addressController.text = suggestion.description;
     selectedMapLat = suggestion.lat;
     selectedMapLng = suggestion.lng;

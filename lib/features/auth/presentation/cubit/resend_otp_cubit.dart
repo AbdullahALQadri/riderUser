@@ -1,6 +1,7 @@
-import 'package:ride_on/features/auth/data/repositories/auth_repository.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:ride_on/core/types/result.dart';
+import 'package:ride_on/features/auth/domain/usecases/resend_otp_use_case.dart';
 
 abstract class ResendOtpState extends Equatable {
   @override
@@ -26,27 +27,29 @@ class ResendOtpFailure extends ResendOtpState {
 }
 
 class AuthResendOtpCubit extends Cubit<ResendOtpState> {
-  final AuthRepository authRepository;
-  AuthResendOtpCubit(this.authRepository) : super(ResendOtpInitial());
+  final ResendOtpUseCase _resendOtpUseCase;
+
+  AuthResendOtpCubit(this._resendOtpUseCase) : super(ResendOtpInitial());
 
   Future<void> resendOtp({
-    String? phone,
-    String? phoneCountry,
+    required String phone,
+    required String phoneCountry,
   }) async {
     try {
       emit(ResendOtpLoading());
-      var response = await authRepository.resendOtp(
-        phone: phone,
-        phoneCountry: phoneCountry,
+      final result = await _resendOtpUseCase(
+        ResendOtpParams(phone: phone, phoneCountry: phoneCountry),
       );
 
-      if (response["status"] == 200) {
-        emit(ResendOtpSuccess(response['data']['otp_value']));
-      } else {
-        emit(ResendOtpFailure(response['error']));
+      switch (result) {
+        case Success(:final data):
+          final otpValue = data.rawData?['data']?['otp_value']?.toString();
+          emit(ResendOtpSuccess(otpValue));
+        case Failure(:final exception):
+          emit(ResendOtpFailure(exception.message));
       }
-    } catch (error) {
-      //
+    } catch (e) {
+      emit(ResendOtpFailure('Something went wrong'));
     }
   }
 

@@ -5,7 +5,7 @@ import 'package:ride_on/core/utils/common_widget.dart';
 import 'package:ride_on/core/utils/theme/project_color.dart';
 import 'package:ride_on/core/utils/theme/theme_style.dart';
 import 'package:ride_on/core/utils/translate.dart';
-import 'package:ride_on/features/history/domain/history_data.dart';
+import 'package:ride_on/features/history/domain/entities/history_data.dart';
 
 Widget buildMapSection(
     {required BuildContext context,

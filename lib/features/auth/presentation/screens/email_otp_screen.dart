@@ -138,8 +138,8 @@ class _EmailOtpScreenState extends State<EmailOtpScreen> {
                               verifyOtp: () {
                                 context
                                     .read<EmailOtpCubit>()
-                                    .emailOtpVerifyForChangeEmail(widget.email!,
-                                        textEditingOtpController.text);
+                                    .emailOtpVerifyForChangeEmail(email: widget.email!,
+                                        otp: textEditingOtpController.text);
                               },
                               resendOtp: () async {
                                 context

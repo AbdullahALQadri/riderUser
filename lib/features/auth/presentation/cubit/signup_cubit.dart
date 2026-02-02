@@ -1,14 +1,9 @@
-// ignore_for_file: use_build_context_synchronously
-
-import 'package:ride_on/features/auth/domain/entities/login_data.dart';
-import 'package:ride_on/features/auth/data/repositories/auth_repository.dart';
-import 'package:ride_on/core/extensions/workspace.dart';
 import 'package:equatable/equatable.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:ride_on/features/auth/presentation/cubit/user_authenticate_cubit.dart';
-import 'package:ride_on/features/auth/presentation/cubit/logout_cubit.dart';
-import 'package:ride_on/shared/data_store.dart';
+import 'package:ride_on/core/session/session_manager.dart';
+import 'package:ride_on/core/types/result.dart';
+import 'package:ride_on/features/auth/domain/entities/login_data.dart';
+import 'package:ride_on/features/auth/domain/usecases/sign_up_use_case.dart';
 
 abstract class AuthSignUpState extends Equatable {
   @override
@@ -22,7 +17,6 @@ class SignUpLoading extends AuthSignUpState {}
 class SignUpSuccess extends AuthSignUpState {
   final LoginModel loginModel;
   SignUpSuccess(this.loginModel);
-
   @override
   List<Object?> get props => [loginModel];
 }
@@ -30,42 +24,46 @@ class SignUpSuccess extends AuthSignUpState {
 class SignUpFailure extends AuthSignUpState {
   final String error;
   SignUpFailure(this.error);
+  @override
+  List<Object?> get props => [error];
 }
 
 class AuthSignUpCubit extends Cubit<AuthSignUpState> {
-  final AuthRepository repositorySignUp;
-  AuthSignUpCubit(this.repositorySignUp) : super(SignUpInitial());
+  final SignUpUseCase _signUpUseCase;
+  final SessionManager _sessionManager;
 
-  Future<void> signUp(
-      {required BuildContext context,
-      String? name,
-      String? phoneNumber,
-      String? email,
-      String? phoneCountry,
-      String? defaultCountry}) async {
+  AuthSignUpCubit(this._signUpUseCase, this._sessionManager)
+      : super(SignUpInitial());
+
+  Future<void> signUp({
+    required String name,
+    required String phoneNumber,
+    required String email,
+    required String phoneCountry,
+    required String defaultCountry,
+  }) async {
     try {
-      box.delete('UserData');
-      clearData(context);
       emit(SignUpLoading());
-      final response = await repositorySignUp.signUp(
-          email: email,
-          name: name,
-          phoneCountry: phoneCountry,
-          phoneNumber: phoneNumber,
-          defaultCountry: defaultCountry);
-      if (response["status"] == 200) {
-        loginModel = LoginModel.fromJson(response);
+      final result = await _signUpUseCase(SignUpParams(
+        name: name,
+        phoneNumber: phoneNumber,
+        email: email,
+        phoneCountry: phoneCountry,
+        defaultCountry: defaultCountry,
+      ));
 
-        token = loginModel!.data!.token!;
-        context.read<SetCountryCubit>().reset();
-
-        emit(SignUpSuccess(LoginModel.fromJson(response)));
-      } else {
-        emit(SignUpFailure(response["error"]));
+      switch (result) {
+        case Success(:final data):
+          if (data.data != null) {
+            _sessionManager.setUserToken(data.data!.token ?? '');
+            _sessionManager.setLoginModel(data);
+          }
+          emit(SignUpSuccess(data));
+        case Failure(:final exception):
+          emit(SignUpFailure(exception.message));
       }
-    } catch (err) {
-      context.read<SetCountryCubit>().reset();
-      emit(SignUpFailure("Something went wrong"));
+    } catch (e) {
+      emit(SignUpFailure('Something went wrong'));
     }
   }
 

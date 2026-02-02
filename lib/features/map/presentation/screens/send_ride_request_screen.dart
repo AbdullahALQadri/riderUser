@@ -2,22 +2,22 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:ui' as ui;
 import 'package:geolocator/geolocator.dart';
+import 'package:ride_on/core/di/injection_container.dart';
 import 'package:ride_on/core/extensions/workspace.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart' hide Size;
 import 'package:intl/intl.dart';
-import 'package:ride_on/core/services/mapbox_service.dart';
+import 'package:ride_on/core/storage/storage_service.dart';
 import 'package:ride_on/core/utils/translate.dart';
+import 'package:ride_on/features/booking/domain/repositories/i_booking_repository.dart';
+import 'package:ride_on/features/home/domain/repositories/i_home_repository.dart';
 import 'package:ride_on/features/sos/presentation/screens/sos_widget.dart';
 import 'package:ride_on/features/booking/presentation/cubit/book_ride_cubit.dart';
 import 'package:ride_on/features/home/presentation/cubit/get_item_price_cubit.dart';
 import 'package:ride_on/features/home/presentation/cubit/get_nearby_drivers_cubit.dart';
 import 'package:ride_on/features/map/presentation/cubit/set_marker_cubit.dart';
 import 'package:ride_on/features/payment/presentation/screens/rider_payment_screen.dart';
-import 'package:ride_on/shared/data_store.dart';
 import '../../../../core/utils/common_widget.dart';
 import '../../../../core/utils/theme/project_color.dart';
 import '../../../../core/utils/theme/theme_style.dart';
@@ -54,6 +54,10 @@ class SendRideRequestScreen extends StatefulWidget {
 }
 
 class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
+  final StorageService _storage = sl<StorageService>();
+  final IBookingRepository _bookingRepository = sl<IBookingRepository>();
+  final IHomeRepository _homeRepository = sl<IHomeRepository>();
+
   double dropLat = 0.0;
   double dropLng = 0.0;
   double pickLat = 0.0;
@@ -84,7 +88,7 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
 
     if (widget.statusOfRide.isEmpty) {
       getNearByDrivers();
-      box.put('selected_vehicle', jsonEncode(widget.selectedVehicleData));
+      _storage.put('selected_vehicle', jsonEncode(widget.selectedVehicleData));
     } else if (widget.statusOfRide == "accepted") {
       setAllLatLang();
       _handleBookRideSuccess(context, widget.pickUpOtp.toString(),
@@ -129,7 +133,7 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
     } else {
       if (isInilize) return;
       isInilize = true;
-      rideId = FirebaseFirestore.instance.collection('temp').doc().id;
+      rideId = _bookingRepository.generateRideId();
     }
     try {
       await context.read<RideRequestCubit>().createDriverData(
@@ -186,17 +190,17 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
       return;
     }
 
-    final rideRequestRef =
-        FirebaseDatabase.instance.ref().child("ride_requests");
     try {
-      await rideRequestRef.child(updatedRideId).update({
-        'bookingId': upDatedBookingId,
-        'status': 'accepted',
-      });
+      await _bookingRepository.updateRideParameters(
+        rideId: updatedRideId,
+        parameters: {
+          'bookingId': upDatedBookingId,
+          'status': 'accepted',
+        },
+      );
       debugPrint("Ride updated successfully.");
     } catch (error) {
       debugPrint("Failed to update ride: $error");
-      // showErrorToastMessage("Failed to update ride.");
     }
   }
 
@@ -228,7 +232,7 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
       debugPrint('Fetching using Mapbox Matrix API');
 
       try {
-        final results = await MapboxService().getMatrix(
+        final results = await _homeRepository.getMatrix(
           origins: [
             [fromLat, fromLng]
           ],
@@ -237,10 +241,10 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
           ],
         );
 
-        if (results.isNotEmpty && results.first.distanceMeters >= 0) {
+        if (results.isNotEmpty && (results.first['distanceMeters'] ?? -1) >= 0) {
           final result = results.first;
-          final pretty = _formatDistanceAndEta(result.distanceMeters,
-              durationSeconds: result.durationSeconds);
+          final pretty = _formatDistanceAndEta(result['distanceMeters']!,
+              durationSeconds: result['durationSeconds']);
 
           setState(() {
             fetchDistance = pretty['distanceText'] ?? "";
@@ -433,7 +437,7 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
                   BlocListener<GetRideRequestStatusCubit, String>(
                       listener: (context, status) {
                     if (status == "rejected") {
-                      box.delete("rideId");
+                      _storage.remove("rideId");
                       showDriverCancelledRideDialog(context);
                       return;
                     }
@@ -503,7 +507,7 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
                                   rideId: bookRideState.rideId.toString());
                           WidgetsBinding.instance.addPostFrameCallback((_) {
                             paymentUrl = bookRideState.paymentUrl ?? "";
-                            box.put("payment_url", paymentUrl);
+                            _storage.put("payment_url", paymentUrl);
                             _handleBookRideSuccess(
                                 context,
                                 bookRideState.pikupOtp.toString(),
@@ -519,7 +523,7 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
                           context
                               .read<BookRideUserCubit>()
                               .removeBookRideState();
-                          box.delete("ride_data");
+                          _storage.remove("ride_data");
                           cancelRideRequest(
                               rideId: context
                                   .read<RideRequestCubit>()
@@ -546,36 +550,26 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
         throw Exception('Ride ID cannot be empty');
       }
 
-      final DatabaseReference rideRequestsRef =
-          FirebaseDatabase.instance.ref().child('ride_requests');
-      final rideRef = rideRequestsRef.child(rideId);
+      await _bookingRepository.updateRideParameters(
+        rideId: rideId,
+        parameters: {'status': 'cancelled'},
+      );
 
-      await rideRef.update({
-        'status': 'cancelled',
-      });
-      final driversRef = FirebaseFirestore.instance.collection('drivers');
-      final driverQuery =
-          driversRef.where('ride_request.rideId', isEqualTo: rideId);
-      final driverSnapshots = await driverQuery.get();
+      final driverIds = await _bookingRepository.queryDriversByRideId(rideId);
 
-      final matchingDriverCount = driverSnapshots.docs.length;
-      for (var doc in driverSnapshots.docs) {
-        final driverId = doc.id;
+      for (var driverId in driverIds) {
         try {
-          await driversRef.doc(driverId).update({
-            'ride_request': {}, // Clear ride_request
+          await _bookingRepository.updateDriverFields(driverId, {
+            'ride_request': {},
             'rideStatus': 'available',
           });
-
           // ignore: empty_catches
         } catch (e) {}
       }
 
-      await rideRef.remove();
-
-      if (matchingDriverCount == 0) {}
+      await _bookingRepository.removeRideRequest(rideId);
     } catch (e) {
-      // throw Exception('Failed to cancel ride request: $e');
+      // Failed to cancel ride request
     }
   }
 
@@ -590,7 +584,6 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
     final formattedDate = DateFormat('yyyy-MM-dd').format(DateTime.now());
 
     context.read<BookRideUserCubit>().bookRide(
-          context: context,
           itemId: state.itemId,
           totalFare: widget.selectedVehicleData["fare"].toString(),
           rideId: state.rideId,
@@ -624,11 +617,11 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
     });
     _updateRide(updatedRideId: rideID, upDatedBookingId: bookingID.toString());
 
-    box.put("PickOtp", pikupOtp);
-    box.put("bookingId", bookingID);
+    _storage.put("PickOtp", pikupOtp);
+    _storage.put("bookingId", bookingID);
 
     if (widget.statusOfRide == "accepted") {
-      paymentUrl = box.get("payment_url") ?? "";
+      paymentUrl = _storage.get("payment_url")?.toString() ?? "";
     }
 
     otp = pikupOtp;
@@ -709,22 +702,16 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
         return;
       }
 
-      final snapshot = await FirebaseDatabase.instance
-          .ref()
-          .child('ride_requests')
-          .child(rideId)
-          .child('driverLocation')
-          .once();
-
-      final locationData = snapshot.snapshot.value as Map?;
+      final locationData = await _bookingRepository.getDriverLocation(rideId);
 
       if (locationData == null) return;
 
-      final newLat = locationData['lat']?.toDouble();
-      final newLng = locationData['lng']?.toDouble();
+      final newLat = locationData['lat'];
+      final newLng = locationData['lng'];
+      if (newLat == null || newLng == null) return;
+
       updatedDriverLat = newLat;
       updatedDriverLng = newLng;
-      if (newLat == null || newLng == null) return;
 
       if (newLat == driverLat && newLng == driverLng) return;
 

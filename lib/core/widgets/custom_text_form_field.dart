@@ -28,7 +28,8 @@ class TextFieldAdvance extends StatefulWidget {
   final TextAlign inputAlignment;
   final TextInputAction? textInputAction;
   final String? Function(String?)? onChange;
-  final VoidCallback? onEditingComplete; // Add this line
+  final VoidCallback? onEditingComplete;
+  final ValueChanged<String>? onFieldSubmitted;
   final FocusNode? focusNode;
   final bool readOnly;
   final String? suffixtext;
@@ -52,6 +53,7 @@ class TextFieldAdvance extends StatefulWidget {
     this.focusNode,
     this.maxlines,
     this.onEditingComplete,
+    this.onFieldSubmitted,
     this.inputFormatters,
     this.maxlength,
     this.onChange,
@@ -67,8 +69,22 @@ class TextFieldAdvance extends StatefulWidget {
 }
 
 class _TextFieldAdvanceState extends State<TextFieldAdvance> {
-  FocusNode focusNode = FocusNode();
+  late final FocusNode _internalFocusNode;
   bool isValid = false;
+
+  FocusNode get _effectiveFocusNode => widget.focusNode ?? _internalFocusNode;
+
+  @override
+  void initState() {
+    super.initState();
+    _internalFocusNode = FocusNode();
+  }
+
+  @override
+  void dispose() {
+    _internalFocusNode.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -81,7 +97,7 @@ class _TextFieldAdvanceState extends State<TextFieldAdvance> {
       minLines: widget.minlines,
       controller: widget.textEditingControllerCommon,
       keyboardType: widget.inputType,
-      focusNode: widget.focusNode,
+      focusNode: _effectiveFocusNode,
       autofocus: false,
       enabled: true,
       textCapitalization: widget.inputType == TextInputType.emailAddress
@@ -125,6 +141,8 @@ class _TextFieldAdvanceState extends State<TextFieldAdvance> {
             borderSide: BorderSide(color: notifires.getBoxColor)),
       ),
       onChanged: widget.onChange,
+      onFieldSubmitted: widget.onFieldSubmitted,
+      onEditingComplete: widget.onEditingComplete,
     );
   }
 }
@@ -164,8 +182,21 @@ class IntelPhoneFieldRefs extends StatefulWidget {
 
 class _IntelPhoneFieldRefState extends State<IntelPhoneFieldRefs> {
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-  FocusNode focusNode = FocusNode();
+  late final FocusNode focusNode;
   String? phoneError;
+
+  @override
+  void initState() {
+    super.initState();
+    focusNode = FocusNode();
+  }
+
+  @override
+  void dispose() {
+    focusNode.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     notifires = Provider.of<ColorNotifires>(context, listen: true);

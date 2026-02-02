@@ -9,7 +9,8 @@ import 'package:ride_on/features/booking/presentation/cubit/book_ride_cubit.dart
 import 'package:ride_on/features/booking/presentation/cubit/ride_request_cubit.dart';
 import 'package:ride_on/features/booking/presentation/cubit/get_ride_request_status_cubit.dart';
 import 'package:ride_on/features/home/presentation/cubit/item_home_screen.dart';
-import 'package:ride_on/shared/data_store.dart';
+import 'package:ride_on/core/di/injection_container.dart';
+import 'package:ride_on/core/storage/storage_service.dart';
 
 void showRideCancelBottomSheet({
   required BuildContext context,
@@ -51,12 +52,11 @@ void showRideCancelBottomSheet({
                 InkWell(
                   onTap: () {
                     isManuallyCancelled = true;
-                    box.delete("ride_data");
+                    sl<StorageService>().remove("ride_data");
                     if (bookingId.isNotEmpty) {
                       context
                           .read<UpdateRideStatusInDatabaseCubit>()
                           .updateRideStatus(
-                            context: context,
                             bookingId: bookingId,
                             rideStatus: "Cancelled",
                           );
@@ -165,7 +165,7 @@ void showDriverCancelledRideDialog(BuildContext context) {
             goBack();
             context.read<RideRequestCubit>().resetState();
             context.read<GetRideRequestStatusCubit>().resetState();
-            box.delete("ride_data");
+            sl<StorageService>().remove("ride_data");
             Navigator.pushAndRemoveUntil(
               context,
               MaterialPageRoute(

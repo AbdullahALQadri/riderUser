@@ -1,9 +1,13 @@
-import 'package:flutter/cupertino.dart';
+import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:ride_on/core/types/result.dart';
+import 'package:ride_on/core/types/use_case.dart';
+import 'package:ride_on/features/profile/domain/usecases/delete_account_use_case.dart';
 
-import '../../data/profile_repository.dart';
-
-abstract class DeleteAccountState {}
+abstract class DeleteAccountState extends Equatable {
+  @override
+  List<Object?> get props => [];
+}
 
 class DeleteAccountInitial extends DeleteAccountState {}
 
@@ -12,27 +16,36 @@ class DeleteAccountLoading extends DeleteAccountState {}
 class DeleteAccountSuccess extends DeleteAccountState {
   final String message;
   DeleteAccountSuccess(this.message);
+
+  @override
+  List<Object?> get props => [message];
 }
 
 class DeleteAccountFailed extends DeleteAccountState {
   final String error;
   DeleteAccountFailed(this.error);
+
+  @override
+  List<Object?> get props => [error];
 }
 
 class DeleteAccountCubit extends Cubit<DeleteAccountState> {
-  final ProfileRepository userProfileRepository;
+  final DeleteAccountUseCase _deleteAccountUseCase;
 
-  DeleteAccountCubit(this.userProfileRepository)
+  DeleteAccountCubit(this._deleteAccountUseCase)
       : super(DeleteAccountInitial());
 
-  Future<void> deleteAccount(BuildContext context) async {
+  Future<void> deleteAccount() async {
     emit(DeleteAccountLoading());
     try {
-      final response = await userProfileRepository.deleteAccount();
-      if (response["status"] == 200) {
-        emit(DeleteAccountSuccess(response["message"] ?? "Account deleted"));
-      } else {
-        emit(DeleteAccountFailed(response["error"] ?? "Something went wrong"));
+      final result = await _deleteAccountUseCase(const NoParams());
+
+      switch (result) {
+        case Success(:final data):
+          emit(DeleteAccountSuccess(
+              data['message']?.toString() ?? 'Account deleted'));
+        case Failure(:final exception):
+          emit(DeleteAccountFailed(exception.message));
       }
     } catch (e) {
       emit(DeleteAccountFailed(e.toString()));

@@ -1,7 +1,8 @@
-import 'package:ride_on/features/auth/domain/entities/check_mobile.dart';
-import 'package:ride_on/features/auth/data/repositories/auth_repository.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:ride_on/core/types/result.dart';
+import 'package:ride_on/features/auth/domain/entities/check_mobile.dart';
+import 'package:ride_on/features/auth/domain/usecases/change_phone_use_case.dart';
 
 abstract class ChangePhoneState extends Equatable {
   @override
@@ -14,47 +15,44 @@ class ChangePhoneLoading extends ChangePhoneState {}
 
 class ChangePhoneSuccess extends ChangePhoneState {
   final CheckMobileModel checkMobileModel;
-
-  ChangePhoneSuccess(
-    this.checkMobileModel,
-  );
-
+  ChangePhoneSuccess(this.checkMobileModel);
   @override
-  List<Object?> get props => [
-        checkMobileModel,
-      ];
+  List<Object?> get props => [checkMobileModel];
 }
 
 class ChangePhoneFailure extends ChangePhoneState {
   final String error;
-
   ChangePhoneFailure(this.error);
-
   @override
   List<Object?> get props => [error];
 }
 
 class ChangePhoneCubits extends Cubit<ChangePhoneState> {
-  final AuthRepository repository;
-  ChangePhoneCubits(this.repository) : super(ChangePhoneInitial());
+  final ChangePhoneUseCase _changePhoneUseCase;
+
+  ChangePhoneCubits(this._changePhoneUseCase) : super(ChangePhoneInitial());
+
   Future<void> changePhone({
-    String? phone,
-    String? phoneCountry,
-    String? defaultCuntry,
+    required String phone,
+    required String phoneCountry,
+    required String defaultCountry,
   }) async {
     try {
       emit(ChangePhoneLoading());
-      final response = await repository.changePhone(
-          phone: phone ?? "",
-          defaultCode: defaultCuntry ?? "",
-          countryCode: phoneCountry ?? "");
-      if (response['status'] == 200) {
-        emit(ChangePhoneSuccess(CheckMobileModel.fromJson(response)));
-      } else {
-        emit(ChangePhoneFailure(response['error']));
+      final result = await _changePhoneUseCase(ChangePhoneParams(
+        phone: phone,
+        countryCode: phoneCountry,
+        defaultCode: defaultCountry,
+      ));
+
+      switch (result) {
+        case Success(:final data):
+          emit(ChangePhoneSuccess(data));
+        case Failure(:final exception):
+          emit(ChangePhoneFailure(exception.message));
       }
     } catch (e) {
-      emit(ChangePhoneFailure("Something went wrong"));
+      emit(ChangePhoneFailure('Something went wrong'));
     }
   }
 }

@@ -1,12 +1,9 @@
-// ignore_for_file: use_build_context_synchronously
-
-import 'package:ride_on/features/auth/domain/entities/login_data.dart';
-import 'package:ride_on/features/auth/data/repositories/auth_repository.dart';
-import 'package:ride_on/core/extensions/workspace.dart';
 import 'package:equatable/equatable.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:ride_on/features/auth/presentation/cubit/user_authenticate_cubit.dart';
+import 'package:ride_on/core/session/session_manager.dart';
+import 'package:ride_on/core/types/result.dart';
+import 'package:ride_on/features/auth/domain/entities/login_data.dart';
+import 'package:ride_on/features/auth/domain/usecases/login_use_case.dart';
 
 abstract class AuthLoginState extends Equatable {
   @override
@@ -34,31 +31,33 @@ class LoginFailure extends AuthLoginState {
 class LoginCloseLoading extends AuthLoginState {}
 
 class AuthLoginCubit extends Cubit<AuthLoginState> {
-  final AuthRepository authRepository;
-  AuthLoginCubit(this.authRepository) : super(LoginInitial());
+  final LoginUseCase _loginUseCase;
+  final SessionManager _sessionManager;
 
-  Future<void> login(
-      {required BuildContext context,
-      required String phoneNumber,
-      required String phoneCountry}) async {
+  AuthLoginCubit(this._loginUseCase, this._sessionManager)
+      : super(LoginInitial());
+
+  Future<void> login({
+    required String phoneNumber,
+    required String phoneCountry,
+  }) async {
     try {
       emit(LoginLoading());
-      final response = await authRepository.login(
-          phoneCountry: phoneCountry, phoneNumber: phoneNumber);
+      final result = await _loginUseCase(
+        LoginParams(phoneNumber: phoneNumber, phoneCountry: phoneCountry),
+      );
 
-      if (response['status'] == 200) {
-        loginModel = LoginModel.fromJson(response);
-        if (loginModel != null && loginModel!.data != null) {
-          token = loginModel!.data!.token ?? '';
-        }
-        context.read<SetCountryCubit>().reset();
-
-        emit(LoginSuccess(LoginModel.fromJson(response)));
-      } else {
-        emit(LoginFailure(response['error']));
+      switch (result) {
+        case Success(:final data):
+          if (data.data != null) {
+            _sessionManager.setUserToken(data.data!.token ?? '');
+            _sessionManager.setLoginModel(data);
+          }
+          emit(LoginSuccess(data));
+        case Failure(:final exception):
+          emit(LoginFailure(exception.message));
       }
     } catch (e) {
-      context.read<SetCountryCubit>().reset();
       emit(LoginFailure('Something went wrong: $e'));
     }
   }

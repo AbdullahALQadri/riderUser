@@ -1,7 +1,8 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
-import 'package:ride_on/shared/data_store.dart';
+import 'package:ride_on/core/di/injection_container.dart';
+import 'package:ride_on/core/storage/storage_service.dart';
 
 Color themeColor = const Color(0xFFFFCA20);
 Color themeColor2 = const Color(0xff226EAB);
@@ -90,7 +91,7 @@ Color greywhite = const Color(0xFF141414);
 Color blackshade = const Color(0xFF1A1A1A);
 
 class ColorNotifires with ChangeNotifier {
-  bool isDark = box.get("getDarkValue") ?? false;
+  bool isDark = sl<StorageService>().get("getDarkValue") ?? false;
 
   set setIsDark(value) {
     isDark = value;

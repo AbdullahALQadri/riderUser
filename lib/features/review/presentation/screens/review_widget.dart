@@ -1,10 +1,11 @@
 import 'package:ride_on/app/route_settings.dart';
-import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
+import 'package:ride_on/core/di/injection_container.dart';
 import 'package:ride_on/core/utils/translate.dart';
 import 'package:ride_on/core/widgets/thanku_screen.dart';
+import 'package:ride_on/features/booking/domain/repositories/i_booking_repository.dart';
 import 'package:ride_on/features/booking/presentation/cubit/book_ride_cubit.dart';
 import 'package:ride_on/features/home/presentation/cubit/get_nearby_drivers_cubit.dart';
 import 'package:ride_on/features/home/presentation/cubit/item_home_screen.dart';
@@ -47,23 +48,9 @@ class _CustomReviewWidgetState extends State<CustomReviewWidget> {
 
   Future<String?> getTotalTimeFromRideRequest(String rideId) async {
     try {
-      final DatabaseReference rideRequestRef =
-          FirebaseDatabase.instance.ref('ride_requests/$rideId');
-      final DataSnapshot snapshot = await rideRequestRef.get();
-
-      if (snapshot.exists) {
-        final data = snapshot.value as Map<dynamic, dynamic>;
-
-        if (data.containsKey('totalTime')) {
-          final totalTime = data['totalTime']?.toString();
-
-          return totalTime;
-        } else {
-          return null;
-        }
-      } else {
-        return null;
-      }
+      final repository = sl<IBookingRepository>();
+      final value = await repository.getRideRequestField(rideId, 'totalTime');
+      return value?.toString();
     } catch (error) {
       return null;
     }
@@ -71,6 +58,13 @@ class _CustomReviewWidgetState extends State<CustomReviewWidget> {
 
   TextEditingController textEditingReviewController = TextEditingController();
   String ratingData = "";
+
+  @override
+  void dispose() {
+    textEditingReviewController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
@@ -244,7 +238,6 @@ class _CustomReviewWidgetState extends State<CustomReviewWidget> {
                         }
                         context.read<ReviewCubit>().resetState();
                         context.read<ReviewCubit>().submitReview(
-                            context: context,
                             bookingId: widget.bookingId!,
                             rating: ratingData,
                             message: textEditingReviewController.text);

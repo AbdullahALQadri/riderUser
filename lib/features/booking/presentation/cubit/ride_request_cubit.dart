@@ -1,12 +1,11 @@
 import 'dart:async';
 
 import 'package:ride_on/core/extensions/workspace.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:equatable/equatable.dart';
-import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:ride_on/shared/data_store.dart';
+import 'package:ride_on/core/storage/storage_service.dart';
+import 'package:ride_on/features/booking/domain/repositories/i_booking_repository.dart';
 
 class RideRequestState extends Equatable {
   final bool isSubmitting;
@@ -184,7 +183,11 @@ class RideRequestState extends Equatable {
 class RideRequestInitial extends RideRequestState {}
 
 class RideRequestCubit extends Cubit<RideRequestState> {
-  RideRequestCubit() : super(const RideRequestState());
+  final IBookingRepository _repository;
+  final StorageService _storage;
+
+  RideRequestCubit(this._repository, this._storage)
+      : super(const RideRequestState());
 
   void updateNearByDrivers({List<Map<String, dynamic>>? nearbyDrivers}) {
     emit(state.copyWith(nearbyDrivers: nearbyDrivers));
@@ -235,13 +238,13 @@ class RideRequestCubit extends Cubit<RideRequestState> {
     required String routeDistance,
     required String totalTime,
   }) async {
-    box.delete("rideId");
+    _storage.remove("rideId");
     isManuallyCancelled = false;
     final currentRequestId = DateTime.now().millisecondsSinceEpoch.toString();
     activeRideRequestId = currentRequestId;
 
     if (checkRestart == false) {
-      createRealTimeInstance(
+      _createRealTimeInstance(
           dropoffAddress: dropoffAddress,
           dropoffLat: dropoffLat,
           dropoffLng: dropoffLng,
@@ -276,7 +279,7 @@ class RideRequestCubit extends Cubit<RideRequestState> {
       "travelTime": totalTime.toString(),
       "requestTime": DateTime.now()
     };
-    box.put("rideId", rideId);
+    _storage.put("rideId", rideId);
 
     final driverIds = <String>[];
 
@@ -293,10 +296,10 @@ class RideRequestCubit extends Cubit<RideRequestState> {
       };
 
       try {
-        await FirebaseFirestore.instance
-            .collection('drivers')
-            .doc(fireStoreToken)
-            .set(driverData, SetOptions(merge: true));
+        await _repository.sendRideRequestToDriver(
+          driverId: fireStoreToken,
+          rideData: driverData,
+        );
         driverIds.add(fireStoreToken);
       } catch (e) {
         //
@@ -351,10 +354,7 @@ class RideRequestCubit extends Cubit<RideRequestState> {
             !isManuallyCancelled) {
           for (var driverFireStoreId in driverIds) {
             try {
-              await FirebaseFirestore.instance
-                  .collection('drivers')
-                  .doc(driverFireStoreId)
-                  .update({
+              await _repository.updateDriverFields(driverFireStoreId, {
                 'ride_request': {},
                 'rideStatus': 'available',
               });
@@ -372,14 +372,9 @@ class RideRequestCubit extends Cubit<RideRequestState> {
       });
 
       for (var driverFireStoreId in driverIds) {
-        FirebaseFirestore.instance
-            .collection('drivers')
-            .doc(driverFireStoreId)
-            .snapshots()
-            .listen((snapshot) async {
-          if (snapshot.exists && snapshot.data() != null) {
-            final driverData = snapshot.data()!;
-
+        _repository.watchDriverSnapshot(driverFireStoreId).listen(
+            (driverData) async {
+          if (driverData != null) {
             final String fireStoreToken = driverFireStoreId;
 
             final rideRequest =
@@ -392,10 +387,7 @@ class RideRequestCubit extends Cubit<RideRequestState> {
 
               if (driverFireStoreId.isNotEmpty) {
                 try {
-                  await FirebaseFirestore.instance
-                      .collection('drivers')
-                      .doc(driverFireStoreId)
-                      .update({
+                  await _repository.updateDriverFields(driverFireStoreId, {
                     'rideStatus': 'busy',
                   });
                 } catch (e) {
@@ -438,11 +430,8 @@ class RideRequestCubit extends Cubit<RideRequestState> {
               for (var otherDriverId in driverIds) {
                 if (otherDriverId != driverFireStoreId) {
                   try {
-                    await FirebaseFirestore.instance
-                        .collection('drivers')
-                        .doc(otherDriverId)
-                        .update(
-                            {'ride_request': {}, 'rideStatus': "available"});
+                    await _repository.updateDriverFields(otherDriverId,
+                        {'ride_request': {}, 'rideStatus': "available"});
                   } catch (e) {
                     //
                   }
@@ -461,7 +450,6 @@ class RideRequestCubit extends Cubit<RideRequestState> {
     }
   }
 
-// Create accepted ride request in Realtime Database
   Future<void> _createAcceptedRideRequestInRealTime({
     required double pickupLat,
     required double pickupLng,
@@ -483,9 +471,6 @@ class RideRequestCubit extends Cubit<RideRequestState> {
     required dynamic routeStatus,
     required dynamic routeDistance,
   }) async {
-    final rideRequestRef =
-        FirebaseDatabase.instance.ref().child("ride_requests");
-
     dynamic driverName = '';
     dynamic driverPhone = '';
     dynamic driverPhoto = '';
@@ -500,37 +485,29 @@ class RideRequestCubit extends Cubit<RideRequestState> {
     String itemTypeId = "";
 
     try {
-      // Fetch driver details from Firestore
-      final snapshot = await FirebaseFirestore.instance
-          .collection('drivers')
-          .doc(fireStoreToken)
-          .get();
+      final data = await _repository.getDriverDetails(fireStoreToken);
 
-      if (snapshot.exists) {
-        final data = snapshot.data();
-        if (data != null) {
-          driverName = data['driverName'] ?? '';
-          driverPhone = "${data['driverNumber']} ";
-          driverPhoto = data['driverImageUrl'] ?? '';
-          driverRating = data['driverRating']?.toString() ?? '';
-          itemId = data['itemId'] ?? '';
+      if (data != null) {
+        driverName = data['driverName'] ?? '';
+        driverPhone = "${data['driverNumber']} ";
+        driverPhoto = data['driverImageUrl'] ?? '';
+        driverRating = data['driverRating']?.toString() ?? '';
+        itemId = data['itemId'] ?? '';
 
-          vehicleNumber = data['vehicleNumber'] ?? '';
-          itemTypeName = data['itemTypeName'] ?? '';
+        vehicleNumber = data['vehicleNumber'] ?? '';
+        itemTypeName = data['itemTypeName'] ?? '';
 
-          vehicleMake = data['vehicleMake'].toString();
-          vehicleModel = data['vehicleModel'].toString();
-          itemTypeId = data["itemTypeId"] ?? "";
+        vehicleMake = data['vehicleMake'].toString();
+        vehicleModel = data['vehicleModel'].toString();
+        itemTypeId = data["itemTypeId"] ?? "";
 
-          final geo = data['geo'] as Map<String, dynamic>?;
-          final GeoPoint? geoPoint = geo?['geopoint'];
+        final geo = data['geo'] as Map<String, dynamic>?;
+        final geopoint = geo?['geopoint'];
 
-          if (geoPoint != null) {
-            driverLat = geoPoint.latitude;
-            driverLng = geoPoint.longitude;
-          }
-        } else {
-          throw Exception('Driver data is null');
+        if (geopoint != null) {
+          // GeoPoint from Firestore — accessed via latitude/longitude
+          driverLat = (geopoint.latitude as num).toDouble();
+          driverLng = (geopoint.longitude as num).toDouble();
         }
       } else {
         throw Exception('Driver document not found');
@@ -557,7 +534,10 @@ class RideRequestCubit extends Cubit<RideRequestState> {
         'timestamp': DateTime.now().toIso8601String(),
       };
 
-      await rideRequestRef.child(rideId).update(rideData);
+      await _repository.createRideRequestInDatabase(
+        rideId: rideId,
+        rideData: rideData,
+      );
 
       emit(state.copyWith(
         pickupAddress: "$pickupAddress",
@@ -567,19 +547,19 @@ class RideRequestCubit extends Cubit<RideRequestState> {
         driverRating: "$driverRating",
         vehicleMake: vehicleMake.toString(),
         vehicleModel: vehicleModel.toString(),
-        accepteDriverPhoneNumber: driverPhone ?? "", // Typo kept
+        accepteDriverPhoneNumber: driverPhone ?? "",
         acceptedDriverImageUrl: driverPhoto,
         acceptedDriverName: driverName ?? "",
-        acceptedDriverVechileName: '$vehicleMake $vehicleModel', // Typo kept
+        acceptedDriverVechileName: '$vehicleMake $vehicleModel',
         acceptedDriverVechileNumber: "$vehicleNumber",
         itemId: itemId.toString(),
         rideId: rideId,
-        selectedDriverId: driverId, // Use string, not int, for consistency
+        selectedDriverId: driverId,
         acceptedDriverLat: driverLat,
         acceptedDriverLng: driverLng,
       ));
 
-      box.put('ride_data', {
+      _storage.put('ride_data', {
         'rideId': rideId,
         'itemId': itemId,
         'selectedDriverId': driverId,
@@ -609,7 +589,7 @@ class RideRequestCubit extends Cubit<RideRequestState> {
     }
   }
 
-  Future<void> createRealTimeInstance({
+  Future<void> _createRealTimeInstance({
     required double pickupLat,
     required double pickupLng,
     required String pickupAddress,
@@ -627,9 +607,6 @@ class RideRequestCubit extends Cubit<RideRequestState> {
     String? userImageUrl,
   }) async {
     try {
-      final rideRequestRef =
-          FirebaseDatabase.instance.ref().child("ride_requests");
-
       final rideData = {
         "OTP": '',
         'adminCommission': '',
@@ -686,14 +663,17 @@ class RideRequestCubit extends Cubit<RideRequestState> {
         'timestamp': DateTime.now().toIso8601String(),
       };
 
-      await rideRequestRef.child(rideId).set(rideData);
+      await _repository.setRideRequestInDatabase(
+        rideId: rideId,
+        rideData: rideData,
+      );
     } catch (e) {
       //
     }
   }
 
   void loadRideFromHive() {
-    final rideData = box.get('ride_data');
+    final rideData = _storage.get('ride_data');
 
     if (rideData != null) {
       emit(state.copyWith(

@@ -14,7 +14,8 @@ import 'package:ride_on/features/auth/presentation/screens/phone_update_screen.d
 import 'package:ride_on/features/auth/presentation/screens/email_update_screen.dart';
 import 'package:ride_on/features/booking/presentation/cubit/book_ride_cubit.dart';
 import 'package:ride_on/features/profile/presentation/cubit/edit_profile_cubit.dart';
-import 'package:ride_on/shared/data_store.dart';
+import 'package:ride_on/core/di/injection_container.dart';
+import 'package:ride_on/core/storage/storage_service.dart';
 
 import '../../../../../../core/utils/common_widget.dart';
 import '../../../../../../core/utils/theme/project_color.dart';
@@ -40,6 +41,14 @@ class _EditProfileState extends State<EditProfile> {
       TextEditingController();
   TextEditingController textEditingEditProfileNumberController =
       TextEditingController();
+
+  @override
+  void dispose() {
+    textEditingEditProfileNameController.dispose();
+    textEditingEditProfileEmailController.dispose();
+    textEditingEditProfileNumberController.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -92,8 +101,7 @@ class _EditProfileState extends State<EditProfile> {
           loginModel = logmod.LoginModel(
               data: logmod.Data.fromJson(state.loginModel.data!.toJson()));
           loginModel = loginModel;
-          UserData userObj = UserData();
-          userObj.saveLoginData("UserData", jsonEncode(loginModel!.toJson()));
+          sl<StorageService>().put("UserData", jsonEncode(loginModel!.toJson()));
           context.read<UpdateProfileCubit>().clear();
           context
               .read<NameCubit>()
@@ -119,8 +127,7 @@ class _EditProfileState extends State<EditProfile> {
                   userParameter: {"userImageUrl": state.imageUrl});
 
           context.read<MyImageCubit>().updateMyImage(myImage);
-          UserData userObj = UserData();
-          userObj.saveLoginData("UserData", jsonEncode(loginModel!.toJson()));
+          sl<StorageService>().put("UserData", jsonEncode(loginModel!.toJson()));
         } else if (state is UpdateProfileFailed) {
           Widgets.hideLoder(context);
 

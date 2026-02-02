@@ -1,18 +1,12 @@
-import 'dart:convert';
-
-// ignore: depend_on_referenced_packages
-import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-
-import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:ride_on/core/extensions/workspace.dart';
-import 'package:ride_on/core/utils/common_widget.dart';
+import 'package:ride_on/core/session/session_manager.dart';
+import 'package:ride_on/core/storage/storage_service.dart';
+import 'package:ride_on/core/types/result.dart';
 import 'package:ride_on/features/auth/domain/entities/check_mobile.dart';
-import 'package:ride_on/features/profile/domain/static_data.dart';
-import 'package:ride_on/features/auth/data/repositories/auth_repository.dart';
 import 'package:ride_on/features/auth/domain/entities/login_data.dart';
-import 'package:ride_on/shared/data_store.dart';
+import 'package:ride_on/features/auth/domain/usecases/change_phone_use_case.dart';
+import 'package:ride_on/features/auth/domain/usecases/social_login_use_case.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 abstract class AppleLoginState extends Equatable {
@@ -25,12 +19,12 @@ class AppleLoginInitial extends AppleLoginState {}
 class AppleLoginLoading extends AppleLoginState {}
 
 class AppleLoginSuccess extends AppleLoginState {
-  final StaticModel staticModel;
+  final LoginModel loginModel;
 
-  AppleLoginSuccess(this.staticModel);
+  AppleLoginSuccess(this.loginModel);
 
   @override
-  List<Object?> get props => [staticModel];
+  List<Object?> get props => [loginModel];
 }
 
 class AppleLoginFailure extends AppleLoginState {
@@ -42,98 +36,6 @@ class AppleLoginFailure extends AppleLoginState {
   List<Object?> get props => [error];
 }
 
-class AppleLoginCubit extends Cubit<AppleLoginState> {
-  final AuthRepository authRepository;
-  AppleLoginCubit(this.authRepository) : super(AppleLoginInitial());
-
-  Future<void> appleLogin(BuildContext context) async {
-    try {
-      showLoading();
-      final credential = await SignInWithApple.getAppleIDCredential(
-        scopes: [
-          AppleIDAuthorizationScopes.email,
-          AppleIDAuthorizationScopes.fullName,
-        ],
-      );
-      var name = credential.givenName ?? '';
-      var email = credential.email ?? '';
-
-      final response = await authRepository.socialLogin(
-        name,
-        email,
-        credential.userIdentifier!,
-        "",
-        "apple",
-        credential.identityToken!,
-        credential.authorizationCode,
-      );
-
-      if (response["status"] == 200) {
-        LoginModel socialLoginModel = LoginModel.fromJson(response);
-        box.put("UserData", jsonEncode(socialLoginModel.toJson()));
-        loginModel = LoginModel.fromJson(socialLoginModel.toJson());
-        box.put('Remember', true);
-        box.put('Firstuser', true);
-        UserData userObj = UserData();
-        userObj.saveLoginData("UserData", jsonEncode(response));
-
-        token = socialLoginModel.data?.token ?? "";
-        socialEmail = socialLoginModel.data?.email ?? "";
-        socialFirstName = socialLoginModel.data?.firstName ?? "";
-        socialLastName = socialLoginModel.data?.lastName ?? "";
-
-        if (socialLoginModel.data!.phone == null) {
-          closeLoading();
-          emit(AddPhoneNumberAppleState(socialLoginModel));
-        } else {
-          closeLoading();
-          emit(AppleLoginSuccess(StaticModel.fromJson(response)));
-        }
-      } else {
-        closeLoading();
-      }
-    } catch (e) {
-      closeLoading();
-    }
-  }
-
-  Future<void> updatePhonePhone(
-    BuildContext context, {
-    String? phone,
-    String? countryCode,
-    String? defaultCode,
-    String? socialEmail,
-  }) async {
-    try {
-      showLoading();
-      final response = await authRepository.changePhone(
-          phone: phone,
-          countryCode: countryCode,
-          defaultCode: defaultCode,
-          socialEmail: socialEmail);
-      if (response["status"] == 200) {
-        closeLoading();
-        Map map = {
-          "phone": phone,
-          "phone_country": countryCode,
-          "first_name": socialLastName,
-          "last_name": socialLastName,
-          "email": socialEmail,
-          "default_country": defaultCode,
-        };
-        emit(
-            GoogleUpdatePhoneSuccess(CheckMobileModel.fromJson(response), map));
-      } else {
-        closeLoading();
-        emit(GoogleCheckFailureState(response["error"]));
-      }
-    } catch (e) {
-      closeLoading();
-      emit(GoogleCheckFailureState("Failed to check host status."));
-    }
-  }
-}
-
 class AddPhoneNumberAppleState extends AppleLoginState {
   final LoginModel loginModel;
 
@@ -143,23 +45,118 @@ class AddPhoneNumberAppleState extends AppleLoginState {
   List<Object?> get props => [loginModel];
 }
 
-class GoogleUpdatePhoneSuccess extends AppleLoginState {
+class AppleUpdatePhoneSuccess extends AppleLoginState {
   final CheckMobileModel checkMobileModel;
-  final Map? changeMobiles;
+  final Map<String, dynamic>? changeMobiles;
 
-  GoogleUpdatePhoneSuccess(this.checkMobileModel, this.changeMobiles);
+  AppleUpdatePhoneSuccess(this.checkMobileModel, this.changeMobiles);
 
   @override
   List<Object?> get props => [checkMobileModel, changeMobiles];
 }
 
-class GoogleCheckLoadingState extends AppleLoginState {}
+class AppleCheckLoadingState extends AppleLoginState {}
 
-class GoogleCheckFailureState extends AppleLoginState {
+class AppleCheckFailureState extends AppleLoginState {
   final String error;
 
-  GoogleCheckFailureState(this.error);
+  AppleCheckFailureState(this.error);
 
   @override
   List<Object?> get props => [error];
+}
+
+class AppleLoginCubit extends Cubit<AppleLoginState> {
+  final SocialLoginUseCase _socialLoginUseCase;
+  final ChangePhoneUseCase _changePhoneUseCase;
+  final SessionManager _sessionManager;
+  final StorageService _storage;
+
+  AppleLoginCubit(
+    this._socialLoginUseCase,
+    this._changePhoneUseCase,
+    this._sessionManager,
+    this._storage,
+  ) : super(AppleLoginInitial());
+
+  Future<void> appleLogin() async {
+    try {
+      emit(AppleLoginLoading());
+      final credential = await SignInWithApple.getAppleIDCredential(
+        scopes: [
+          AppleIDAuthorizationScopes.email,
+          AppleIDAuthorizationScopes.fullName,
+        ],
+      );
+      var name = credential.givenName ?? '';
+      var email = credential.email ?? '';
+
+      final result = await _socialLoginUseCase(SocialLoginParams(
+        displayName: name,
+        email: email,
+        id: credential.userIdentifier!,
+        profileImage: '',
+        loginType: 'apple',
+        identityToken: credential.identityToken!,
+        authorizationCode: credential.authorizationCode,
+      ));
+
+      switch (result) {
+        case Success(:final data):
+          _sessionManager.setUserToken(data.data?.token ?? '');
+          _sessionManager.setLoginModel(data);
+          _sessionManager.setSocialEmail(data.data?.email ?? '');
+          _sessionManager.setSocialFirstName(data.data?.firstName ?? '');
+          _sessionManager.setSocialLastName(data.data?.lastName ?? '');
+          _storage.putBool('Remember', true);
+          _storage.putBool('Firstuser', true);
+
+          if (data.data?.phone == null) {
+            emit(AddPhoneNumberAppleState(data));
+          } else {
+            emit(AppleLoginSuccess(data));
+          }
+        case Failure(:final exception):
+          emit(AppleLoginFailure(exception.message));
+      }
+    } catch (e) {
+      emit(AppleLoginFailure(e.toString()));
+    }
+  }
+
+  Future<void> updatePhonePhone({
+    required String phone,
+    required String countryCode,
+    required String defaultCode,
+  }) async {
+    try {
+      emit(AppleCheckLoadingState());
+      final result = await _changePhoneUseCase(ChangePhoneParams(
+        phone: phone,
+        countryCode: countryCode,
+        defaultCode: defaultCode,
+      ));
+
+      switch (result) {
+        case Success(:final data):
+          final map = <String, dynamic>{
+            'phone': phone,
+            'phone_country': countryCode,
+            'first_name': _sessionManager.socialFirstName,
+            'last_name': _sessionManager.socialLastName,
+            'email': _sessionManager.socialEmail,
+            'default_country': defaultCode,
+          };
+          emit(AppleUpdatePhoneSuccess(data, map));
+        case Failure(:final exception):
+          emit(AppleCheckFailureState(exception.message));
+      }
+    } catch (e) {
+      emit(AppleCheckFailureState('Failed to check host status.'));
+    }
+  }
+
+  void resetState() {
+    emit(AppleLoginInitial());
+  }
 }

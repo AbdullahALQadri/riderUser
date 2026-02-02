@@ -34,6 +34,14 @@ class _LoginScreenState extends State<LoginScreen> {
   bool isChecked = false;
 
   final _formKey = GlobalKey<FormState>();
+
+  @override
+  void dispose() {
+    textEditingLoginControllerPhoneNumber.dispose();
+    textEditingLoginControllerPassword.dispose();
+    super.dispose();
+  }
+
   @override
   void initState() {
     context.read<SetCountryCubit>().reset();

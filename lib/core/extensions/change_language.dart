@@ -2,7 +2,8 @@ import 'package:ride_on/core/extensions/workspace.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ride_on/core/utils/translate.dart';
-import 'package:ride_on/shared/data_store.dart';
+import 'package:ride_on/core/di/injection_container.dart';
+import 'package:ride_on/core/storage/storage_service.dart';
 
 import '../../features/onBoarding/presentation/cubit/localizations_cubit.dart';
 import '../utils/common_widget.dart';
@@ -53,11 +54,11 @@ class _ChangeLanguageState extends State<ChangeLanguage> {
                               .read<LanguageCubit>()
                               .changeLanguage(locale[index]["locale"]);
 
-                          lanBox.put('lCode', locale[index]['locale']);
+                          sl<StorageService>().putLanguage('lCode', locale[index]['locale']);
 
                           setState(() {
                             _value = index;
-                            box.put("lanValue", _value);
+                            sl<StorageService>().put("lanValue", _value);
                           });
                         },
                         child: languageWidget(
@@ -65,17 +66,17 @@ class _ChangeLanguageState extends State<ChangeLanguage> {
                           value: index,
                           radio: Radio(
                             value: index,
-                            groupValue: lanBox.get("lanValue") ?? _value,
+                            groupValue: sl<StorageService>().getLanguage("lanValue") ?? _value,
                             hoverColor: blueColor,
                             onChanged: (value4) {
                               context
                                   .read<LanguageCubit>()
                                   .changeLanguage(locale[index]['locale']);
-                              lanBox.put('lCode', locale[index]['locale']);
+                              sl<StorageService>().putLanguage('lCode', locale[index]['locale']);
                               // Navigator.pop(context);
                               setState(() {
                                 _value = index;
-                                lanBox.put("lanValue", _value);
+                                sl<StorageService>().putLanguage("lanValue", _value);
                               });
                             },
                           ),

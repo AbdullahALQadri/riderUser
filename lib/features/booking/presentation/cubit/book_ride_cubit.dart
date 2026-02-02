@@ -1,10 +1,10 @@
 import 'package:ride_on/features/booking/domain/entities/booking_sucess.dart';
 import 'package:equatable/equatable.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:ride_on/shared/data_store.dart';
-
-import '../../../vehicle/data/vehicle_repository.dart';
+import 'package:ride_on/core/storage/storage_service.dart';
+import 'package:ride_on/core/types/result.dart';
+import 'package:ride_on/features/vehicle/domain/usecases/book_ride_use_case.dart';
+import 'package:ride_on/features/vehicle/domain/usecases/update_ride_status_use_case.dart';
 
 class BookRideState extends Equatable {
   final String rideId;
@@ -288,59 +288,64 @@ class BookRideUserFailure extends BookRideUserState {
 }
 
 class BookRideUserCubit extends Cubit<BookRideUserState> {
-  final VehicleRepository vehicleRepository;
-  BookRideUserCubit(this.vehicleRepository) : super(BookRideInitial());
+  final BookRideUseCase _bookRideUseCase;
+  final StorageService _storage;
 
-  Future<void> bookRide(
-      {required String rideId,
-      required int itemTypeId,
-      required String driverId,
-      required String totalFare,
-      required BuildContext context,
-      required String estimatedDistance,
-      required String itemId,
-      required String pickupAddress,
-      required String dropOffAddress,
-      required String date,
-      required String pickupLat,
-      required String pickupLng,
-      required String paymentMethod,
-      required String dropOffLat,
-      required String dropOffLng}) async {
+  BookRideUserCubit(this._bookRideUseCase, this._storage)
+      : super(BookRideInitial());
+
+  Future<void> bookRide({
+    required String rideId,
+    required int itemTypeId,
+    required String driverId,
+    required String totalFare,
+    required String estimatedDistance,
+    required String itemId,
+    required String pickupAddress,
+    required String dropOffAddress,
+    required String date,
+    required String pickupLat,
+    required String pickupLng,
+    required String paymentMethod,
+    required String dropOffLat,
+    required String dropOffLng,
+  }) async {
     try {
-      final response = await vehicleRepository.bookRide(
-          context: context,
-          itemId: itemId,
-          rideId: rideId,
-          itemTypeId: itemTypeId,
-          driverId: driverId,
-          totalFare: totalFare,
-          estimatedDistance: estimatedDistance,
-          pickupAddress: pickupAddress,
-          dropOffAddress: dropOffAddress,
-          date: date,
-          pickupLat: pickupLat,
-          pickupLng: pickupLng,
-          paymentMethod: paymentMethod,
-          dropOffLat: dropOffLat,
-          dropOffLng: dropOffLng);
+      final result = await _bookRideUseCase(BookRideParams(
+        rideId: rideId,
+        itemTypeId: itemTypeId,
+        driverId: driverId,
+        totalFare: totalFare,
+        itemId: itemId,
+        estimatedDistance: estimatedDistance,
+        pickupAddress: pickupAddress,
+        dropOffAddress: dropOffAddress,
+        date: date,
+        pickupLat: pickupLat,
+        pickupLng: pickupLng,
+        paymentMethod: paymentMethod,
+        dropOffLat: dropOffLat,
+        dropOffLng: dropOffLng,
+      ));
 
-      if (response["status"] == 200) {
-        BookingSucessModel bookingSucessModel =
-            BookingSucessModel.fromJson(response);
-
-        box.put("bookingCount", response["data"]["bookingCount"].toString());
-        box.put("coupon", response["data"]["coupon"].toString());
-        emit(BookRideUserSuccess(
-            pikupOtp: bookingSucessModel.data!.pickupOtp ?? "",
-            bookingId: response["data"]["booking_id"],
-            paymentUrl: response["data"]["payment_url"],
-            rideId: rideId));
-      } else {
-        emit(BookRideUserFailure(error: response["error"]));
+      switch (result) {
+        case Success(:final data):
+          final bookingData = BookingSucessModel.fromJson(data);
+          await _storage.putString(
+              'bookingCount', data['data']?['bookingCount']?.toString() ?? '');
+          await _storage.putString(
+              'coupon', data['data']?['coupon']?.toString() ?? '');
+          emit(BookRideUserSuccess(
+            pikupOtp: bookingData.data?.pickupOtp ?? '',
+            bookingId: data['data']?['booking_id'],
+            paymentUrl: data['data']?['payment_url'],
+            rideId: rideId,
+          ));
+        case Failure(:final exception):
+          emit(BookRideUserFailure(error: exception.message));
       }
     } catch (error) {
-      emit(BookRideUserFailure(error: "error$error"));
+      emit(BookRideUserFailure(error: 'Something went wrong: $error'));
     }
   }
 
@@ -365,25 +370,39 @@ class RideStatusSuceessUpdated extends UpdateRideStatusInDatabaseState {
   List<Object?> get props => [status];
 }
 
+class RideStatusFailure extends UpdateRideStatusInDatabaseState {
+  final String? error;
+  RideStatusFailure({this.error});
+
+  @override
+  List<Object?> get props => [error];
+}
+
 class UpdateRideStatusInDatabaseCubit
     extends Cubit<UpdateRideStatusInDatabaseState> {
-  VehicleRepository realtimeRepository;
-  UpdateRideStatusInDatabaseCubit(this.realtimeRepository)
+  final UpdateRideStatusUseCase _updateRideStatusUseCase;
+
+  UpdateRideStatusInDatabaseCubit(this._updateRideStatusUseCase)
       : super(RideStatusInitial());
 
-  Future<void> updateRideStatus(
-      {required BuildContext context,
-      required String bookingId,
-      required String rideStatus}) async {
+  Future<void> updateRideStatus({
+    required String bookingId,
+    required String rideStatus,
+  }) async {
     try {
-      var response = await realtimeRepository.updateRideStatus(
-          context: context, bookingId: bookingId, rideStatus: rideStatus);
+      final result = await _updateRideStatusUseCase(UpdateRideStatusParams(
+        bookingId: bookingId,
+        rideStatus: rideStatus,
+      ));
 
-      if (response["status"] == 200) {
-        emit(RideStatusSuceessUpdated(status: "com"));
+      switch (result) {
+        case Success():
+          emit(RideStatusSuceessUpdated(status: 'com'));
+        case Failure(:final exception):
+          emit(RideStatusFailure(error: exception.message));
       }
     } catch (err) {
-      //
+      emit(RideStatusFailure(error: 'Something went wrong: $err'));
     }
   }
 

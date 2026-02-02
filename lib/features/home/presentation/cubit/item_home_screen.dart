@@ -17,7 +17,8 @@ import 'package:ride_on/features/home/domain/entities/catrgory.dart';
 import 'package:ride_on/features/home/presentation/cubit/user_current_location_cubit.dart';
 import 'package:ride_on/features/map/presentation/screens/loading_nearby_search_screen.dart';
 import 'package:ride_on/features/map/presentation/screens/route_location_screen.dart';
-import 'package:ride_on/shared/data_store.dart';
+import 'package:ride_on/core/di/injection_container.dart';
+import 'package:ride_on/core/storage/storage_service.dart';
 import '../../../vehicle/presentation/cubit/general_cubit.dart';
 import '../../../profile/presentation/cubit/edit_profile_cubit.dart';
 import '../../../booking/presentation/cubit/update_ride_request_parameter.dart';
@@ -60,7 +61,7 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
 
   List<Map<String, String>> recentDropLocations = [];
   void _loadRecentDropLocations() {
-    final storedList = box.get('recent_drop_locations', defaultValue: []);
+    final storedList = sl<StorageService>().get('recent_drop_locations') ?? [];
     if (storedList is List) {
       recentDropLocations =
           storedList.map((e) => Map<String, String>.from(e)).toList();
@@ -106,8 +107,8 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
   }
 
   Future<List<double>?> _loadCachedLocation() async {
-    final lat = box.get('last_latitude');
-    final lng = box.get('last_longitude');
+    final lat = sl<StorageService>().get('last_latitude');
+    final lng = sl<StorageService>().get('last_longitude');
     if (lat != null && lng != null) {
       return [lat, lng];
     }

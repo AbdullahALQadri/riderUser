@@ -6,7 +6,8 @@ import 'package:ride_on/core/utils/translate.dart';
 import 'package:ride_on/core/utils/theme/project_color.dart';
 import 'package:ride_on/features/onBoarding/presentation/cubit/localizations_cubit.dart';
 import 'package:ride_on/features/onBoarding/presentation/screens/on_boarding_screen.dart';
-import 'package:ride_on/shared/data_store.dart';
+import 'package:ride_on/core/di/injection_container.dart';
+import 'package:ride_on/core/storage/storage_service.dart';
 
 class SelectLanguageScreen extends StatefulWidget {
   final bool isBack;
@@ -18,7 +19,7 @@ class SelectLanguageScreen extends StatefulWidget {
 
 class _SelectLanguageScreenState extends State<SelectLanguageScreen>
     with SingleTickerProviderStateMixin {
-  int _selectedValue = lanBox.get("lanValue") ?? -1;
+  int _selectedValue = sl<StorageService>().getLanguage("lanValue") ?? -1;
 
   final List<Map<String, dynamic>> localeList = [
     {"name": "English", "locale": "en", "flag": "🇬🇧"},
@@ -130,8 +131,8 @@ class _SelectLanguageScreenState extends State<SelectLanguageScreen>
                                   .read<LanguageCubit>()
                                   .changeLanguage(localeList[index]["locale"]);
 
-                              lanBox.put('lCode', localeList[index]['locale']);
-                              lanBox.put("lanValue", index);
+                              sl<StorageService>().putLanguage('lCode', localeList[index]['locale']);
+                              sl<StorageService>().putLanguage("lanValue", index);
                               setState(() {
                                 _selectedValue = index;
                               });

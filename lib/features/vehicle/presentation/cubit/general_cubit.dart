@@ -1,13 +1,12 @@
-// ignore_for_file: use_build_context_synchronously
-
 import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:ride_on/shared/data_store.dart';
-
-import '../../../../core/extensions/workspace.dart';
-import '../../../profile/data/profile_repository.dart';
-import '../../../home/domain/entities/general_data.dart';
+import 'package:ride_on/core/session/session_manager.dart';
+import 'package:ride_on/core/storage/storage_service.dart';
+import 'package:ride_on/core/types/result.dart';
+import 'package:ride_on/core/types/use_case.dart';
+import 'package:ride_on/features/home/domain/entities/general_data.dart';
+import 'package:ride_on/features/profile/domain/usecases/get_general_settings_use_case.dart';
 
 abstract class GeneralState extends Equatable {
   @override
@@ -21,9 +20,7 @@ class GeneralLoading extends GeneralState {}
 class GeneralSuccess extends GeneralState {
   final GeneralDataModel generalDataModel;
 
-  GeneralSuccess(
-    this.generalDataModel,
-  );
+  GeneralSuccess(this.generalDataModel);
   @override
   List<Object?> get props => [generalDataModel];
 }
@@ -33,78 +30,67 @@ class GeneralFailed extends GeneralState {
 
   GeneralFailed(this.error);
   @override
-  List<Object?> get props => [
-        error,
-      ];
+  List<Object?> get props => [error];
 }
 
 class GeneralCubit extends Cubit<GeneralState> {
-  final ProfileRepository repositories;
-  GeneralCubit(this.repositories) : super(GeneralInitial());
+  final GetGeneralSettingsUseCase _getGeneralSettingsUseCase;
+  final SessionManager _sessionManager;
+  final StorageService _storage;
+
+  GeneralCubit(
+    this._getGeneralSettingsUseCase,
+    this._sessionManager,
+    this._storage,
+  ) : super(GeneralInitial());
 
   Future<void> fetchGeneralSetting(BuildContext context) async {
     try {
-      final response = await repositories.getGeneralData(postData: {});
-      if (response['status'] == 200) {
-        box.put("generalSettings", response);
-        GeneralDataModel generalModel = GeneralDataModel.fromJson(response);
-        currency = generalModel.data?.metaData?.generalDefaultCurrency ?? "";
+      final result = await _getGeneralSettingsUseCase(const NoParams());
 
-        box.put("currency", currency);
+      switch (result) {
+        case Success(:final data):
+          final metaData = data.data?.metaData;
+          _sessionManager.setCurrency(
+              metaData?.generalDefaultCurrency ?? '');
+          _storage.put('currency', _sessionManager.currency);
 
-        context
-            .read<FirebaseUpdateIntervalCubit>()
-            .update(generalModel.data?.metaData?.firebaseUpdateInterval ?? "");
-        context.read<LocationAccuracyThresholdCubit>().update(
-            generalModel.data?.metaData?.locationAccuracyThreshold ?? "3");
-        context.read<BackgroundLocationIntervalCubit>().update(
-            generalModel.data?.metaData?.backgroundLocationInterval ?? "");
-        context
-            .read<UseGoogleBeforePickupCubit>()
-            .update(generalModel.data?.metaData?.useGoogleBeforePickup ?? "");
-        context
-            .read<DriverSearchIntervalCubit>()
-            .update(generalModel.data?.metaData?.driverSearchInterval ?? "60");
-        context
-            .read<UseGoogleAfterPickupCubit>()
-            .update(generalModel.data?.metaData?.useGoogleAfterPickup ?? "");
-        context.read<UseGoogleSourceDestination>().update(
-            generalModel.data?.metaData?.useGoogleSourceDestination ?? "");
-        context
-            .read<MinimumHitsTimeToUpdateTime>()
-            .update(generalModel.data?.metaData?.minimumHitsTime ?? "");
-        context
-            .read<LastActiveApp>()
-            .update(generalModel.data?.metaData?.lastActiveApp ?? "");
+          context
+              .read<FirebaseUpdateIntervalCubit>()
+              .update(metaData?.firebaseUpdateInterval ?? '');
+          context.read<LocationAccuracyThresholdCubit>().update(
+              metaData?.locationAccuracyThreshold ?? '3');
+          context.read<BackgroundLocationIntervalCubit>().update(
+              metaData?.backgroundLocationInterval ?? '');
+          context
+              .read<UseGoogleBeforePickupCubit>()
+              .update(metaData?.useGoogleBeforePickup ?? '');
+          context
+              .read<DriverSearchIntervalCubit>()
+              .update(metaData?.driverSearchInterval ?? '60');
+          context
+              .read<UseGoogleAfterPickupCubit>()
+              .update(metaData?.useGoogleAfterPickup ?? '');
+          context.read<UseGoogleSourceDestination>().update(
+              metaData?.useGoogleSourceDestination ?? '');
+          context
+              .read<MinimumHitsTimeToUpdateTime>()
+              .update(metaData?.minimumHitsTime ?? '');
+          context
+              .read<LastActiveApp>()
+              .update(metaData?.lastActiveApp ?? '');
 
-        box.put("backgroundUpdatedLocation",
-            context.read<BackgroundLocationIntervalCubit>().state.value);
-        box.put("firebaseUpdatedLocation",
-            context.read<FirebaseUpdateIntervalCubit>().state.value);
+          _storage.put('backgroundUpdatedLocation',
+              context.read<BackgroundLocationIntervalCubit>().state.value);
+          _storage.put('firebaseUpdatedLocation',
+              context.read<FirebaseUpdateIntervalCubit>().state.value);
 
-        debugPrint(
-            "FirebaseUpdateIntervalCubit ${context.read<FirebaseUpdateIntervalCubit>().state.value}");
-        debugPrint(
-            "LocationAccuracyThresholdCubit ${context.read<LocationAccuracyThresholdCubit>().state.value}");
-        debugPrint(
-            "BackgroundLocationIntervalCubit ${context.read<BackgroundLocationIntervalCubit>().state.value}");
-        debugPrint(
-            "UseGoogleBeforePickupCubit ${context.read<UseGoogleBeforePickupCubit>().state.value}");
-        debugPrint(
-            "DriverSearchIntervalCubit ${context.read<DriverSearchIntervalCubit>().state.value}");
-        debugPrint(
-            "UseGoogleAfterPickupCubit ${context.read<UseGoogleAfterPickupCubit>().state.value}");
-        debugPrint(
-            "UseGoogleSourceDestination ${context.read<UseGoogleSourceDestination>().state.value}");
-        debugPrint(
-            "MinimumHitsTimeToUpdateTime ${context.read<MinimumHitsTimeToUpdateTime>().state.value}");
-
-        emit(GeneralSuccess(GeneralDataModel.fromJson(response)));
-      } else {
-        emit(GeneralFailed(response['error']));
+          emit(GeneralSuccess(data));
+        case Failure(:final exception):
+          emit(GeneralFailed(exception.message));
       }
     } catch (e) {
-      GeneralFailed("Something went wrong");
+      emit(GeneralFailed('Something went wrong'));
     }
   }
 }

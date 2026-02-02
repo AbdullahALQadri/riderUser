@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
-import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:ride_on/core/types/result.dart';
+import 'package:ride_on/features/booking/domain/repositories/i_booking_repository.dart';
 
 class CheckRideStatusState extends Equatable {
   @override
@@ -35,46 +36,28 @@ class CheckRideFailedDriver extends CheckRideStatusState {
   CheckRideFailedDriver(this.error);
 }
 
-
-
 class CheckStatusCubit extends Cubit<CheckRideStatusState> {
-  CheckStatusCubit() : super(CheckRideInitial());
+  final IBookingRepository _repository;
+
+  CheckStatusCubit(this._repository) : super(CheckRideInitial());
 
   Future<void> checkStatus(String rideId) async {
     try {
       emit(CheckRideLoading());
 
-      final ref = FirebaseDatabase.instance.ref("ride_requests/$rideId");
-      final snapshot = await ref.get();
+      final result = await _repository.checkRideStatus(rideId);
 
-      if (snapshot.exists && snapshot.value != null) {
-        final rawData = snapshot.value;
-
-
-        final Map<String, dynamic> data =
-            (rawData is Map<Object?, Object?>) ? convertMap(rawData) : {};
-
-        final String status = data["status"]?.toString() ?? "";
-        final String paymentStatus = data["paymentStatus"]?.toString() ?? "";
-
-        emit(CheckRideSuccess(status, paymentStatus));
-
-      } else {
-        emit(CheckRideFailed("Ride not found."));
-
+      switch (result) {
+        case Success(:final data):
+          final String status = data["status"]?.toString() ?? "";
+          final String paymentStatus =
+              data["paymentStatus"]?.toString() ?? "";
+          emit(CheckRideSuccess(status, paymentStatus));
+        case Failure(:final exception):
+          emit(CheckRideFailed(exception.message));
       }
     } catch (e) {
       emit(CheckRideFailed("Error fetching ride data."));
-
     }
-  }
-
-  Map<String, dynamic> convertMap(Map<Object?, Object?> original) {
-    return original.map((key, value) {
-      return MapEntry(
-        key.toString(),
-        value is Map<Object?, Object?> ? convertMap(value) : value,
-      );
-    });
   }
 }

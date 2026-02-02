@@ -1,16 +1,13 @@
-// ignore_for_file: use_build_context_synchronously
-
 import 'dart:convert';
 
-import 'package:ride_on/features/auth/domain/entities/login_data.dart';
-import 'package:ride_on/features/auth/data/repositories/auth_repository.dart';
-import 'package:ride_on/core/extensions/workspace.dart';
 import 'package:equatable/equatable.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:ride_on/features/auth/presentation/cubit/logout_cubit.dart';
-import 'package:ride_on/features/booking/presentation/cubit/book_ride_cubit.dart';
-import 'package:ride_on/shared/data_store.dart';
+import 'package:ride_on/core/extensions/workspace.dart';
+import 'package:ride_on/core/session/session_manager.dart';
+import 'package:ride_on/core/storage/storage_service.dart';
+import 'package:ride_on/core/types/result.dart';
+import 'package:ride_on/features/auth/domain/entities/login_data.dart';
+import 'package:ride_on/features/auth/domain/usecases/user_authenticate_use_case.dart';
 
 abstract class AuthUserAuthenticateState extends Equatable {
   @override
@@ -36,43 +33,50 @@ class UserFailure extends AuthUserAuthenticateState {
 }
 
 class AuthUserAuthenticateCubit extends Cubit<AuthUserAuthenticateState> {
-  AuthRepository authRepository;
-  AuthUserAuthenticateCubit(this.authRepository) : super(UserInitial());
+  final UserAuthenticateUseCase _authenticateUseCase;
+  final SessionManager _sessionManager;
+  final StorageService _storage;
 
-  Future<void> userAuthenticate(
-      {required BuildContext context,
-      required String phoneNumber,
-      required String phoneCountry,
-      required String otpValue}) async {
+  AuthUserAuthenticateCubit(
+    this._authenticateUseCase,
+    this._sessionManager,
+    this._storage,
+  ) : super(UserInitial());
+
+  Future<void> userAuthenticate({
+    required String phoneNumber,
+    required String phoneCountry,
+    required String otpValue,
+  }) async {
     try {
-      clearData(context);
       emit(UserLoading());
-      var response = await authRepository.userAuthenticateLogin(
-          phoneNumber: phoneNumber,
-          phoneCountry: phoneCountry,
-          otpValue: otpValue);
+      final result = await _authenticateUseCase(UserAuthenticateParams(
+        phoneNumber: phoneNumber,
+        phoneCountry: phoneCountry,
+        otpValue: otpValue,
+      ));
 
-      if (response["status"] == 200) {
-        box.put('Remember', true);
-        box.put('Firstuser', true);
-        UserData userObj = UserData();
-        loginModel = LoginModel.fromJson(response);
-        context.read<BookRideRealTimeDataBaseCubit>().updateUserDetails(
-            userName: loginModel!.data!.firstName,
-            userPhoneNumber:
-                "${loginModel!.data!.phoneCountry} ${loginModel!.data!.phone}",
-            userId: loginModel!.data!.id!.toInt());
-        userObj.saveLoginData("UserData", jsonEncode(response));
-        if (loginModel != null && loginModel!.data != null) {
-          token = loginModel!.data!.token ?? '';
-        }
+      switch (result) {
+        case Success(:final data):
+          await _storage.putBool('Remember', true);
+          await _storage.putBool('Firstuser', true);
 
-        emit(UserSucesss(LoginModel.fromJson(response)));
-      } else {
-        emit(UserFailure(response["error"]));
+          _sessionManager.setSession(
+            userToken: data.data?.token ?? '',
+            bearerToken: _sessionManager.bearerToken,
+            user: data,
+          );
+
+          // Persist user data for offline access
+          await _storage.putString(
+              'UserData', jsonEncode(data.toJson()));
+
+          emit(UserSucesss(data));
+        case Failure(:final exception):
+          emit(UserFailure(exception.message));
       }
     } catch (e) {
-      emit(UserFailure("Something went wrong $e "));
+      emit(UserFailure('Something went wrong: $e'));
     }
   }
 
@@ -81,21 +85,20 @@ class AuthUserAuthenticateCubit extends Cubit<AuthUserAuthenticateState> {
   }
 }
 
-// set_country_cubit.dart
+// ---------------------------------------------------------------------------
+// SetCountryCubit — kept here for backward compat (used by many screens)
+// ---------------------------------------------------------------------------
 
 class SetCountryState extends Equatable {
-  final String dialCode; // e.g., +91
-  final String countryCode; // e.g., IN
+  final String dialCode;
+  final String countryCode;
 
   const SetCountryState({
     required this.dialCode,
     required this.countryCode,
   });
 
-  SetCountryState copyWith({
-    String? dialCode,
-    String? countryCode,
-  }) {
+  SetCountryState copyWith({String? dialCode, String? countryCode}) {
     return SetCountryState(
       dialCode: dialCode ?? this.dialCode,
       countryCode: countryCode ?? this.countryCode,
@@ -119,6 +122,7 @@ class SetCountryCubit extends Cubit<SetCountryState> {
 
   void reset() {}
   void clear() {
-    emit(SetCountryState(dialCode: selectedCountry, countryCode: defaultCountry));
+    emit(SetCountryState(
+        dialCode: selectedCountry, countryCode: defaultCountry));
   }
 }

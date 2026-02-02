@@ -1,224 +1,195 @@
-import 'package:ride_on/core/services/http.dart';
-import 'package:ride_on/core/extensions/workspace.dart';
-import 'package:flutter/material.dart';
+import 'package:ride_on/core/network/api_response_mixin.dart';
+import 'package:ride_on/core/types/result.dart';
+import 'package:ride_on/features/auth/data/datasources/auth_remote_data_source.dart';
+import 'package:ride_on/features/auth/domain/entities/auth_response.dart';
+import 'package:ride_on/features/auth/domain/entities/check_email.dart';
+import 'package:ride_on/features/auth/domain/entities/check_mobile.dart';
+import 'package:ride_on/features/auth/domain/entities/login_data.dart';
+import 'package:ride_on/features/auth/domain/repositories/i_auth_repository.dart';
 
-import '../../../../core/services/config.dart';
+/// Concrete implementation of [IAuthRepository].
+///
+/// Maps raw API responses from [AuthRemoteDataSource] to typed domain
+/// entities and wraps them in [Result<T>].
+class AuthRepository with ApiResponseMixin implements IAuthRepository {
+  final AuthRemoteDataSource _dataSource;
 
-class AuthRepository {
-  Future<Map<String, dynamic>> login(
-      {required String phoneNumber, required String phoneCountry}) async {
-    if (!phoneCountry.startsWith("+")) {
-      phoneCountry = '+$phoneCountry';
-    }
-    try {
-      final data = {
-        "phone": phoneNumber,
-        "phone_country": phoneCountry,
-      };
-      var response = await httpPost(Config.sendMobileLoginOtp, data,
-          context: navigatorKey.currentContext!);
-      return response;
-    } catch (e) {
-      rethrow;
-    }
-  }
+  AuthRepository(this._dataSource);
 
-  Future<Map<String, dynamic>> userAuthenticateLogin(
-      {required String phoneNumber,
-      required String phoneCountry,
-      required String otpValue}) async {
-    if (!phoneCountry.startsWith("+")) {
-      phoneCountry = '+$phoneCountry';
-    }
-    try {
-      var response = await httpPost(
-          Config.userMobileLogin,
-          {
-            "phone": phoneNumber,
-            "phone_country": phoneCountry,
-            "otp_value": otpValue,
-          },
-          context: navigatorKey.currentContext!);
-      return response;
-    } catch (e) {
-      rethrow;
-    }
-  }
-
-  Future<Map<String, dynamic>> signUp(
-      {BuildContext? context,
-      String? name,
-      String? phoneNumber,
-      String? email,
-      String? phoneCountry,
-      String? defaultCountry}) async {
-    if (!phoneCountry!.startsWith("+")) {
-      phoneCountry = '+$phoneCountry';
-    }
-    final response = await httpPost(
-        Config.registerUser,
-        {
-          'phone': phoneNumber,
-          'email': email,
-          "phone_country": phoneCountry,
-          "default_country": defaultCountry,
-          "first_name": name
-        },
-        context: navigatorKey.currentContext!);
-    return response;
-  }
-
-  Future<Map<String, dynamic>> changeEmail({String? email}) async {
-    try {
-      var data = {"email": email};
-      var response = await httpPost(Config.checkEmail, data,
-          context: navigatorKey.currentContext!);
-      return response;
-    } catch (e) {
-      rethrow;
-    }
-  }
-
-  Future<Map<String, dynamic>> forChangeEmail({
-    otp,
-    email,
+  @override
+  Future<Result<LoginModel>> login({
+    required String phoneNumber,
+    required String phoneCountry,
   }) async {
-    try {
-      var response = await httpPost(
-          Config.changeEmail, {"email": email, "otp_value": otp},
-          context: navigatorKey.currentContext!);
-      return response;
-    } catch (e) {
-      rethrow;
-    }
+    final result = await _dataSource.sendLoginOtp(
+      phoneNumber: phoneNumber,
+      phoneCountry: phoneCountry,
+    );
+    return _mapToLoginModel(result);
   }
 
-  Future<Map<String, dynamic>> resendEmailOtpForChange(
+  @override
+  Future<Result<LoginModel>> userAuthenticateLogin({
+    required String phoneNumber,
+    required String phoneCountry,
+    required String otpValue,
+  }) async {
+    final result = await _dataSource.userMobileLogin(
+      phoneNumber: phoneNumber,
+      phoneCountry: phoneCountry,
+      otpValue: otpValue,
+    );
+    return _mapToLoginModel(result);
+  }
+
+  @override
+  Future<Result<LoginModel>> signUp({
+    required String name,
+    required String phoneNumber,
+    required String email,
+    required String phoneCountry,
+    required String defaultCountry,
+  }) async {
+    final result = await _dataSource.registerUser(
+      name: name,
+      phoneNumber: phoneNumber,
+      email: email,
+      phoneCountry: phoneCountry,
+      defaultCountry: defaultCountry,
+    );
+    return _mapToLoginModel(result);
+  }
+
+  @override
+  Future<Result<CheckEmail>> changeEmail({required String email}) async {
+    final result = await _dataSource.checkEmail(email: email);
+    return switch (result) {
+      Success(:final data) => isApiSuccess(data)
+          ? Success(CheckEmail.fromJson(data))
+          : apiFailure(data, fallbackMessage: 'Failed to check email'),
+      Failure(:final exception) => Failure(exception),
+    };
+  }
+
+  @override
+  Future<Result<LoginModel>> confirmEmailChange({
+    required String otp,
+    required String email,
+  }) async {
+    final result = await _dataSource.changeEmail(otp: otp, email: email);
+    return _mapToLoginModel(result);
+  }
+
+  @override
+  Future<Result<AuthResponse>> resendEmailOtpForChange(
       Map<String, dynamic> data) async {
-    try {
-      var response = await httpPost(Config.resendTokenEmailChange, data,
-          context: navigatorKey.currentContext!);
-      return response;
-    } catch (e) {
-      rethrow;
-    }
+    final result = await _dataSource.resendEmailOtpForChange(data);
+    return switch (result) {
+      Success(:final data) => Success(AuthResponse.fromJson(data)),
+      Failure(:final exception) => Failure(exception),
+    };
   }
 
-  Future<Map<String, dynamic>> otpVerify(
-      {String? phone,
-      String? otpValue,
-      String? countryCode,
-      String? email,
-      String? resetToken,
-      bool? changeEmail,
-      bool? changeMobile,
-      String? defaultCountry}) async {
-    if (!countryCode!.startsWith("+")) {
-      countryCode = '+$countryCode';
-    }
-    try {
-      var response = await httpPost(Config.otpVerification,
-          {"phone": phone, "otp_value": otpValue, "phone_country": countryCode},
-          context: navigatorKey.currentContext!);
-
-      return response;
-    } catch (e) {
-      rethrow;
-    }
-  }
-
-  Future<Map<String, dynamic>> resendOtp({
-    String? phone,
-    String? phoneCountry,
+  @override
+  Future<Result<LoginModel>> otpVerify({
+    required String phone,
+    required String otpValue,
+    required String countryCode,
+    String? email,
+    String? resetToken,
+    String? defaultCountry,
   }) async {
-    if (!phoneCountry!.startsWith("+")) {
-      phoneCountry = '+$phoneCountry';
-    }
-
-    try {
-      var response = await httpPost(
-          context: navigatorKey.currentContext!,
-          Config.resendOtp,
-          {"phone": phone, "phone_country": phoneCountry});
-
-      return response;
-    } catch (e) {
-      rethrow;
-    }
+    final result = await _dataSource.otpVerification(
+      phone: phone,
+      otpValue: otpValue,
+      countryCode: countryCode,
+    );
+    return _mapToLoginModel(result);
   }
 
-  Future<Map<String, dynamic>> socialLogin(
-      String displayName,
-      String email,
-      String id,
-      String profileImage,
-      String loginType,
-      String identityToken,
-      String authorizationCode) async {
-    try {
-      Map<String, String> postData = {
-        "displayName": displayName,
-        "email": email,
-        "id": id,
-        "profile_image": profileImage,
-        "login_type": loginType,
-        "identityToken": identityToken,
-        "authorizationCode": authorizationCode
-      };
-      var response = await httpPost(
-          context: navigatorKey.currentContext!, Config.socialLogin, postData);
-      return response;
-    } catch (e) {
-      rethrow;
-    }
-  }
-
-  Future<Map<String, dynamic>> changePhone({
-    String? phone,
-    String? countryCode,
-    String? defaultCode,
-    String? socialEmail,
+  @override
+  Future<Result<AuthResponse>> resendOtp({
+    required String phone,
+    required String phoneCountry,
   }) async {
-    if (!countryCode!.startsWith("+")) {
-      countryCode = '+$countryCode';
-    }
-    try {
-      var data = {
-        "phone": phone,
-        "phone_country": countryCode,
-        "default_country": defaultCode,
-      };
-      var response = await httpPost(
-          context: navigatorKey.currentContext!,
-          Config.checkMobileNumber,
-          data);
-      return response;
-    } catch (e) {
-      rethrow;
-    }
+    final result = await _dataSource.resendOtp(
+      phone: phone,
+      phoneCountry: phoneCountry,
+    );
+    return switch (result) {
+      Success(:final data) => Success(AuthResponse.fromJson(data)),
+      Failure(:final exception) => Failure(exception),
+    };
   }
 
-  Future<Map<String, dynamic>> forChangePhoneNumber(
-      {number, cuntryCode, otp, defaultCountry}) async {
-    if (!cuntryCode!.startsWith("+")) {
-      cuntryCode = '+$cuntryCode';
-    }
-
-    try {
-      Map<String, dynamic> map = {
-        "phone": number,
-        "phone_country": cuntryCode,
-        "otp_value": otp,
-        "default_country": defaultCountry,
-      };
-
-      var response = await httpPost(
-          context: navigatorKey.currentContext!,
-          Config.changeMobileNumber,
-          map);
-      return response;
-    } catch (e) {
-      rethrow;
-    }
+  @override
+  Future<Result<LoginModel>> socialLogin({
+    required String displayName,
+    required String email,
+    required String id,
+    required String profileImage,
+    required String loginType,
+    required String identityToken,
+    required String authorizationCode,
+  }) async {
+    final result = await _dataSource.socialLogin(
+      displayName: displayName,
+      email: email,
+      id: id,
+      profileImage: profileImage,
+      loginType: loginType,
+      identityToken: identityToken,
+      authorizationCode: authorizationCode,
+    );
+    return _mapToLoginModel(result);
   }
+
+  @override
+  Future<Result<CheckMobileModel>> changePhone({
+    required String phone,
+    required String countryCode,
+    required String defaultCode,
+  }) async {
+    final result = await _dataSource.checkMobileNumber(
+      phone: phone,
+      countryCode: countryCode,
+      defaultCode: defaultCode,
+    );
+    return switch (result) {
+      Success(:final data) => isApiSuccess(data)
+          ? Success(CheckMobileModel.fromJson(data))
+          : apiFailure(data, fallbackMessage: 'Failed to check phone'),
+      Failure(:final exception) => Failure(exception),
+    };
+  }
+
+  @override
+  Future<Result<LoginModel>> confirmPhoneChange({
+    required String number,
+    required String countryCode,
+    required String otp,
+    required String defaultCountry,
+  }) async {
+    final result = await _dataSource.changeMobileNumber(
+      number: number,
+      countryCode: countryCode,
+      otp: otp,
+      defaultCountry: defaultCountry,
+    );
+    return _mapToLoginModel(result);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Helpers
+  // ---------------------------------------------------------------------------
+
+  Result<LoginModel> _mapToLoginModel(Result<Map<String, dynamic>> result) {
+    return switch (result) {
+      Success(:final data) => isApiSuccess(data)
+          ? Success(LoginModel.fromJson(data))
+          : apiFailure(data, fallbackMessage: 'Request failed'),
+      Failure(:final exception) => Failure(exception),
+    };
+  }
+
 }
