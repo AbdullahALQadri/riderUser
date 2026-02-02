@@ -1,7 +1,7 @@
 // ignore_for_file: deprecated_member_use
 
-import 'package:ride_on/core/services/data_store.dart';
 import 'package:flutter/material.dart';
+import 'package:ride_on/shared/data_store.dart';
 
 Color themeColor = const Color(0xFFFFCA20);
 Color themeColor2 = const Color(0xff226EAB);

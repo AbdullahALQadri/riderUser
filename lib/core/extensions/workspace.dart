@@ -1,11 +1,10 @@
 import 'dart:convert';
-import 'package:ride_on/domain/entities/login_data.dart';
-import 'package:ride_on/core/services/data_store.dart';
+import 'package:ride_on/features/auth/domain/entities/login_data.dart';
 import 'package:flutter/material.dart';
 import 'package:location/location.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
-import '../../presentation/cubits/book_ride_cubit.dart';
+import 'package:ride_on/features/booking/presentation/cubit/book_ride_cubit.dart';
+import 'package:ride_on/shared/data_store.dart';
 
 final List locale = [
   {'name': 'English', 'locale': "en"},
@@ -16,10 +15,10 @@ final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 String token = "";
 LoginModel? loginModel;
-String selectedCountry = "+91";
-String defaultCountry = "IN";
+String selectedCountry = "+964";
+String defaultCountry = "IQ";
 var loginWithSocialMedia = false;
-String bearerToken = box.get("bearerToken")??"";
+String bearerToken = box.get("bearerToken") ?? "";
 String myImage = "";
 String myName = "";
 String socialEmail = "";
@@ -33,7 +32,7 @@ dynamic oneSignalToken = "";
 dynamic oneSignalOptedIn = "";
 bool isManuallyCancelled = false;
 String? activeRideRequestId;
-bool isNumeric=false;
+bool isNumeric = false;
 
 Location location = Location();
 
@@ -76,7 +75,6 @@ getUserDataLocallyToHandleTheState(BuildContext context) async {
   if (box.get("UserData") != null) {
     String data = box.get("UserData");
 
-
     if (data.isNotEmpty) {
       try {
         var json = jsonDecode(data);
@@ -103,7 +101,7 @@ getUserDataLocallyToHandleTheState(BuildContext context) async {
               userId: loginModel!.data!.id!.toInt());
         }
       } catch (e) {
-  //
+        //
       }
     }
   }
