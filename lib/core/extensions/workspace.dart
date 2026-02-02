@@ -1,8 +1,9 @@
 import 'dart:convert';
 import 'package:ride_on/features/auth/domain/entities/login_data.dart';
 import 'package:flutter/material.dart';
-import 'package:location/location.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:ride_on/core/services/location_service.dart';
 import 'package:ride_on/features/booking/presentation/cubit/book_ride_cubit.dart';
 import 'package:ride_on/shared/data_store.dart';
 
@@ -34,37 +35,23 @@ bool isManuallyCancelled = false;
 String? activeRideRequestId;
 bool isNumeric = false;
 
-Location location = Location();
-
 String distanceInKmRide = "";
 getUserLocation() async {
   try {
     await Future.delayed(const Duration(seconds: 3));
-    bool serviceEnabled;
-    PermissionStatus permissionGranted;
-    LocationData locationData;
-    serviceEnabled = await location.serviceEnabled();
-    if (!serviceEnabled) {
-      serviceEnabled = await location.requestService();
-      if (!serviceEnabled) {
-        return;
-      }
-    }
-    permissionGranted = await location.hasPermission();
-    if (permissionGranted == PermissionStatus.denied) {
-      permissionGranted = await location.requestPermission();
-      if (permissionGranted != PermissionStatus.granted) {
-        return;
-      }
-    }
 
-    locationData = await location.getLocation();
-    if (locationData.latitude != null && locationData.longitude != null) {
-      latitudeGlobal = locationData.latitude.toString();
-      longitudeGlobal = locationData.longitude.toString();
-    } else {
+    final permission = await LocationService().checkAndRequestPermission();
+    if (permission == LocationPermission.denied ||
+        permission == LocationPermission.deniedForever) {
       return;
     }
+
+    final position = await Geolocator.getCurrentPosition(
+      // ignore: deprecated_member_use
+      desiredAccuracy: LocationAccuracy.high,
+    );
+    latitudeGlobal = position.latitude.toString();
+    longitudeGlobal = position.longitude.toString();
   } catch (e) {
     //
   }

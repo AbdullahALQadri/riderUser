@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:ride_on/core/services/location_service.dart';
 // ignore: depend_on_referenced_packages
 import 'package:http/http.dart' as http;
 
@@ -67,20 +68,7 @@ class LocationUserCubit extends Cubit<LocationState> {
   }
 
   Future<LocationPermission> _checkPermissions() async {
-    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-    if (!serviceEnabled) {
-      return LocationPermission.denied;
-    }
-
-    LocationPermission permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-      if (permission == LocationPermission.denied) {}
-    }
-
-    if (permission == LocationPermission.deniedForever) {}
-
-    return permission;
+    return await LocationService().checkAndRequestPermission();
   }
 
   Timer? _debounceTimer; // Add a timer

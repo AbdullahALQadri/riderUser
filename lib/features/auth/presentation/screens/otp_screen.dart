@@ -54,7 +54,9 @@ class _OtpScreenState extends State<OtpScreen> {
     Future.delayed(
       const Duration(seconds: 1),
       () {
-        textEditingOtpController.text = widget.otpValue!;
+        if (mounted) {
+          textEditingOtpController.text = widget.otpValue!;
+        }
       },
     );
     startResendTimer();
@@ -70,6 +72,10 @@ class _OtpScreenState extends State<OtpScreen> {
     });
 
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
       setState(() {
         if (_remainingTime > 0) {
           _remainingTime--;
@@ -83,6 +89,13 @@ class _OtpScreenState extends State<OtpScreen> {
   }
 
   TextEditingController textEditingOtpController = TextEditingController();
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    textEditingOtpController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

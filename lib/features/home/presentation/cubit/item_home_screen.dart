@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:ride_on/core/services/location_service.dart';
 import 'package:ride_on/core/utils/theme/project_color.dart';
 import 'package:ride_on/core/utils/translate.dart';
 import 'package:ride_on/core/extensions/helper/push_notifications.dart';
@@ -120,13 +121,9 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
     try {
       _isLoadingLocation = true;
 
-      LocationPermission permission = await _checkPermissions();
-      if (permission == LocationPermission.denied ||
-          permission == LocationPermission.deniedForever) {
-        if (showAlert == true) {
-          return;
-        }
-        _showPermissionDeniedDialog();
+      final locationAvailable =
+          await LocationService().ensureLocationAvailable(context);
+      if (!locationAvailable) {
         showAlert = true;
         return;
       }
@@ -144,119 +141,6 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
         _isLoadingLocation = false;
       }
     }
-  }
-
-  void _showPermissionDeniedDialog() {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: notifires.getbgcolor,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.location_on, color: Colors.redAccent, size: 24),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                "Location Access Needed".translate(context),
-                style: heading2Grey1(context),
-              ),
-            ),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              "To keep your rides accurate and smooth, please allow location access. You can enable it easily by following these steps:"
-                  .translate(context),
-              style: regular2(context),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text("👉 "),
-                Expanded(
-                  child: Text("Open your phone's Settings".translate(context),
-                      style: regular2(context)),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text("👉 "),
-                Expanded(
-                  child: Text("Go to App Permissions".translate(context),
-                      style: regular2(context)),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text("👉 "),
-                Expanded(
-                  child: Text(
-                      "Allow Location Access for this app".translate(context),
-                      style: regular2(context)),
-                ),
-              ],
-            ),
-          ],
-        ),
-        actionsPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(
-              "Not Now".translate(context),
-              style: const TextStyle(color: Colors.grey),
-            ),
-          ),
-          ElevatedButton.icon(
-            onPressed: () {
-              Geolocator.openAppSettings();
-              Navigator.pop(context);
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.blueAccent,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-            icon: const Icon(Icons.settings, size: 18, color: Colors.white),
-            label: Text(
-              "Open Settings".translate(context),
-              style: const TextStyle(color: Colors.white),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<LocationPermission> _checkPermissions() async {
-    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-    if (!serviceEnabled) {
-      showErrorToastMessage(
-          // ignore: use_build_context_synchronously
-          "Please enable location services".translate(context));
-      return LocationPermission.denied;
-    }
-
-    LocationPermission permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-    }
-
-    return permission;
   }
 
   void updateUserLocation(Position position) {

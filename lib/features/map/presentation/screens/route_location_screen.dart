@@ -14,7 +14,7 @@ import '../../../../core/utils/theme/theme_style.dart';
 import 'loading_nearby_search_screen.dart';
 
 import 'package:geocoding/geocoding.dart';
-import 'package:geolocator/geolocator.dart';
+import 'package:ride_on/core/services/location_service.dart';
 
 class UserSearchLocation extends StatefulWidget {
   final String? currentAddress;
@@ -107,21 +107,9 @@ class _UserSearchLocationState extends State<UserSearchLocation> {
 
   Future<void> getCurrentLocationAndAddress() async {
     try {
-      LocationPermission permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied ||
-          permission == LocationPermission.deniedForever) {
-        permission = await Geolocator.requestPermission();
+      final position = await LocationService().getCurrentPosition(context);
+      if (position == null) return;
 
-        if (permission != LocationPermission.always &&
-            permission != LocationPermission.whileInUse) {
-          await Geolocator.openAppSettings(); // Prompt user to open settings
-          return;
-        }
-      }
-
-      final position = await Geolocator.getCurrentPosition(
-          // ignore: deprecated_member_use
-          desiredAccuracy: LocationAccuracy.high);
       final lat = position.latitude;
       final lng = position.longitude;
 
