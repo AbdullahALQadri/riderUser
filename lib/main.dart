@@ -1,5 +1,6 @@
 import 'package:ride_on/app/app_localizations.dart';
 import 'package:ride_on/app/register_cubits.dart';
+import 'package:ride_on/core/services/mapbox_service.dart';
 import 'package:ride_on/features/auth/presentation/screens/splash/initial_screen.dart';
 import 'package:ride_on/features/onBoarding/presentation/cubit/localizations_cubit.dart';
 import 'package:ride_on/core/extensions/workspace.dart';
@@ -11,6 +12,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart' hide Size;
 import 'package:provider/provider.dart';
 import 'core/extensions/helper/push_notifications.dart';
 import 'core/utils/theme/project_color.dart';
@@ -23,6 +25,14 @@ void main() async {
   await Hive.openBox('lanBox');
   await initializeNotifications();
   await setupOneSignal();
+
+  // Initialize Mapbox access token before any map widget is created
+  try {
+    final token = await MapboxService().getAccessToken();
+    MapboxOptions.setAccessToken(token);
+  } catch (e) {
+    debugPrint('Failed to initialize Mapbox token: $e');
+  }
   SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
   ]);
