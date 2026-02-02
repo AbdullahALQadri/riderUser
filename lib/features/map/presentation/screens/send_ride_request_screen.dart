@@ -7,10 +7,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart' hide Size;
 import 'package:intl/intl.dart';
-// ignore: depend_on_referenced_packages
-import 'package:http/http.dart' as http;
+import 'package:ride_on/core/services/mapbox_service.dart';
 import 'package:ride_on/core/utils/translate.dart';
 import 'package:ride_on/features/sos/presentation/screens/sos_widget.dart';
 import 'package:ride_on/features/booking/presentation/cubit/book_ride_cubit.dart';
@@ -19,7 +18,6 @@ import 'package:ride_on/features/home/presentation/cubit/get_nearby_drivers_cubi
 import 'package:ride_on/features/map/presentation/cubit/set_marker_cubit.dart';
 import 'package:ride_on/features/payment/presentation/screens/rider_payment_screen.dart';
 import 'package:ride_on/shared/data_store.dart';
-import '../../../../core/services/config.dart';
 import '../../../../core/utils/common_widget.dart';
 import '../../../../core/utils/theme/project_color.dart';
 import '../../../../core/utils/theme/theme_style.dart';
@@ -70,11 +68,8 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
   String rideStatus = "";
   String paymentUrl = '';
 
-  Set<Polyline> polylines = {};
-  Set<Marker> markers = {};
   bool isSuccessFirst = false;
   bool isCurrentScreenActive = true;
-  List<LatLng> polylineCoordinates = [];
   int currentPolylineIndex = 0;
   Timer? locationUpdateTimer;
   Timer? fetchTimer;
@@ -217,61 +212,46 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
       return;
     }
 
-    bool useGoogleApi = false;
+    bool useMapboxApi = false;
 
     if (beforePickUp &&
         context.read<UseGoogleBeforePickupCubit>().state.value.toString() ==
             "1") {
-      useGoogleApi = true;
+      useMapboxApi = true;
     } else if (!beforePickUp &&
         context.read<UseGoogleAfterPickupCubit>().state.value.toString() ==
             "1") {
-      useGoogleApi = true;
+      useMapboxApi = true;
     }
 
-    if (useGoogleApi) {
-      debugPrint('📍 Fetching using Google Distance Matrix API (with traffic)');
-
-      final url = 'https://maps.googleapis.com/maps/api/distancematrix/json?'
-          'origins=$fromLat,$fromLng'
-          '&destinations=$toLat,$toLng'
-          '&departure_time=now'
-          '&traffic_model=best_guess'
-          '&mode=driving'
-          '&key=${Config.googleKey}';
+    if (useMapboxApi) {
+      debugPrint('Fetching using Mapbox Matrix API');
 
       try {
-        final response = await http.get(Uri.parse(url));
+        final results = await MapboxService().getMatrix(
+          origins: [
+            [fromLat, fromLng]
+          ],
+          destinations: [
+            [toLat, toLng]
+          ],
+        );
 
-        if (response.statusCode == 200) {
-          final data = json.decode(response.body);
+        if (results.isNotEmpty && results.first.distanceMeters >= 0) {
+          final result = results.first;
+          final pretty = _formatDistanceAndEta(result.distanceMeters,
+              durationSeconds: result.durationSeconds);
 
-          if (data['rows']?.isNotEmpty == true &&
-              data['rows'][0]['elements'][0]['status'] == 'OK') {
-            final element = data['rows'][0]['elements'][0];
-            final distanceText = element['distance']?['text'] ?? '';
-            final durationText = element['duration_in_traffic']?['text'] ??
-                element['duration']?['text'] ??
-                '';
-
-            setState(() {
-              fetchDistance = distanceText;
-              fetchDuration = durationText;
-            });
-
-            debugPrint(
-                '✅ Distance: $distanceText | Duration (with traffic): $durationText');
-          } else {
-            debugPrint('⚠️ Error: ${data['rows'][0]['elements'][0]['status']}');
-          }
-        } else {
-          debugPrint('❌ Failed: ${response.statusCode}');
+          setState(() {
+            fetchDistance = pretty['distanceText'] ?? "";
+            fetchDuration = pretty['durationText'] ?? "";
+          });
         }
       } catch (e) {
-        debugPrint('❌ Exception fetching distance/time: $e');
+        debugPrint('Exception fetching distance/time: $e');
       }
     } else {
-      debugPrint('📍 Using Geolocator (approximation)');
+      debugPrint('Using Geolocator (approximation)');
 
       final meters = Geolocator.distanceBetween(fromLat, fromLng, toLat, toLng);
       final pretty = _formatDistanceAndEta(meters, avgSpeedKmph: 40);
@@ -284,11 +264,16 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
   }
 
   Map<String, String> _formatDistanceAndEta(double meters,
-      {double avgSpeedKmph = 40}) {
+      {double avgSpeedKmph = 40, double? durationSeconds}) {
     final km = meters / 1000.0;
 
-    final hours = km / avgSpeedKmph;
-    final mins = (hours * 60).round().clamp(1, 999); // at least 1 min
+    final int mins;
+    if (durationSeconds != null && durationSeconds > 0) {
+      mins = (durationSeconds / 60).round().clamp(1, 999);
+    } else {
+      final hours = km / avgSpeedKmph;
+      mins = (hours * 60).round().clamp(1, 999);
+    }
 
     final distanceText = km >= 1
         ? '${km.toStringAsFixed(km < 10 ? 1 : 0)} km'
@@ -298,7 +283,7 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
 
     return {
       'distanceText': distanceText,
-      'durationText': durationText, // rough
+      'durationText': durationText,
     };
   }
 
@@ -372,7 +357,8 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
   void _addUserMarker() {
     if (pickLat != 0.0 && pickLng != 0.0) {
       context.read<UserMarkerCubit>().addOrUpdateMarker(
-            LatLng(pickLat, pickLng),
+            pickLat,
+            pickLng,
             'User Location',
             'User_marker',
             'assets/images/pickupmarker.png',
@@ -386,7 +372,8 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
   void _addDropMarker() {
     if (dropLat != 0.0 && dropLng != 0.0) {
       context.read<UserMarkerCubit>().addOrUpdateMarker(
-            LatLng(dropLat, dropLng),
+            dropLat,
+            dropLng,
             'Drop Location',
             'drop_marker',
             "assets/images/dropmarker.png",
@@ -403,7 +390,8 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
     final lng = rideRequestState.acceptedDriverLng;
 
     context.read<UserMarkerCubit>().addOrUpdateMarker(
-          LatLng(lat, lng),
+          lat,
+          lng,
           'Driver Location',
           'driver_marker',
           context.read<RideRequestCubit>().state.acceptedDriverImageUrl,
@@ -711,15 +699,7 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
     startAutoDistanceTimerForDropOff();
   }
 
-  GoogleMapController? mapController;
-  Completer<GoogleMapController> completeController = Completer();
-  void zoomIn() {
-    mapController?.animateCamera(CameraUpdate.zoomIn());
-  }
-
-  void zoomOut() {
-    mapController?.animateCamera(CameraUpdate.zoomOut());
-  }
+  MapboxMap? mapController;
 
   ///fro live tracking
 
@@ -748,17 +728,16 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
 
       if (newLat == driverLat && newLng == driverLng) return;
 
-      final nextPosition = LatLng(newLat, newLng);
-      final currentPosition = LatLng(driverLat, driverLng);
-
-      _animateMarkerToNextPosition(currentPosition, nextPosition);
+      _animateMarkerToNextPosition(
+          driverLat, driverLng, newLat, newLng);
       // ignore: empty_catches
     } catch (e) {}
   }
 
   void _updateDriverMarkerPosition(double lat, double lng) {
     context.read<UserMarkerCubit>().addOrUpdateMarker(
-          LatLng(lat, lng),
+          lat,
+          lng,
           'Driver Location',
           'driver_marker',
           context.read<RideRequestCubit>().state.acceptedDriverImageUrl,
@@ -777,12 +756,13 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
   }
 
 // Animate marker to the next position
-  void _animateMarkerToNextPosition(LatLng current, LatLng next) {
+  void _animateMarkerToNextPosition(
+      double currentLat, double currentLng, double nextLat, double nextLng) {
     const int animationDurationMs = 1000;
     const int steps = 20;
 
-    final double latStep = (next.latitude - current.latitude) / steps;
-    final double lngStep = (next.longitude - current.longitude) / steps;
+    final double latStep = (nextLat - currentLat) / steps;
+    final double lngStep = (nextLng - currentLng) / steps;
 
     int currentStep = 0;
     locationUpdateTimer?.cancel();
@@ -793,16 +773,16 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
         if (currentStep >= steps) {
           timer.cancel();
           setState(() {
-            driverLat = next.latitude;
-            driverLng = next.longitude;
+            driverLat = nextLat;
+            driverLng = nextLng;
           });
           _updateDriverMarkerPosition(driverLat, driverLng);
 
           return;
         }
 
-        final interpolatedLat = current.latitude + latStep * currentStep;
-        final interpolatedLng = current.longitude + lngStep * currentStep;
+        final interpolatedLat = currentLat + latStep * currentStep;
+        final interpolatedLng = currentLng + lngStep * currentStep;
 
         setState(() {
           driverLat = interpolatedLat;
@@ -832,18 +812,12 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
         alignment: Alignment.center,
         children: [
           PersistentGoogleMap(
-            initialPosition: LatLng(
-              latitude,
-              longitude,
-            ),
-            markers: otp.isEmpty ? {} : markers,
-            polylines: otp.isEmpty ? {} : polylines,
+            initialPosition: [latitude, longitude],
+            markers: const {},
+            polylines: const {},
             myLocationEnabled: false,
             onMapCreated: (controller) {
-              if (!completeController.isCompleted) {
-                completeController.complete(controller);
-                mapController = controller;
-              }
+              mapController = controller;
             },
           ),
           if (otp.isEmpty) const PulsingCircle(),

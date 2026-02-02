@@ -6,7 +6,7 @@ import 'package:equatable/equatable.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:ride_on/core/models/map_data.dart';
 import 'package:ride_on/core/utils/common_widget.dart';
 
 abstract class MarkerState extends Equatable {
@@ -17,7 +17,7 @@ abstract class MarkerState extends Equatable {
 class MarkerInitial extends MarkerState {}
 
 class MarkerUpdated extends MarkerState {
-  final Set<Marker> markers;
+  final Set<MapMarkerData> markers;
 
   MarkerUpdated({required this.markers});
 
@@ -28,24 +28,20 @@ class MarkerUpdated extends MarkerState {
 class MarkerCubit extends Cubit<MarkerState> {
   MarkerCubit() : super(MarkerInitial());
 
-  final Set<Marker> _markers = {};
+  final Set<MapMarkerData> _markers = {};
 
-  void addOrUpdateMarker(LatLng position, String title, String markerId,
-      String image, int size) async {
+  void addOrUpdateMarker(double latitude, double longitude, String title,
+      String markerId, String image, int size) async {
     final Uint8List markerIcon = await getBytesFromAsset(image, size);
 
-    Marker marker = Marker(
-      markerId: MarkerId(markerId),
-      position: position,
-      draggable: false,
-      zIndex: 2,
-      flat: true,
-      infoWindow: InfoWindow(title: title),
-      icon: BitmapDescriptor.fromBytes(markerIcon),
-    );
-
-    _markers.removeWhere((m) => m.markerId.value == markerId);
-    _markers.add(marker);
+    _markers.removeWhere((m) => m.id == markerId);
+    _markers.add(MapMarkerData(
+      id: markerId,
+      latitude: latitude,
+      longitude: longitude,
+      title: title,
+      iconBytes: markerIcon,
+    ));
 
     emit(MarkerUpdated(markers: _markers));
   }
@@ -146,7 +142,7 @@ abstract class UserMarkerState extends Equatable {
 class UserMarkerInitial extends UserMarkerState {}
 
 class UserMarkerUpdated extends UserMarkerState {
-  final Set<Marker> markers;
+  final Set<MapMarkerData> markers;
 
   UserMarkerUpdated({required this.markers});
 
@@ -157,10 +153,11 @@ class UserMarkerUpdated extends UserMarkerState {
 class UserMarkerCubit extends Cubit<UserMarkerState> {
   UserMarkerCubit() : super(UserMarkerInitial());
 
-  final Set<Marker> _markers = {};
+  final Set<MapMarkerData> _markers = {};
 
   Future<void> addOrUpdateMarker(
-    LatLng position,
+    double latitude,
+    double longitude,
     String title,
     String markerId,
     String iconPath,
@@ -173,20 +170,19 @@ class UserMarkerCubit extends Cubit<UserMarkerState> {
     } else {
       markerIcon = await getBytesFromAsset(iconPath, size);
     }
-    _markers.removeWhere((marker) => marker.markerId.value == markerId);
-    _markers.add(
-      Marker(
-        markerId: MarkerId(markerId),
-        position: position,
-        infoWindow: InfoWindow(title: title),
-        icon: BitmapDescriptor.fromBytes(markerIcon),
-      ),
-    );
+    _markers.removeWhere((marker) => marker.id == markerId);
+    _markers.add(MapMarkerData(
+      id: markerId,
+      latitude: latitude,
+      longitude: longitude,
+      title: title,
+      iconBytes: markerIcon,
+    ));
     emit(UserMarkerUpdated(markers: _markers));
   }
 
   void removeMarker(String markerId) {
-    _markers.removeWhere((marker) => marker.markerId.value == markerId);
+    _markers.removeWhere((marker) => marker.id == markerId);
     emit(UserMarkerUpdated(markers: _markers));
   }
 

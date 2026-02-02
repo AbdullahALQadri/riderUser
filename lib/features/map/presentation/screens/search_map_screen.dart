@@ -1,13 +1,11 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:google_places_flutter/google_places_flutter.dart';
-import 'package:google_places_flutter/model/prediction.dart';
+import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart' hide Size;
+import 'package:ride_on/core/services/mapbox_service.dart';
 import 'package:ride_on/core/utils/translate.dart';
 import 'package:ride_on/features/booking/presentation/cubit/book_ride_cubit.dart';
 import 'package:ride_on/features/home/presentation/cubit/user_current_location_cubit.dart';
-import '../../../../core/services/config.dart';
 import '../../../../core/utils/common_widget.dart';
 import '../../../../core/utils/theme/project_color.dart';
 import '../../../../core/utils/theme/theme_style.dart';
@@ -24,10 +22,12 @@ class SearchMapScreen extends StatefulWidget {
 class _SearchMapScreenState extends State<SearchMapScreen> {
   double selectedMapLat = 28.5865;
   double selectedMapLng = 77.3152;
-  GoogleMapController? mapController;
+  MapboxMap? mapController;
   TextEditingController textEditingAddressSearchController =
       TextEditingController();
   FocusNode focusNode1 = FocusNode();
+  List<MapboxSuggestion> _suggestions = [];
+
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -45,39 +45,62 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
     super.initState();
   }
 
-  void _onMapCreated(GoogleMapController controller) {
-    if (mapController != null) {
-      mapController!.dispose();
-    }
+  void _onMapCreated(MapboxMap controller) {
     mapController = controller;
     if (selectedMapLat != 0 && selectedMapLng != 0) {
-      mapController?.animateCamera(
-          CameraUpdate.newLatLng(LatLng(selectedMapLat, selectedMapLng)));
+      mapController?.flyTo(
+        CameraOptions(
+            center: Point(
+                coordinates: Position(selectedMapLng, selectedMapLat)),
+            zoom: 14),
+        MapAnimationOptions(duration: 500, startDelay: 0),
+      );
     }
   }
 
   void _zoomIn() {
-    mapController?.animateCamera(CameraUpdate.zoomIn());
+    mapController?.setCamera(CameraOptions(
+        zoom: 16)); // Approximate zoom in - will be relative to current
   }
 
   void _zoomOut() {
-    mapController?.animateCamera(CameraUpdate.zoomOut());
+    mapController?.setCamera(CameraOptions(zoom: 12));
   }
 
-  void _moveToCurrentLocation({LatLng? currentLocation}) {
-    selectedMapLat = currentLocation!.latitude;
-    selectedMapLng = currentLocation.longitude;
-    mapController?.animateCamera(CameraUpdate.newLatLng(currentLocation));
+  void _moveToCurrentLocation({required double lat, required double lng}) {
+    selectedMapLat = lat;
+    selectedMapLng = lng;
+    mapController?.flyTo(
+      CameraOptions(
+          center: Point(coordinates: Position(lng, lat)), zoom: 14),
+      MapAnimationOptions(duration: 500, startDelay: 0),
+    );
   }
 
   @override
   void dispose() {
     _debounce?.cancel();
-    mapController?.dispose();
+    _searchDebounce?.cancel();
     super.dispose();
   }
 
   Timer? _debounce;
+  Timer? _searchDebounce;
+
+  void _onSearchChanged(String query) {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 400), () async {
+      if (query.isEmpty) {
+        setState(() => _suggestions = []);
+        return;
+      }
+      final results = await MapboxService().searchAutocomplete(query: query);
+      if (mounted) {
+        setState(() => _suggestions = results);
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -126,21 +149,18 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
                   child: SizedBox(
                     width: double.maxFinite,
                     height: 60,
-                    child: GooglePlaceAutoCompleteTextField(
-                      containerVerticalPadding: 6,
-                      focusNode: focusNode1,
-                      containerHorizontalPadding: 0,
-                      textStyle: regularBlack(context).copyWith(fontSize: 14),
-                      textEditingController: textEditingAddressSearchController,
-                      boxDecoration: BoxDecoration(
+                    child: Container(
+                      decoration: BoxDecoration(
                         color: whiteColor,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: grey4),
                       ),
-                      isLatLngRequired: true,
-                      googleAPIKey: Config.googleKey,
-                      countries: null,
-                      inputDecoration: InputDecoration(
+                      child: TextField(
+                        controller: textEditingAddressSearchController,
+                        focusNode: focusNode1,
+                        style: regularBlack(context).copyWith(fontSize: 14),
+                        onChanged: _onSearchChanged,
+                        decoration: InputDecoration(
                           prefixIcon: Icon(
                             Icons.location_on_outlined,
                             color: blackColor,
@@ -148,58 +168,11 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
                           hintStyle:
                               regular3(context).copyWith(color: blackColor),
                           hintText: "Search Address".translate(context),
-                          border: InputBorder.none),
-                      getPlaceDetailWithLatLng: (Prediction prediction) {
-                        if (prediction.lat != null && prediction.lng != null) {
-                          _moveToCurrentLocation(
-                              currentLocation: LatLng(
-                                  double.parse(prediction.lat!),
-                                  double.parse(prediction.lng!)));
-                        }
-                      },
-                      itemClick: (Prediction prediction) {},
-                      itemBuilder: (context, index, Prediction prediction) {
-                        return Container(
-                          decoration: BoxDecoration(
-                            color: notifires.getbgcolor,
-                          ),
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 0, vertical: 0),
-                          child: Column(
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 2),
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      Icons.location_on,
-                                      color: blackColor,
-                                    ),
-                                    const SizedBox(width: 7),
-                                    Expanded(
-                                      child: Text(
-                                        prediction.description ?? "",
-                                        style: regular2(context),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(
-                                height: 5,
-                              ),
-                              Divider(
-                                color: blackColor,
-                                thickness: 1,
-                              ),
-                              const SizedBox(
-                                height: 5,
-                              ),
-                            ],
-                          ),
-                        );
-                      },
+                          border: InputBorder.none,
+                          contentPadding:
+                              const EdgeInsets.symmetric(vertical: 16),
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -217,42 +190,23 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
                 context.read<UpdateSearchMapAddressCubit>().removeAddress();
               });
             }
-            return GoogleMap(
-              onMapCreated: _onMapCreated,
-              scrollGesturesEnabled: true,
-              rotateGesturesEnabled: true,
-              zoomGesturesEnabled: true,
-              compassEnabled: true,
-              myLocationEnabled: false,
-              myLocationButtonEnabled: false,
-              zoomControlsEnabled: false,
-              onCameraMove: (CameraPosition position) {
-                selectedMapLat = position.target.latitude;
-                selectedMapLng = position.target.longitude;
-              },
-              onCameraIdle: () {
-                if (_debounce?.isActive ?? false) _debounce!.cancel();
-
-                _debounce = Timer(const Duration(milliseconds: 700), () {
-                  context.read<UpdateSearchMapAddressCubit>().removeAddress();
-                  context
-                      .read<UpdateSearchMapAddressCubit>()
-                      .getAddressFromLatLng(
-                          latitude: selectedMapLat, longitude: selectedMapLng);
-                });
-              },
-              initialCameraPosition: CameraPosition(
-                target: LatLng(selectedMapLat, selectedMapLng),
+            return MapWidget(
+              cameraOptions: CameraOptions(
+                center: Point(
+                    coordinates:
+                        Position(selectedMapLng, selectedMapLat)),
                 zoom: 14,
               ),
+              onMapCreated: _onMapCreated,
+              onCameraChangeListener: _onCameraChange,
             );
           }),
 
           Positioned(
             top: 0,
             right: 0,
-            bottom: 0, // Center vertically, offset by half icon height
-            left: 0, // Center horizontally, offset by half icon width
+            bottom: 0,
+            left: 0,
             child: Transform.translate(
               offset: const Offset(0, -15),
               child: Center(
@@ -260,13 +214,65 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
                   "assets/images/dropmarker.png",
                   height: 34,
                   width: 34,
-
-                  alignment: Alignment
-                      .bottomCenter, // Ensure pin's tip points to the location
+                  alignment: Alignment.bottomCenter,
                 ),
               ),
             ),
           ),
+
+          // Suggestions overlay
+          if (_suggestions.isNotEmpty)
+            Positioned(
+              top: 0,
+              left: 20,
+              right: 20,
+              child: Material(
+                elevation: 4,
+                borderRadius: BorderRadius.circular(12),
+                child: Container(
+                  constraints: const BoxConstraints(maxHeight: 250),
+                  decoration: BoxDecoration(
+                    color: notifires.getbgcolor,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: ListView.separated(
+                    shrinkWrap: true,
+                    itemCount: _suggestions.length,
+                    separatorBuilder: (_, __) =>
+                        Divider(color: blackColor, thickness: 1),
+                    itemBuilder: (context, index) {
+                      final suggestion = _suggestions[index];
+                      return InkWell(
+                        onTap: () {
+                          textEditingAddressSearchController.text =
+                              suggestion.description;
+                          setState(() => _suggestions = []);
+                          _moveToCurrentLocation(
+                              lat: suggestion.lat, lng: suggestion.lng);
+                          focusNode1.unfocus();
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 8),
+                          child: Row(
+                            children: [
+                              Icon(Icons.location_on, color: blackColor),
+                              const SizedBox(width: 7),
+                              Expanded(
+                                child: Text(
+                                  suggestion.description,
+                                  style: regular2(context),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
 
           Positioned(
             top: 40,
@@ -279,7 +285,6 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
             ),
           ),
 
-          // **Zoom In Button**
           Positioned(
             top: 90,
             right: 16,
@@ -378,5 +383,19 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
         ),
       ),
     );
+  }
+
+  void _onCameraChange(CameraChangedEventData event) {
+    final center = event.cameraState.center;
+    selectedMapLat = center.coordinates.lat.toDouble();
+    selectedMapLng = center.coordinates.lng.toDouble();
+
+    if (_debounce?.isActive ?? false) _debounce!.cancel();
+
+    _debounce = Timer(const Duration(milliseconds: 700), () {
+      context.read<UpdateSearchMapAddressCubit>().removeAddress();
+      context.read<UpdateSearchMapAddressCubit>().getAddressFromLatLng(
+          latitude: selectedMapLat, longitude: selectedMapLng);
+    });
   }
 }

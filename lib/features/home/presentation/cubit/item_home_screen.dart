@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:ride_on/core/services/location_service.dart';
 import 'package:ride_on/core/utils/theme/project_color.dart';
 import 'package:ride_on/core/utils/translate.dart';
@@ -32,9 +31,9 @@ class ItemHomeScreen extends StatefulWidget {
 }
 
 class _ItemHomeScreenState extends State<ItemHomeScreen> {
-  final ValueNotifier<LatLng> _selectedLocation =
-      ValueNotifier(const LatLng(0, 0));
-  static const LatLng _defaultLocation = LatLng(37.7749, -122.4194);
+  final ValueNotifier<List<double>> _selectedLocation =
+      ValueNotifier([0, 0]);
+  static const List<double> _defaultLocation = [37.7749, -122.4194];
   Timer? _debounceTimer; // San Francisco
   bool showAlert = false;
   @override
@@ -106,11 +105,11 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
     }
   }
 
-  Future<LatLng?> _loadCachedLocation() async {
+  Future<List<double>?> _loadCachedLocation() async {
     final lat = box.get('last_latitude');
     final lng = box.get('last_longitude');
     if (lat != null && lng != null) {
-      return LatLng(lat, lng);
+      return [lat, lng];
     }
     return null;
   }

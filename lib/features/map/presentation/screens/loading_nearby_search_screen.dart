@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:ride_on/core/models/map_data.dart';
 import 'package:ride_on/core/utils/translate.dart';
 import 'package:ride_on/features/booking/presentation/cubit/book_ride_cubit.dart';
 import 'package:ride_on/features/home/presentation/cubit/get_item_price_cubit.dart';
@@ -21,7 +21,7 @@ class LoadingNearbySearchScreen extends StatefulWidget {
 }
 
 class _LoadingNearbySearchScreenState extends State<LoadingNearbySearchScreen> {
-  Set<Polyline> _polylines = {};
+  Set<MapPolylineData> _polylines = {};
   String? _errorMessage;
 
   @override

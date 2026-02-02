@@ -64,11 +64,11 @@
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 
-	<!-- ✅ Google Maps API Key (must be set correctly) -->
-	<key>GMSApiKey</key>
-	<string>Add_google_api_key_here</string>
+	<!-- Mapbox Access Token -->
+	<key>MBXAccessToken</key>
+	<string>MAPBOX_ACCESS_TOKEN_HERE</string>
 
-	<!-- ✅ Firebase App ID -->
+	<!-- Firebase App ID -->
 	<key>GOOGLE_APP_ID</key>
 	<string>1:688750971224:ios:e03329c7238a5f978bfd2d</string>
 

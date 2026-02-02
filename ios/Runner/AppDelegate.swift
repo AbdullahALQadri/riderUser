@@ -1,35 +1,32 @@
 import UIKit
 import Flutter
-import GoogleMaps
 import FirebaseCore
 import WebKit
 import AVFoundation
-import CoreLocation  // ✅ Import CoreLocation for location services
+import CoreLocation
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, CLLocationManagerDelegate {
-    var locationManager: CLLocationManager?  // ✅ Location Manager instance
+    var locationManager: CLLocationManager?
 
     override func application(
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
-        
-        // Initialize Google Maps
-        GMSServices.provideAPIKey("YOUR_GOOGLE_MAPS_API_KEY_HERE")
-        
+
         // Initialize Firebase
         FirebaseApp.configure()
-        
+
         // Register Flutter plugins
         GeneratedPluginRegistrant.register(with: self)
-        
+
         // Configure WebView for WebRTC (Camera & Microphone)
         configureWebViewPermissions()
-        
-        // Setup Flutter MethodChannel for permissions
+
+        // Setup Flutter MethodChannels
         setupPermissionChannel()
-        
+        setupMapboxChannel()
+
         return super.application(application, didFinishLaunchingWithOptions: launchOptions)
     }
 
@@ -91,17 +88,32 @@ import CoreLocation  // ✅ Import CoreLocation for location services
         }
     }
 
-    // ✅ Handle location authorization status changes
+    // Handle location authorization status changes
     func locationManager(_ manager: CLLocationManager, didChangeAuthorization status: CLAuthorizationStatus) {
         switch status {
         case .authorizedWhenInUse, .authorizedAlways:
-            print("✅ Location access granted")
+            print("Location access granted")
         case .denied, .restricted:
-            print("❌ Location access denied")
+            print("Location access denied")
         case .notDetermined:
-            print("🔄 Waiting for user decision")
+            print("Waiting for user decision")
         @unknown default:
-            print("⚠️ Unknown location authorization status")
+            print("Unknown location authorization status")
+        }
+    }
+
+    // Setup Mapbox MethodChannel to provide access token from Info.plist
+    private func setupMapboxChannel() {
+        let controller = window?.rootViewController as! FlutterViewController
+        let mapboxChannel = FlutterMethodChannel(name: "com.rideon/mapbox", binaryMessenger: controller.binaryMessenger)
+
+        mapboxChannel.setMethodCallHandler { (call, result) in
+            if call.method == "getMapboxAccessToken" {
+                let token = Bundle.main.object(forInfoDictionaryKey: "MBXAccessToken") as? String ?? ""
+                result(token)
+            } else {
+                result(FlutterMethodNotImplemented)
+            }
         }
     }
 }

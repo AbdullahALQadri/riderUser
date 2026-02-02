@@ -1,20 +1,17 @@
 // ignore_for_file: depend_on_referenced_packages
 
 import 'dart:async';
-import 'dart:convert';
 import 'dart:math';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_polyline_points/flutter_polyline_points.dart';
 import 'package:geoflutterfire_plus/geoflutterfire_plus.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:ride_on/core/models/map_data.dart';
 import 'dart:ui' as ui;
-import 'package:http/http.dart' as http;
 import 'package:ride_on/core/extensions/workspace.dart';
-import 'package:ride_on/core/services/config.dart';
+import 'package:ride_on/core/services/mapbox_service.dart';
 import 'package:ride_on/features/vehicle/presentation/cubit/general_cubit.dart';
 import 'package:ride_on/shared/data_store.dart';
 
@@ -75,7 +72,7 @@ class DriverNearByCubit extends Cubit<DriverNearByState> {
 
       double calculateDistance(
           double lat1, double lon1, double lat2, double lon2) {
-        const double earthRadius = 6371.0; // Earth radius in kilometers
+        const double earthRadius = 6371.0;
 
         final double dLat = degreesToRadians(lat2 - lat1);
         final double dLon = degreesToRadians(lon2 - lon1);
@@ -130,7 +127,6 @@ class DriverNearByCubit extends Cubit<DriverNearByState> {
               return null;
             }
 
-            // 🔥 Check timestamp validity
             final context = navigatorKey.currentContext;
             if (context != null) {
               final lastActiveState = context.read<LastActiveApp>().state.value;
@@ -214,42 +210,28 @@ class DriverNearByCubit extends Cubit<DriverNearByState> {
 
         final driverChunks = chunkDrivers(nearestDrivers, 25);
 
-        final String destination = "$pickupLat,$pickupLng";
-
         final futures = driverChunks.map((chunk) async {
-          List<String> originCoords = chunk.map((driver) {
-            return "${driver['latitude']},${driver['longitude']}";
-          }).toList();
+          final origins = chunk
+              .map((driver) => [
+                    driver['latitude'] as double,
+                    driver['longitude'] as double,
+                  ])
+              .toList();
 
-          final String origins = originCoords.join('|');
-          final String url =
-              "https://maps.googleapis.com/maps/api/distancematrix/json"
-              "?origins=$origins"
-              "&destinations=$destination"
-              "&key=${Config.googleKey}";
-
-          final response = await http.get(Uri.parse(url));
+          final results = await MapboxService().getMatrix(
+            origins: origins,
+            destinations: [
+              [pickupLat ?? 0.0, pickupLng ?? 0.0]
+            ],
+          );
 
           List<Map<String, dynamic>> filtered = [];
-
-          if (response.statusCode == 200) {
-            final data = jsonDecode(response.body);
-            final rows = data['rows'] as List;
-
-            for (int i = 0; i < rows.length; i++) {
-              final element = rows[i]['elements'][0];
-
-              if (element['status'] == "OK") {
-                final distanceMeters = element['distance']['value'];
-                final distanceKm = distanceMeters / 1000;
-
-                if (distanceKm <= distance) {
-                  filtered.add(chunk[i]);
-                }
-              } else {}
+          for (int i = 0; i < chunk.length && i < results.length; i++) {
+            final distanceKm = results[i].distanceMeters / 1000;
+            if (distanceKm <= (distance ?? 15.0)) {
+              filtered.add(chunk[i]);
             }
           }
-
           return filtered;
         }).toList();
 
@@ -263,7 +245,7 @@ class DriverNearByCubit extends Cubit<DriverNearByState> {
             nearbyDrivers: finalFilteredDrivers, checkRestart: checkRestart));
 
         debugPrint(
-            "Filtered ${finalFilteredDrivers.length} drivers within $distance km route using Google API");
+            "Filtered ${finalFilteredDrivers.length} drivers within $distance km route using Mapbox Matrix API");
       } else {
         emit(DriverUpdated(
             nearbyDrivers: nearestDrivers, checkRestart: checkRestart));
@@ -281,7 +263,6 @@ class DriverNearByCubit extends Cubit<DriverNearByState> {
   }
 }
 
-// Driver States
 abstract class DriverMapState extends Equatable {
   @override
   List<Object?> get props => [];
@@ -290,7 +271,7 @@ abstract class DriverMapState extends Equatable {
 class DriverMapInitial extends DriverMapState {}
 
 class DriverMapLoading extends DriverMapState {
-  final Set<Marker> markers;
+  final Set<MapMarkerData> markers;
   DriverMapLoading(this.markers);
 
   @override
@@ -298,7 +279,7 @@ class DriverMapLoading extends DriverMapState {
 }
 
 class DriverMapUpdated extends DriverMapState {
-  final Set<Marker> markers;
+  final Set<MapMarkerData> markers;
   DriverMapUpdated(this.markers);
 
   @override
@@ -332,19 +313,21 @@ class DriverMapCubit extends Cubit<DriverMapState> {
       final Uint8List markerIconPickUp =
           await getBytesFromAsset(pickupImage, 15);
 
-      Set<Marker> markers = {};
-      markers.add(Marker(
-        markerId: const MarkerId('pickup'),
-        position: LatLng(sourcelat, sourcelng),
-        icon: BitmapDescriptor.bytes(markerIconPickUp),
-        infoWindow: const InfoWindow(title: 'Pickup Location'),
+      Set<MapMarkerData> markers = {};
+      markers.add(MapMarkerData(
+        id: 'pickup',
+        latitude: sourcelat,
+        longitude: sourcelng,
+        iconBytes: markerIconPickUp,
+        title: 'Pickup Location',
       ));
 
-      markers.add(Marker(
-        markerId: const MarkerId('dropoff'),
-        position: LatLng(destinationlat, destinationlng),
-        icon: BitmapDescriptor.bytes(markerIconDropOff),
-        infoWindow: const InfoWindow(title: 'Dropoff Location'),
+      markers.add(MapMarkerData(
+        id: 'dropoff',
+        latitude: destinationlat,
+        longitude: destinationlng,
+        iconBytes: markerIconDropOff,
+        title: 'Dropoff Location',
       ));
 
       emit(DriverMapUpdated(markers));
@@ -376,7 +359,7 @@ abstract class GetPolylineState extends Equatable {
 class GetPolylineInitial extends GetPolylineState {}
 
 class GetPolylineLoading extends GetPolylineState {
-  final Set<Polyline> polylines;
+  final Set<MapPolylineData> polylines;
   GetPolylineLoading(this.polylines);
 
   @override
@@ -384,7 +367,7 @@ class GetPolylineLoading extends GetPolylineState {
 }
 
 class GetPolylineUpdated extends GetPolylineState {
-  final Set<Polyline>? polylines;
+  final Set<MapPolylineData>? polylines;
   GetPolylineUpdated({this.polylines});
 
   @override
@@ -402,15 +385,14 @@ class GetPolylineUpdatedError extends GetPolylineState {
 class GetPolylineCubit extends Cubit<GetPolylineState> {
   GetPolylineCubit() : super(GetPolylineInitial());
 
-  final Map<PolylineId, Polyline> _polylines = {};
-  final PolylinePoints _polylinePoints = PolylinePoints();
+  final Map<String, MapPolylineData> _polylines = {};
 
   Future<void> getPolyline({
     required double sourcelat,
     required double sourcelng,
     required double destinationlat,
     required double destinationlng,
-    required bool isPickupRoute, // true for pickup, false for dropoff
+    required bool isPickupRoute,
   }) async {
     try {
       if (sourcelat == 0.0 ||
@@ -423,64 +405,39 @@ class GetPolylineCubit extends Cubit<GetPolylineState> {
 
       emit(GetPolylineLoading(_polylines.values.toSet()));
 
-      final result = await _polylinePoints.getRouteBetweenCoordinates(
-        googleApiKey: Config.googleKey,
-        request: PolylineRequest(
-          origin: PointLatLng(sourcelat, sourcelng),
-          destination: PointLatLng(destinationlat, destinationlng),
-          mode: TravelMode.driving,
-        ),
+      final result = await MapboxService().getDirections(
+        sourceLat: sourcelat,
+        sourceLng: sourcelng,
+        destLat: destinationlat,
+        destLng: destinationlng,
       );
 
-      if (result.status == 'OK') {
-        final polylineCoordinates = result.points
-            .map((point) => LatLng(point.latitude, point.longitude))
-            .toList();
+      if (result != null) {
+        final polylineId =
+            isPickupRoute ? "DriverPickupToUser" : "DriverDropoffToUser";
 
-        final PolylineId polylineId = isPickupRoute
-            ? const PolylineId("DriverPickupToUser")
-            : const PolylineId("DriverDropoffToUser");
-
-        // Remove the polyline of the opposite route type
-        final PolylineId oppositePolylineId = isPickupRoute
-            ? const PolylineId("DriverDropoffToUser")
-            : const PolylineId("DriverPickupToUser");
+        final oppositePolylineId =
+            isPickupRoute ? "DriverDropoffToUser" : "DriverPickupToUser";
         _polylines.remove(oppositePolylineId);
-
-        // Remove the current polyline (if any) for the same route type
         _polylines.remove(polylineId);
 
-        _addPolyLine(
-          coordinates: polylineCoordinates,
+        _polylines[polylineId] = MapPolylineData(
           id: polylineId,
+          points: result.coordinates,
           color: isPickupRoute ? Colors.blue : Colors.green,
+          width: 5,
         );
 
         emit(GetPolylineUpdated(polylines: _polylines.values.toSet()));
       } else {
-        emit(GetPolylineUpdatedError(
-            result.errorMessage ?? "Failed to get polyline"));
+        emit(GetPolylineUpdatedError("Failed to get polyline"));
       }
     } catch (e) {
       emit(GetPolylineUpdatedError("Exception: $e"));
     }
   }
 
-  void _addPolyLine({
-    required List<LatLng> coordinates,
-    required PolylineId id,
-    required Color color,
-  }) {
-    final polyline = Polyline(
-      polylineId: id,
-      color: color,
-      width: 5,
-      points: coordinates,
-    );
-    _polylines[id] = polyline;
-  }
-
-  Set<Polyline> get currentPolylines => _polylines.values.toSet();
+  Set<MapPolylineData> get currentPolylines => _polylines.values.toSet();
 
   void resetPolylines() {
     _polylines.clear();
