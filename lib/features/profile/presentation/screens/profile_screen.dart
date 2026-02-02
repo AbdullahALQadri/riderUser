@@ -1,12 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:ride_on/core/utils/translate.dart';
-import 'package:ride_on/core/widgets/custom_text_form_field.dart';
 import 'package:ride_on/features/auth/domain/entities/login_data.dart'
     as logmod;
 
 import 'package:ride_on/core/extensions/workspace.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
@@ -21,6 +19,8 @@ import 'package:ride_on/shared/data_store.dart';
 import '../../../../../../core/utils/common_widget.dart';
 import '../../../../../../core/utils/theme/project_color.dart';
 import '../../../booking/presentation/cubit/update_ride_request_parameter.dart';
+import '../widgets/profile_avatar_section.dart';
+import '../widgets/editable_text_field.dart';
 
 class EditProfile extends StatefulWidget {
   const EditProfile({super.key});
@@ -135,72 +135,20 @@ class _EditProfileState extends State<EditProfile> {
               child: SingleChildScrollView(
                 child: Column(
                   children: [
-                    Stack(
-                      alignment: Alignment.bottomRight,
-                      children: [
-                        myImage.isNotEmpty
-                            ? Container(
-                                width: 120,
-                                height: 120,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: Colors.white,
-                                  border: Border.all(
-                                    color: Colors.white,
-                                    width: 4,
-                                  ),
-                                ),
-                                child: ClipOval(child: myNetworkImage(myImage)),
-                              )
-                            : Container(
-                                width: 120,
-                                height: 120,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: grey6,
-                                ),
-                                child: Icon(
-                                  CupertinoIcons.profile_circled,
-                                  size: 110,
-                                  color: themeColor,
-                                ),
-                              ),
-                        GestureDetector(
-                          key: buttonKey,
-                          onTap: () {
-                            getButtonPosition(buttonKey);
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: blackColor,
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: .2),
-                                  blurRadius: 4,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: const Icon(
-                              Icons.edit,
-                              color: Colors.white,
-                              size: 18,
-                            ),
-                          ),
-                        ),
-                      ],
+                    ProfileAvatarSection(
+                      buttonKey: buttonKey,
+                      onEditTap: () {
+                        getButtonPosition(buttonKey);
+                      },
                     ),
                     const SizedBox(height: 30),
-                    TextFieldAdvance(
-                        icons: Icon(Icons.person_2_outlined,
-                            color: notifires.getGrey2whiteColor),
-                        txt: "Enter Your Name".translate(context),
-                        textEditingControllerCommon:
-                            textEditingEditProfileNameController,
-                        inputType: TextInputType.name,
-                        inputAlignment: TextAlign.start),
+                    EditableTextField(
+                      icons: Icon(Icons.person_2_outlined,
+                          color: notifires.getGrey2whiteColor),
+                      hint: "Enter Your Name".translate(context),
+                      controller: textEditingEditProfileNameController,
+                      inputType: TextInputType.name,
+                    ),
                     const SizedBox(height: 20),
                     BlocBuilder<EmailOtpCubit, EmailOtpState>(
                         builder: (context, state) {
@@ -211,105 +159,34 @@ class _EditProfileState extends State<EditProfile> {
                             .read<EmailCubit>()
                             .updateEmail(state.loginModel.data?.email ?? "");
                       }
-                      return Stack(
-                        children: [
-                          TextFieldAdvance(
-                              icons: Icon(Icons.email_outlined,
-                                  color: notifires.getGrey2whiteColor),
-                              txt: "Enter Your Email".translate(context),
-                              readOnly: true,
-                              textEditingControllerCommon:
-                                  textEditingEditProfileEmailController,
-                              inputType: TextInputType.name,
-                              inputAlignment: TextAlign.start),
-                          Positioned(
-                              right: 10,
-                              top: 0,
-                              bottom: 0,
-                              left: 10,
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: [
-                                  InkWell(
-                                      onTap: () {
-                                        goTo(const EmailUpdateScreen());
-                                      },
-                                      child: Center(
-                                        child: ClipRRect(
-                                          borderRadius:
-                                              BorderRadius.circular(8),
-                                          child: Container(
-                                              color: themeColor.withValues(
-                                                  alpha: .7),
-                                              height: 30,
-                                              width: 30,
-                                              child: Icon(
-                                                Icons.mode,
-                                                color: blackColor,
-                                                size: 17,
-                                              )),
-                                        ),
-                                      )),
-                                ],
-                              ))
-                        ],
+                      return EditableTextField(
+                        icons: Icon(Icons.email_outlined,
+                            color: notifires.getGrey2whiteColor),
+                        hint: "Enter Your Email".translate(context),
+                        controller: textEditingEditProfileEmailController,
+                        onEditTap: () {
+                          goTo(const EmailUpdateScreen());
+                        },
                       );
                     }),
                     const SizedBox(height: 20),
-                    Stack(
-                      children: [
-                        TextFieldAdvance(
-                            icons: Icon(Icons.call_outlined,
-                                color: notifires.getGrey2whiteColor),
-                            txt: "Enter Your Mobile".translate(context),
-                            readOnly: true,
-                            textEditingControllerCommon:
-                                textEditingEditProfileNumberController,
-                            inputType: TextInputType.name,
-                            inputAlignment: TextAlign.start),
-                        Positioned(
-                            right: 10,
-                            top: 0,
-                            bottom: 0,
-                            left: 10,
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.end,
-                              children: [
-                                InkWell(
-                                    onTap: () {
-                                      context
-                                          .read<SetCountryCubit>()
-                                          .setCountry(
-                                              dialCode: loginModel
-                                                      ?.data?.phoneCountry ??
-                                                  "+91",
-                                              countryCode: loginModel
-                                                      ?.data?.defaultCountry ??
-                                                  "IN");
-
-                                      goTo(PhoneUpdateScreen(
-                                          phone:
-                                              textEditingEditProfileNumberController
-                                                  .text));
-                                    },
-                                    child: Center(
-                                      child: ClipRRect(
-                                        borderRadius: BorderRadius.circular(8),
-                                        child: Container(
-                                            color: themeColor.withValues(
-                                                alpha: .7),
-                                            height: 30,
-                                            width: 30,
-                                            child: Icon(
-                                              Icons.mode,
-                                              color: blackColor,
-                                              size: 17,
-                                            )),
-                                      ),
-                                    )),
-                              ],
-                            ))
-                      ],
+                    EditableTextField(
+                      icons: Icon(Icons.call_outlined,
+                          color: notifires.getGrey2whiteColor),
+                      hint: "Enter Your Mobile".translate(context),
+                      controller: textEditingEditProfileNumberController,
+                      onEditTap: () {
+                        context
+                            .read<SetCountryCubit>()
+                            .setCountry(
+                                dialCode:
+                                    loginModel?.data?.phoneCountry ?? "+91",
+                                countryCode:
+                                    loginModel?.data?.defaultCountry ?? "IN");
+                        goTo(PhoneUpdateScreen(
+                            phone:
+                                textEditingEditProfileNumberController.text));
+                      },
                     ),
                     const SizedBox(height: 20),
                   ],

@@ -14,9 +14,13 @@ import 'package:ride_on/features/payment/presentation/cubit/coupon_cubit.dart';
 import 'package:ride_on/features/payment/presentation/cubit/payment_cubit.dart';
 import 'package:ride_on/features/payment/presentation/screens/payment_geteway_screen.dart';
 import 'package:ride_on/features/booking/presentation/cubit/get_ride_request_status_cubit.dart';
-import 'package:ride_on/features/booking/presentation/cubit/ride_request_cubit.dart';
 import 'package:ride_on/features/booking/presentation/cubit/update_ride_request_parameter.dart';
 import 'package:ride_on/shared/data_store.dart';
+import '../widgets/driver_info_section.dart';
+import '../widgets/route_info_section.dart';
+import '../widgets/coupon_section.dart';
+import '../widgets/fare_breakdown_section.dart';
+import '../widgets/payment_method_section.dart';
 
 class RiderPaymentScreen extends StatefulWidget {
   final String? bookingId, rideId, fare, paymentUrl;
@@ -158,11 +162,11 @@ class _RiderPaymentScreenState extends State<RiderPaymentScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _buildDriverInfoSection(context),
+                        const PaymentDriverInfoSection(),
 
                         const SizedBox(height: 20),
 
-                        _buildRouteInfoSection(context),
+                        const RouteInfoSection(),
 
                         const SizedBox(height: 20),
                         box.get("bookingCount").toString() == "1"
@@ -206,9 +210,39 @@ class _RiderPaymentScreenState extends State<RiderPaymentScreen> {
                         isShowCoupon
                             ? Column(
                                 children: [
-                                  _buildCouponSection(context),
+                                  CouponSection(
+                                    couponController: couponController,
+                                    couponApplied: couponApplied,
+                                    discountAmount: discountAmount,
+                                    discountedFare: discountedFare,
+                                    vehicle: vehicle,
+                                    bookingId: widget.bookingId,
+                                    rideId: widget.rideId,
+                                    onCouponApplied: () {
+                                      final state = context.read<CouponCubit>().state;
+                                      if (state is CouponSuccessState) {
+                                        double discount = double.parse(
+                                            state.getItemPriceData?.data?.couponDiscount ?? "0");
+                                        _applyCouponDiscount(discount);
+                                        context
+                                            .read<UpdateRideRequestParameterCubit>()
+                                            .updatePaymentAmountFirebase(
+                                                rideId: widget.rideId ?? "",
+                                                totalFare: discountedFare.toStringAsFixed(2),
+                                                discountFare: discountAmount.toString(),
+                                                couponApply: "yes");
+                                      }
+                                    },
+                                    onCouponRemoved: () {
+                                      _removeCoupon();
+                                    },
+                                  ),
                                   const SizedBox(height: 10),
-                                  _buildFareBreakdown(context),
+                                  FareBreakdownSection(
+                                    originalFare: originalFare,
+                                    discountAmount: discountAmount,
+                                    couponApplied: couponApplied,
+                                  ),
                                 ],
                               )
                             : const SizedBox(height: 8),
@@ -217,9 +251,10 @@ class _RiderPaymentScreenState extends State<RiderPaymentScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              _buildFareRow(
-                                "Total Amount".translate(context),
-                                discountedFare.toStringAsFixed(2),
+                              FareBreakdownSection.buildFareRow(
+                                context: context,
+                                label: "Total Amount".translate(context),
+                                amount: discountedFare.toStringAsFixed(2),
                                 isTotal: true,
                               ),
                               const SizedBox(height: 8),
@@ -238,7 +273,10 @@ class _RiderPaymentScreenState extends State<RiderPaymentScreen> {
                         const SizedBox(height: 10),
 
                         // Payment Methods
-                        _buildPaymentMethods(context, selectedMethod),
+                        PaymentMethodSection(
+                          selectedMethod: selectedMethod,
+                          rideId: widget.rideId,
+                        ),
 
                         const SizedBox(height: 30),
 
@@ -254,576 +292,6 @@ class _RiderPaymentScreenState extends State<RiderPaymentScreen> {
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildDriverInfoSection(BuildContext context) {
-    return BlocBuilder<RideRequestCubit, RideRequestState>(
-      builder: (context, state) {
-        return Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: notifires.getbgcolor,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                color: grey5.withValues(alpha: .3),
-                blurRadius: 8,
-                spreadRadius: 2,
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              Container(
-                height: 60,
-                width: 60,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: themeColor, width: 2),
-                ),
-                child: ClipOval(
-                  child: myNetworkImage(state.acceptedDriverImageUrl),
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      state.acceptedDriverName,
-                      style: headingBlack(context).copyWith(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20),
-                        color: greentext.withValues(alpha: .1),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.check_circle,
-                            color: greentext,
-                            size: 16,
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            "RIDE COMPLETE".translate(context),
-                            style: regular(context).copyWith(
-                              color: greentext,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildRouteInfoSection(BuildContext context) {
-    return BlocBuilder<RideRequestCubit, RideRequestState>(
-      builder: (context, state) {
-        return Container(
-          margin: const EdgeInsetsDirectional.symmetric(horizontal: 12),
-          decoration: BoxDecoration(
-            color: themeColor.withValues(alpha: .1),
-            borderRadius: BorderRadius.circular(18),
-          ),
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Column(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: Colors.green.shade50,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.my_location,
-                      size: 20,
-                      color: Colors.green,
-                    ),
-                  ),
-                  Container(
-                    width: 2,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [Colors.green.shade200, Colors.red.shade200],
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                      ),
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: Colors.red.shade50,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.flag,
-                      size: 20,
-                      color: Colors.red,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "Pickup".translate(context),
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.green.shade600,
-                        fontWeight: FontWeight.w500,
-                        letterSpacing: .5,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      state.pickupAddress,
-                      style: heading3Grey1(context).copyWith(fontSize: 12),
-                    ),
-                    const SizedBox(height: 20),
-                    Text(
-                      "Drop".translate(context),
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.red.shade600,
-                        fontWeight: FontWeight.w500,
-                        letterSpacing: .5,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      state.dropOffAddress,
-                      style: heading3Grey1(context).copyWith(fontSize: 12),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildCouponSection(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: notifires.getbgcolor,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: grey6.withValues(alpha: 0.2),
-            blurRadius: 6,
-            spreadRadius: 2,
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  style: regular2(context).copyWith(color: grey1),
-                  controller: couponController,
-                  decoration: InputDecoration(
-                    hintText: "Enter coupon code".translate(context),
-                    filled: true,
-                    fillColor: grey5,
-                    hintStyle: regular2(context),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 14,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
-                    ),
-                    suffixIcon: couponApplied
-                        ? IconButton(
-                            icon: Icon(Icons.close, color: redColor),
-                            onPressed: _removeCoupon,
-                          )
-                        : null,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              BlocConsumer<CouponCubit, PaymentCouponState>(
-                listener: (context, state) {
-                  if (state is CouponSuccessState) {
-                    double discount = double.parse(
-                        state.getItemPriceData?.data?.couponDiscount ?? "0");
-                    _applyCouponDiscount(discount);
-                    context
-                        .read<UpdateRideRequestParameterCubit>()
-                        .updatePaymentAmountFirebase(
-                            rideId: widget.rideId ?? "",
-                            totalFare: discountedFare.toStringAsFixed(2),
-                            discountFare: discountAmount.toString(),
-                            couponApply: "yes");
-                    context.read<CouponCubit>().resetCoupon();
-                  } else if (state is CouponFailedState) {
-                    showErrorToastMessage(state.message);
-                    context.read<CouponCubit>().resetCoupon();
-                  } else if (state is CouponRemoveState) {
-                    couponController.clear();
-                    discountAmount = 0;
-                    discountedFare = originalFare;
-                    couponApplied = false;
-                    context
-                        .read<UpdateRideRequestParameterCubit>()
-                        .updatePaymentAmountFirebase(
-                            rideId: widget.rideId ?? "",
-                            totalFare: discountedFare.toStringAsFixed(2),
-                            discountFare: discountAmount.toString(),
-                            couponApply: "no");
-                    context.read<CouponCubit>().resetCoupon();
-                    setState(() {});
-                  }
-                },
-                builder: (context, state) {
-                  return Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
-                      gradient: LinearGradient(
-                        colors: [themeColor, themeColor.withValues(alpha: .8)],
-                      ),
-                    ),
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.transparent,
-                        shadowColor: Colors.transparent,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 20,
-                          vertical: 14,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      onPressed: state is CouponLoadingState
-                          ? null
-                          : () {
-                              if (couponApplied) {
-                                return;
-                              }
-                              if (couponController.text.isEmpty) {
-                                showErrorToastMessage(
-                                    "Please enter coupon code");
-                                return;
-                              }
-                              context.read<CouponCubit>().applyCoupon(
-                                postData: {
-                                  "item_type_id": vehicle["id"],
-                                  "booking_id": widget.bookingId,
-                                  "distance": vehicle["distance"],
-                                  "coupon_code": couponController.text,
-                                  "wallet_amount": "",
-                                  "selected_currency_code": currency
-                                },
-                                context: context,
-                              );
-                            },
-                      child: state is CouponLoadingState
-                          ? const SizedBox(
-                              height: 18,
-                              width: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                valueColor:
-                                    AlwaysStoppedAnimation<Color>(Colors.white),
-                              ),
-                            )
-                          : Text(
-                              couponApplied && discountAmount != 0
-                                  ? "Applied".translate(context)
-                                  : "Apply".translate(context),
-                              style: regular(context).copyWith(
-                                color: blackColor,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                    ),
-                  );
-                },
-              ),
-            ],
-          ),
-
-          // Coupon Applied Message
-          if (couponApplied && discountAmount != 0) ...[
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: greentext.withValues(alpha: .1),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: greentext.withValues(alpha: .3)),
-              ),
-              child: Row(
-                children: [
-                  Icon(Icons.check_circle, color: greentext, size: 18),
-                  const SizedBox(width: 8),
-                  Text(
-                    "Coupon applied successfully!".translate(context),
-                    style: regular(context).copyWith(
-                      color: greentext,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildFareBreakdown(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: BoxDecoration(
-        color: notifires.getbgcolor,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: grey5.withValues(alpha: .3)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            "Fare Breakdown".translate(context),
-            style: headingBlack(context).copyWith(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-
-          const SizedBox(height: 12),
-
-          // Original Fare
-          _buildFareRow(
-            "Original Fare".translate(context),
-            originalFare.toStringAsFixed(2),
-            isTotal: false,
-          ),
-
-          // Discount (if applied)
-          if (couponApplied && discountAmount != 0) ...[
-            _buildFareRow(
-              "Discount".translate(context),
-              "-${discountAmount.toStringAsFixed(2)}",
-              isTotal: false,
-              isDiscount: true,
-            ),
-          ],
-
-          // Divider
-          const SizedBox(height: 8),
-          Divider(color: grey5.withValues(alpha: .5)),
-
-          // Total Fare
-        ],
-      ),
-    );
-  }
-
-  Widget _buildFareRow(String label, String amount,
-      {bool isTotal = false, bool isDiscount = false}) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            label.translate(context),
-            style: regular(context).copyWith(
-              fontSize: isTotal ? 15 : 14,
-              fontWeight: isTotal ? FontWeight.w600 : FontWeight.normal,
-              color: isDiscount ? greentext : blackColor.withValues(alpha: 0.8),
-            ),
-          ),
-          Text(
-            "$currency $amount",
-            style: regular(context).copyWith(
-              fontSize: isTotal ? 16 : 14,
-              fontWeight: isTotal ? FontWeight.w700 : FontWeight.w600,
-              color: isTotal
-                  ? themeColor
-                  : isDiscount
-                      ? greentext
-                      : blackColor.withValues(alpha: 0.8),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPaymentMethods(
-      BuildContext context, PaymentMethod? selectedMethod) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: notifires.getbgcolor,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: grey5.withValues(alpha: 0.2),
-            blurRadius: 6,
-            spreadRadius: 2,
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            "Payment Method".translate(context),
-            style: headingBlack(context).copyWith(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-
-          const SizedBox(height: 12),
-
-          // Cash Payment Option
-          _buildPaymentOption(
-            context: context,
-            icon: Icons.attach_money,
-            title: "Cash".translate(context),
-            subtitle: "Pay with cash to driver".translate(context),
-            method: PaymentMethod.cash,
-            selectedMethod: selectedMethod,
-          ),
-
-          const SizedBox(height: 12),
-
-          // Online Payment Option
-          _buildPaymentOption(
-            context: context,
-            icon: Icons.credit_card,
-            title: "Online".translate(context),
-            subtitle: "Pay securely online".translate(context),
-            method: PaymentMethod.online,
-            selectedMethod: selectedMethod,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPaymentOption({
-    required BuildContext context,
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required PaymentMethod method,
-    required PaymentMethod? selectedMethod,
-  }) {
-    bool isSelected = selectedMethod == method;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: isSelected
-            ? themeColor.withValues(alpha: 0.1)
-            : notifires.getboxcolor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isSelected ? themeColor : grey5.withValues(alpha: 0.3),
-          width: isSelected ? 2 : 1,
-        ),
-      ),
-      child: ListTile(
-        leading: Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            color: isSelected ? themeColor : grey5.withValues(alpha: 0.2),
-            shape: BoxShape.circle,
-          ),
-          child: Icon(
-            icon,
-            color: isSelected ? whiteColor : blackColor.withValues(alpha: 0.7),
-          ),
-        ),
-        title: Text(
-          title,
-          style: headingBlack(context).copyWith(
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        subtitle: Text(
-          subtitle.translate(context),
-          style: regular(context).copyWith(
-            fontSize: 12,
-            color: blackColor.withValues(alpha: 0.6),
-          ),
-        ),
-        trailing: Radio<PaymentMethod>(
-          activeColor: themeColor,
-          value: method,
-          groupValue: selectedMethod,
-          onChanged: (value) {
-            if (value != null) {
-              context.read<PaymentCubit>().selectMethod(value);
-              context
-                  .read<UpdateRideRequestParameterCubit>()
-                  .updatePaymentMehod(
-                    rideId: widget.rideId ?? "",
-                    paymentMethod:
-                        value == PaymentMethod.cash ? "cash" : "online",
-                  );
-            }
-          },
-        ),
-        onTap: () {
-          context.read<PaymentCubit>().selectMethod(method);
-          context.read<UpdateRideRequestParameterCubit>().updatePaymentMehod(
-                rideId: widget.rideId ?? "",
-                paymentMethod: method == PaymentMethod.cash ? "cash" : "online",
-              );
-        },
       ),
     );
   }

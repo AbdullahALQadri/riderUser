@@ -1,10 +1,8 @@
 import 'dart:async';
 import 'dart:typed_data';
-import 'package:ride_on/core/extensions/workspace.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:ride_on/core/utils/translate.dart';
 import 'package:ride_on/features/booking/presentation/cubit/book_ride_cubit.dart';
@@ -16,6 +14,8 @@ import '../../../../core/utils/common_widget.dart';
 import '../../../../core/utils/theme/project_color.dart';
 import '../../../booking/presentation/cubit/ride_request_cubit.dart';
 import '../cubit/get_vehicle_cetgegory_cubit.dart';
+import '../widgets/vehicle_list_item.dart';
+import '../widgets/vehicle_location_card.dart';
 
 class SelectionVehicleScreen extends StatefulWidget {
   final Set<Polyline> polylines;
@@ -254,42 +254,7 @@ class _SelectionVehicleScreenState extends State<SelectionVehicleScreen> {
                         const SizedBox(height: 30),
 
                         // Pickup & Drop UI
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: notifires.getBoxColor,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            padding: const EdgeInsets.all(10),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                buildLocationRow(
-                                  icon: Icons.circle,
-                                  color: Colors.green,
-                                  bgColor: Colors.green.shade100,
-                                  text: context
-                                      .read<BookRideRealTimeDataBaseCubit>()
-                                      .state
-                                      .pickupAddress,
-                                  context: context,
-                                ),
-                                const SizedBox(height: 10),
-                                buildLocationRow(
-                                  icon: Icons.location_on_outlined,
-                                  color: Colors.red,
-                                  bgColor: Colors.red.shade100,
-                                  text: context
-                                      .read<BookRideRealTimeDataBaseCubit>()
-                                      .state
-                                      .dropoffAddress,
-                                  context: context,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
+                        const VehicleLocationCard(),
                         const SizedBox(height: 10),
 
                         Divider(
@@ -300,8 +265,7 @@ class _SelectionVehicleScreenState extends State<SelectionVehicleScreen> {
 
                         ListView.builder(
                           shrinkWrap: true,
-                          physics:
-                              const NeverScrollableScrollPhysics(), // Prevent nested scroll
+                          physics: const NeverScrollableScrollPhysics(),
                           itemCount: widget.fareList.length,
                           itemBuilder: (context, index) {
                             final data = widget.fareList[index];
@@ -329,7 +293,13 @@ class _SelectionVehicleScreenState extends State<SelectionVehicleScreen> {
                                   double.tryParse(fare.toString()) ?? 0.0;
                             }
 
-                            return GestureDetector(
+                            return VehicleListItem(
+                              data: data,
+                              isSelected: isSelected,
+                              hasFares: hasFares,
+                              fare: fare.toString(),
+                              duration: duration.toString(),
+                              distance: distance.toString(),
                               onTap: () {
                                 if (!isSelected) {
                                   setState(() {
@@ -340,74 +310,9 @@ class _SelectionVehicleScreenState extends State<SelectionVehicleScreen> {
                                         .updateVehicleTypeSelectedId(
                                           data["id"],
                                         );
-                                    // _updateMapWithDrivers();
                                   });
                                 }
                               },
-                              child: Container(
-                                margin: const EdgeInsets.symmetric(
-                                    horizontal: 16, vertical: 8),
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 8),
-                                decoration: BoxDecoration(
-                                  color: isSelected
-                                      ? themeColor
-                                      : Colors.grey[200],
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        SizedBox(
-                                          width: 80,
-                                          height: 40,
-                                          child: Image.network(
-                                            data["image"],
-                                            fit: BoxFit.contain,
-                                            errorBuilder: (_, __, ___) =>
-                                                SvgPicture.asset(
-                                                    "assets/images/car.svg"),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 10),
-                                        Text(
-                                          data["vehicleName"] ??
-                                              "Unknown".translate(context),
-                                          style: TextStyle(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.bold,
-                                            color: blackColor,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    if (hasFares)
-                                      Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.end,
-                                        children: [
-                                          Text(
-                                            "$currency $fare",
-                                            style: TextStyle(
-                                              fontSize: 14,
-                                              color: blackColor,
-                                            ),
-                                          ),
-                                          Text(
-                                            "$duration ($distance ${"Km".translate(context)})",
-                                            style: TextStyle(
-                                              fontSize: 13,
-                                              color: grey2,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                  ],
-                                ),
-                              ),
                             );
                           },
                         ),
