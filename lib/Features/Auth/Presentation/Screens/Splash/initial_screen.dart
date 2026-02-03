@@ -52,11 +52,11 @@ class _InitialScreenState extends State<InitialScreen> {
     _navigationTimer = Timer(duration, () {
       if (!mounted) return;
       if (isFirstUser) {
-        navigateToScreen(context, () => const Onboardingscreen());
+        goToWithReplacement(const Onboardingscreen());
       } else {
         data = _storage.get('ride_data');
         if (data == null) {
-          navigateToScreen(context, () => const ItemHomeScreen());
+          goToWithReplacement(const ItemHomeScreen());
         } else {
           String rideId = data["rideId"] ?? "";
           context.read<CheckStatusCubit>().checkStatus(rideId);
@@ -110,17 +110,15 @@ class _InitialScreenState extends State<InitialScreen> {
               } else if (state.status == "completed" &&
                   state.paymentStatus == "collected") {
                 _storage.remove("ride_data");
-                navigateToScreen(context, () => const ItemHomeScreen());
+                goToWithReplacement(const ItemHomeScreen());
               } else if (state.status == "completed" &&
                   state.paymentStatus == "") {
-                navigateToScreen(
-                    context,
-                    () => RiderPaymentScreen(
-                          bookingId: _storage.get("bookingId").toString(),
-                          rideId: data["rideId"],
-                          fare: vehicle["fare"],
-                          paymentUrl: _storage.get("payment_url"),
-                        ));
+                goToWithReplacement(RiderPaymentScreen(
+                      bookingId: _storage.get("bookingId").toString(),
+                      rideId: data["rideId"],
+                      fare: vehicle["fare"],
+                      paymentUrl: _storage.get("payment_url"),
+                    ));
               } else if (state.status == "rejected") {
                 _storage.remove("ride_data");
                 _storage.remove("payment_url");
@@ -128,7 +126,7 @@ class _InitialScreenState extends State<InitialScreen> {
                 _storage.remove("bookingId");
                 _storage.remove("selected_vehicle");
 
-                navigateToScreen(context, () => const ItemHomeScreen());
+                goToWithReplacement(const ItemHomeScreen());
               }
             } else if (state is CheckRideFailed) {
               _storage.remove("ride_data");
@@ -137,7 +135,7 @@ class _InitialScreenState extends State<InitialScreen> {
               _storage.remove("bookingId");
               _storage.remove("selected_vehicle");
 
-              navigateToScreen(context, () => const ItemHomeScreen());
+              goToWithReplacement(const ItemHomeScreen());
             }
           },
           child: const SplashScreen()),
