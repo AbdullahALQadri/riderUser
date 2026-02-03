@@ -16,7 +16,12 @@
       "Bash(done)",
       "Bash(del \"c:\\\\Users\\\\MSI\\\\StudioProjects\\\\rider_user_app\\\\lib\\\\shared\\\\data_store.dart\")",
       "Bash(del \"c:\\\\Users\\\\MSI\\\\StudioProjects\\\\rider_user_app\\\\lib\\\\core\\\\services\\\\http.dart\")",
-      "Bash(flutter build:*)"
+      "Bash(flutter build:*)",
+      "Bash(git mv:*)",
+      "Bash(wc:*)",
+      "Bash(powershell -Command:*)",
+      "Bash(powershell:*)",
+      "Bash(git add:*)"
     ]
   }
 }

@@ -1,19 +1,5 @@
 import 'dart:convert';
 
-import 'package:ride_on/app/app_localizations.dart';
-import 'package:ride_on/app/register_cubits.dart';
-import 'package:ride_on/core/di/injection_container.dart';
-import 'package:ride_on/core/network/session_expiry_handler.dart';
-import 'package:ride_on/core/security/device_security_service.dart';
-import 'package:ride_on/core/security/security_warning_dialog.dart';
-import 'package:ride_on/core/services/config.dart';
-import 'package:ride_on/core/services/mapbox_service.dart';
-import 'package:ride_on/core/session/session_manager.dart';
-import 'package:ride_on/core/utils/common_widget.dart';
-import 'package:ride_on/features/auth/presentation/screens/login_screen.dart';
-import 'package:ride_on/features/auth/presentation/screens/splash/initial_screen.dart';
-import 'package:ride_on/features/onBoarding/presentation/cubit/localizations_cubit.dart';
-import 'package:ride_on/core/extensions/workspace.dart';
 import 'package:bot_toast/bot_toast.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
@@ -27,9 +13,23 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart' hide Size;
 import 'package:provider/provider.dart';
 
-import 'app/route_settings.dart';
-import 'core/extensions/helper/push_notifications.dart';
-import 'core/utils/theme/project_color.dart';
+import 'package:ride_on/Config/Constants/app_config.dart';
+import 'package:ride_on/Config/Localization/app_localizations.dart';
+import 'package:ride_on/Config/Routes/app_routes.dart';
+import 'package:ride_on/Config/Themes/app_colors.dart';
+import 'package:ride_on/Config/register_cubits.dart';
+import 'package:ride_on/Core/Extensions/Helper/push_notifications.dart';
+import 'package:ride_on/Core/Extensions/workspace.dart';
+import 'package:ride_on/Core/Network/session_expiry_handler.dart';
+import 'package:ride_on/Core/Security/device_security_service.dart';
+import 'package:ride_on/Core/Services/mapbox_service.dart';
+import 'package:ride_on/Core/Session/session_manager.dart';
+import 'package:ride_on/Core/Utils/common_widget.dart';
+import 'package:ride_on/Core/Widgets/security_warning_dialog.dart';
+import 'package:ride_on/Features/Auth/Presentation/Screens/Splash/initial_screen.dart';
+import 'package:ride_on/Features/Auth/Presentation/Screens/login_screen.dart';
+import 'package:ride_on/Features/Onboarding/Presentation/Cubit/localizations_cubit.dart';
+import 'package:ride_on/injection_container.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();

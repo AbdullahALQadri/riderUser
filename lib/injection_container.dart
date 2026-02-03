@@ -1,0 +1,318 @@
+import 'package:get_it/get_it.dart';
+import 'package:hive/hive.dart';
+
+import 'package:ride_on/Features/Auth/Data/Datasources/auth_remote_data_source.dart';
+import 'package:ride_on/Features/Auth/Data/Repositories/auth_repository.dart';
+import 'package:ride_on/Features/Auth/Domain/Repositories/i_auth_repository.dart';
+import 'package:ride_on/Features/Auth/Domain/Usecases/change_email_use_case.dart';
+import 'package:ride_on/Features/Auth/Domain/Usecases/change_phone_use_case.dart';
+import 'package:ride_on/Features/Auth/Domain/Usecases/login_use_case.dart';
+import 'package:ride_on/Features/Auth/Domain/Usecases/resend_otp_use_case.dart';
+import 'package:ride_on/Features/Auth/Domain/Usecases/sign_up_use_case.dart';
+import 'package:ride_on/Features/Auth/Domain/Usecases/social_login_use_case.dart';
+import 'package:ride_on/Features/Auth/Domain/Usecases/user_authenticate_use_case.dart';
+import 'package:ride_on/Features/Auth/Domain/Usecases/verify_otp_use_case.dart';
+import 'package:ride_on/Features/Vehicle/Data/Datasources/vehicle_remote_data_source.dart';
+import 'package:ride_on/Features/Vehicle/Data/Repositories/vehicle_repository.dart';
+import 'package:ride_on/Features/Vehicle/Domain/Repositories/i_vehicle_repository.dart';
+import 'package:ride_on/Features/Vehicle/Domain/Usecases/get_categories_use_case.dart';
+import 'package:ride_on/Features/Vehicle/Domain/Usecases/get_item_price_use_case.dart';
+import 'package:ride_on/Features/Vehicle/Domain/Usecases/book_ride_use_case.dart';
+import 'package:ride_on/Features/Vehicle/Domain/Usecases/update_ride_status_use_case.dart';
+import 'package:ride_on/Features/Profile/Data/Datasources/profile_remote_data_source.dart';
+import 'package:ride_on/Features/Profile/Data/Repositories/profile_repository.dart';
+import 'package:ride_on/Features/Profile/Domain/Repositories/i_profile_repository.dart';
+import 'package:ride_on/Features/Profile/Domain/Usecases/edit_profile_use_case.dart';
+import 'package:ride_on/Features/Profile/Domain/Usecases/delete_account_use_case.dart';
+import 'package:ride_on/Features/Profile/Domain/Usecases/upload_image_use_case.dart';
+import 'package:ride_on/Features/Profile/Domain/Usecases/get_static_page_use_case.dart';
+import 'package:ride_on/Features/Sos/Data/Datasources/sos_remote_data_source.dart';
+import 'package:ride_on/Features/Sos/Data/Repositories/sos_repository.dart';
+import 'package:ride_on/Features/Sos/Domain/Repositories/i_sos_repository.dart';
+import 'package:ride_on/Features/Sos/Domain/Usecases/get_sos_use_case.dart';
+import 'package:ride_on/Features/Profile/Domain/Usecases/get_general_settings_use_case.dart';
+import 'package:ride_on/Features/Payment/Data/Datasources/payment_remote_data_source.dart';
+import 'package:ride_on/Features/Payment/Data/Repositories/payment_repository.dart';
+import 'package:ride_on/Features/Payment/Domain/Repositories/i_payment_repository.dart';
+import 'package:ride_on/Features/Payment/Domain/Usecases/update_payment_use_case.dart';
+import 'package:ride_on/Features/Payment/Domain/Usecases/apply_coupon_use_case.dart';
+import 'package:ride_on/Features/Review/Data/Datasources/review_remote_data_source.dart';
+import 'package:ride_on/Features/Review/Data/Repositories/review_repository.dart';
+import 'package:ride_on/Features/Review/Domain/Repositories/i_review_repository.dart';
+import 'package:ride_on/Features/Review/Domain/Usecases/submit_review_use_case.dart';
+import 'package:ride_on/Features/History/Data/Datasources/history_remote_data_source.dart';
+import 'package:ride_on/Features/History/Data/Repositories/history_repository.dart';
+import 'package:ride_on/Features/History/Domain/Repositories/i_history_repository.dart';
+import 'package:ride_on/Features/History/Domain/Usecases/get_history_use_case.dart';
+import 'package:ride_on/Features/Booking/Data/Datasources/booking_firebase_data_source.dart';
+import 'package:ride_on/Features/Booking/Data/Repositories/booking_repository.dart';
+import 'package:ride_on/Features/Booking/Domain/Repositories/i_booking_repository.dart';
+import 'package:ride_on/Features/Booking/Domain/Usecases/check_ride_status_use_case.dart';
+import 'package:ride_on/Features/Booking/Domain/Usecases/send_ride_request_use_case.dart';
+import 'package:ride_on/Features/Booking/Domain/Usecases/update_ride_parameters_use_case.dart';
+import 'package:ride_on/Features/Booking/Domain/Usecases/watch_ride_status_use_case.dart';
+import 'package:ride_on/Features/Home/Data/Datasources/home_firebase_data_source.dart';
+import 'package:ride_on/Features/Home/Data/Datasources/home_remote_data_source.dart';
+import 'package:ride_on/Features/Home/Data/Repositories/home_repository.dart';
+import 'package:ride_on/Features/Home/Domain/Repositories/i_home_repository.dart';
+import 'package:ride_on/Features/Home/Domain/Usecases/get_nearby_drivers_use_case.dart';
+import 'package:ride_on/Features/Home/Domain/Usecases/get_route_directions_use_case.dart';
+import 'package:ride_on/Features/Home/Domain/Usecases/reverse_geocode_use_case.dart';
+import 'package:ride_on/Features/Map/Data/Datasources/map_firebase_data_source.dart';
+import 'package:ride_on/Features/Map/Data/Repositories/map_repository.dart';
+import 'package:ride_on/Features/Map/Domain/Repositories/i_map_repository.dart';
+import 'package:ride_on/Features/Map/Domain/Usecases/get_driver_details_use_case.dart';
+import 'package:ride_on/Features/Map/Domain/Usecases/update_map_ride_request_use_case.dart';
+import 'package:ride_on/Features/Map/Domain/Usecases/watch_driver_location_use_case.dart';
+import 'package:ride_on/Core/Network/api_client.dart';
+import 'package:ride_on/Core/Network/session_expiry_handler.dart';
+import 'package:ride_on/Core/Network/token_service.dart';
+import 'package:ride_on/Core/Security/device_security_service.dart';
+import 'package:ride_on/Core/Services/dio_client.dart';
+import 'package:ride_on/Core/Session/session_manager.dart';
+import 'package:ride_on/Core/Storage/storage_service.dart';
+
+final sl = GetIt.instance;
+
+Future<void> initDependencies() async {
+  // ---------------------------------------------------------------------------
+  // Core infrastructure
+  // ---------------------------------------------------------------------------
+
+  // Storage — wraps the already-opened Hive boxes.
+  sl.registerLazySingleton<StorageService>(() => StorageService(
+        appBox: Hive.box('appBox'),
+        lanBox: Hive.box('lanBox'),
+      ));
+
+  // Session — single source of truth for auth state.
+  sl.registerLazySingleton<SessionManager>(
+      () => SessionManager(sl<StorageService>()));
+
+  // Token generation (uses http package, intentionally bypasses Dio).
+  sl.registerLazySingleton<TokenService>(() => TokenService(
+        storage: sl<StorageService>(),
+        getUserToken: () => sl<SessionManager>().userToken,
+      ));
+
+  // Dio HTTP client.
+  sl.registerLazySingleton<DioClient>(() => DioClient());
+
+  // ApiClient — typed HTTP layer replacing global httpPost/httpGet.
+  sl.registerLazySingleton<ApiClient>(
+      () => ApiClient(sl<DioClient>(), sl<SessionManager>(), sl<TokenService>()));
+
+  // Security
+  sl.registerLazySingleton<DeviceSecurityService>(
+      () => DeviceSecurityService());
+
+  // ---------------------------------------------------------------------------
+  // Auth feature
+  // ---------------------------------------------------------------------------
+
+  // Data source
+  sl.registerLazySingleton<AuthRemoteDataSource>(
+      () => AuthRemoteDataSource(sl<ApiClient>()));
+
+  // Repository
+  sl.registerLazySingleton<IAuthRepository>(
+      () => AuthRepository(sl<AuthRemoteDataSource>()));
+
+  // Use cases
+  sl.registerLazySingleton(() => LoginUseCase(sl<IAuthRepository>()));
+  sl.registerLazySingleton(() => SignUpUseCase(sl<IAuthRepository>()));
+  sl.registerLazySingleton(() => VerifyOtpUseCase(sl<IAuthRepository>()));
+  sl.registerLazySingleton(
+      () => UserAuthenticateUseCase(sl<IAuthRepository>()));
+  sl.registerLazySingleton(() => SocialLoginUseCase(sl<IAuthRepository>()));
+  sl.registerLazySingleton(() => ChangeEmailUseCase(sl<IAuthRepository>()));
+  sl.registerLazySingleton(
+      () => ConfirmEmailChangeUseCase(sl<IAuthRepository>()));
+  sl.registerLazySingleton(() => ResendEmailOtpUseCase(sl<IAuthRepository>()));
+  sl.registerLazySingleton(() => ChangePhoneUseCase(sl<IAuthRepository>()));
+  sl.registerLazySingleton(
+      () => ConfirmPhoneChangeUseCase(sl<IAuthRepository>()));
+  sl.registerLazySingleton(() => ResendOtpUseCase(sl<IAuthRepository>()));
+
+  // ---------------------------------------------------------------------------
+  // Vehicle feature
+  // ---------------------------------------------------------------------------
+
+  // Data source
+  sl.registerLazySingleton<VehicleRemoteDataSource>(
+      () => VehicleRemoteDataSource(sl<ApiClient>()));
+
+  // Repository
+  sl.registerLazySingleton<IVehicleRepository>(
+      () => VehicleRepository(sl<VehicleRemoteDataSource>()));
+
+  // Use cases
+  sl.registerLazySingleton(
+      () => GetCategoriesUseCase(sl<IVehicleRepository>()));
+  sl.registerLazySingleton(
+      () => GetItemPriceUseCase(sl<IVehicleRepository>()));
+  sl.registerLazySingleton(() => BookRideUseCase(sl<IVehicleRepository>()));
+  sl.registerLazySingleton(
+      () => UpdateRideStatusUseCase(sl<IVehicleRepository>()));
+
+  // ---------------------------------------------------------------------------
+  // Profile feature
+  // ---------------------------------------------------------------------------
+
+  // Data source
+  sl.registerLazySingleton<ProfileRemoteDataSource>(
+      () => ProfileRemoteDataSource(sl<ApiClient>()));
+
+  // Repository
+  sl.registerLazySingleton<IProfileRepository>(
+      () => ProfileRepository(sl<ProfileRemoteDataSource>()));
+
+  // Use cases
+  sl.registerLazySingleton(() => EditProfileUseCase(sl<IProfileRepository>()));
+  sl.registerLazySingleton(
+      () => DeleteAccountUseCase(sl<IProfileRepository>()));
+  sl.registerLazySingleton(
+      () => UploadImageUseCase(sl<IProfileRepository>()));
+  sl.registerLazySingleton(
+      () => GetStaticPageUseCase(sl<IProfileRepository>()));
+  sl.registerLazySingleton(
+      () => GetGeneralSettingsUseCase(sl<IProfileRepository>()));
+
+  // ---------------------------------------------------------------------------
+  // SOS feature
+  // ---------------------------------------------------------------------------
+
+  // Data source
+  sl.registerLazySingleton<SosRemoteDataSource>(
+      () => SosRemoteDataSource(sl<ApiClient>()));
+
+  // Repository
+  sl.registerLazySingleton<ISosRepository>(
+      () => SosRepository(sl<SosRemoteDataSource>()));
+
+  // Use cases
+  sl.registerLazySingleton(() => GetSosUseCase(sl<ISosRepository>()));
+
+  // ---------------------------------------------------------------------------
+  // Payment feature
+  // ---------------------------------------------------------------------------
+
+  // Data source
+  sl.registerLazySingleton<PaymentRemoteDataSource>(
+      () => PaymentRemoteDataSource(sl<ApiClient>()));
+
+  // Repository
+  sl.registerLazySingleton<IPaymentRepository>(
+      () => PaymentRepository(sl<PaymentRemoteDataSource>()));
+
+  // Use cases
+  sl.registerLazySingleton(
+      () => UpdatePaymentUseCase(sl<IPaymentRepository>()));
+  sl.registerLazySingleton(
+      () => ApplyCouponUseCase(sl<IPaymentRepository>()));
+
+  // ---------------------------------------------------------------------------
+  // Review feature
+  // ---------------------------------------------------------------------------
+
+  // Data source
+  sl.registerLazySingleton<ReviewRemoteDataSource>(
+      () => ReviewRemoteDataSource(sl<ApiClient>()));
+
+  // Repository
+  sl.registerLazySingleton<IReviewRepository>(
+      () => ReviewRepository(sl<ReviewRemoteDataSource>()));
+
+  // Use cases
+  sl.registerLazySingleton(
+      () => SubmitReviewUseCase(sl<IReviewRepository>()));
+
+  // ---------------------------------------------------------------------------
+  // History feature
+  // ---------------------------------------------------------------------------
+
+  // Data source
+  sl.registerLazySingleton<HistoryRemoteDataSource>(
+      () => HistoryRemoteDataSource(sl<ApiClient>()));
+
+  // Repository
+  sl.registerLazySingleton<IHistoryRepository>(
+      () => HistoryRepository(sl<HistoryRemoteDataSource>()));
+
+  // Use cases
+  sl.registerLazySingleton(
+      () => GetHistoryUseCase(sl<IHistoryRepository>()));
+
+  // ---------------------------------------------------------------------------
+  // Booking feature
+  // ---------------------------------------------------------------------------
+
+  // Data source
+  sl.registerLazySingleton<BookingFirebaseDataSource>(
+      () => BookingFirebaseDataSource());
+
+  // Repository
+  sl.registerLazySingleton<IBookingRepository>(
+      () => BookingRepository(sl<BookingFirebaseDataSource>()));
+
+  // Use cases
+  sl.registerLazySingleton(
+      () => SendRideRequestUseCase(sl<IBookingRepository>()));
+  sl.registerLazySingleton(
+      () => CheckRideStatusUseCase(sl<IBookingRepository>()));
+  sl.registerLazySingleton(
+      () => WatchRideStatusUseCase(sl<IBookingRepository>()));
+  sl.registerLazySingleton(
+      () => UpdateRideParametersUseCase(sl<IBookingRepository>()));
+
+  // ---------------------------------------------------------------------------
+  // Home feature
+  // ---------------------------------------------------------------------------
+
+  // Data sources
+  sl.registerLazySingleton<HomeFirebaseDataSource>(
+      () => HomeFirebaseDataSource());
+  sl.registerLazySingleton<HomeRemoteDataSource>(
+      () => HomeRemoteDataSource());
+
+  // Repository
+  sl.registerLazySingleton<IHomeRepository>(() => HomeRepository(
+        sl<HomeFirebaseDataSource>(),
+        sl<HomeRemoteDataSource>(),
+      ));
+
+  // Use cases
+  sl.registerLazySingleton(
+      () => GetNearbyDriversUseCase(sl<IHomeRepository>()));
+  sl.registerLazySingleton(
+      () => GetRouteDirectionsUseCase(sl<IHomeRepository>()));
+  sl.registerLazySingleton(() => ReverseGeocodeUseCase(sl<IHomeRepository>()));
+
+  // ---------------------------------------------------------------------------
+  // Map feature
+  // ---------------------------------------------------------------------------
+
+  // Data source
+  sl.registerLazySingleton<MapFirebaseDataSource>(
+      () => MapFirebaseDataSource());
+
+  // Repository
+  sl.registerLazySingleton<IMapRepository>(
+      () => MapRepository(sl<MapFirebaseDataSource>()));
+
+  // Use cases
+  sl.registerLazySingleton(
+      () => GetDriverDetailsUseCase(sl<IMapRepository>()));
+  sl.registerLazySingleton(
+      () => WatchDriverLocationUseCase(sl<IMapRepository>()));
+  sl.registerLazySingleton(
+      () => UpdateMapRideRequestUseCase(sl<IMapRepository>()));
+}
+
+/// Register the [SessionExpiryHandler] implementation.
+/// Called from `main.dart` after the navigator key is available.
+void registerSessionExpiryHandler(SessionExpiryHandler handler) {
+  if (!sl.isRegistered<SessionExpiryHandler>()) {
+    sl.registerLazySingleton<SessionExpiryHandler>(() => handler);
+  }
+}
