@@ -26,12 +26,19 @@ class InitialScreen extends StatefulWidget {
 
 class _InitialScreenState extends State<InitialScreen> {
   final StorageService _storage = sl<StorageService>();
+  Timer? _navigationTimer;
 
   @override
   void initState() {
     super.initState();
     handleNavigation();
     getCurrency(context);
+  }
+
+  @override
+  void dispose() {
+    _navigationTimer?.cancel();
+    super.dispose();
   }
 
   // ignore: prefer_typing_uninitialized_variables
@@ -42,7 +49,8 @@ class _InitialScreenState extends State<InitialScreen> {
     final bool isFirstUser = (_storage.get('Firstuser') ?? false) != true;
 
     final duration = Duration(seconds: isFirstUser ? 4 : 0);
-    Timer(duration, () {
+    _navigationTimer = Timer(duration, () {
+      if (!mounted) return;
       if (isFirstUser) {
         navigateToScreen(context, () => const Onboardingscreen());
       } else {
