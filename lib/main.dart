@@ -56,7 +56,7 @@ void main() async {
   // Set to true to use mock data for drivers, bookings, and all API calls.
   // Authentication still works with the real API so you can log in.
   // ============================================================================
-  const bool enableMockMode = true; // <-- Set to false to use real APIs
+  const bool enableMockMode = false; // <-- Set to false to use real APIs
   if (enableMockMode) {
     MockConfig.instance.enableFullMockMode();
     debugPrint('🧪 MOCK MODE ENABLED - Using fake data for testing');
