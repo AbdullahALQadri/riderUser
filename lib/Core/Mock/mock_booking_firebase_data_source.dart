@@ -97,10 +97,19 @@ class MockBookingFirebaseDataSource implements IBookingFirebaseDataSource {
   }) async {
     await Future.delayed(_config.getRandomDelay());
 
+    // Create complete ride request with all required fields
     _mockRideRequests[rideId] = {
       ...rideData,
+      'rideId': rideId,
       'status': 'pending',
+      'rideStatusLabel': 'Searching for drivers',
       'createdAt': DateTime.now().millisecondsSinceEpoch,
+      'timeStamp': DateTime.now().millisecondsSinceEpoch,
+      'paymentStatus': 'pending',
+      'distanceRemain': rideData['totalDistance'] ?? '0',
+      'timeRemain': rideData['totalTravelTime'] ?? '0',
+      'driverConfirmedPayment': 'false',
+      'riderConfirmedPayment': 'false',
     };
   }
 
@@ -129,16 +138,37 @@ class MockBookingFirebaseDataSource implements IBookingFirebaseDataSource {
       final rideId = rideData['rideId']?.toString();
       if (rideId == null) return;
 
-      // 80% chance driver accepts
-      final accepted = _random.nextDouble() < 0.8;
+      // 90% chance driver accepts (higher for better testing experience)
+      final accepted = _random.nextDouble() < 0.9;
 
       if (accepted) {
-        // Update ride status to accepted
+        final driverDetails = MockDrivers.getDriverDetailsMap(driverId);
+        final otp = '${1000 + _random.nextInt(9000)}'; // 4-digit OTP
+
+        // Update ride status to accepted with complete driver info
         _mockRideRequests[rideId] = {
           ...(_mockRideRequests[rideId] ?? {}),
           'status': 'accepted',
+          'rideStatusLabel': 'Driver is on the way',
           'driverId': driverId,
-          ...MockDrivers.getDriverDetailsMap(driverId),
+          'OTP': otp,
+          'driver': {
+            'driverName': driverDetails['driverName'],
+            'driverPhone': driverDetails['driverPhone'],
+            'driverPhoto': driverDetails['driverPhoto'],
+            'driverRating': driverDetails['driverRating'],
+            'driverConfirmedPayment': 'false',
+            'driverPayment': '0',
+          },
+          'vehicleDetails': {
+            'itemId': driverDetails['itemTypeId'],
+            'itemTypeName': driverDetails['itemTypeName'],
+            'vehicleNumber': driverDetails['vehicleNumber'],
+            'vehicleMake': driverDetails['vehicleMake'],
+            'vehicleModel': driverDetails['vehicleModel'],
+          },
+          'distanceRemain': _mockRideRequests[rideId]?['totalDistance'] ?? '5.0',
+          'timeRemain': '8',
         };
 
         _rideStatusControllers[rideId]?.add('accepted');
@@ -153,8 +183,8 @@ class MockBookingFirebaseDataSource implements IBookingFirebaseDataSource {
   }
 
   void _simulateDriverArrival(String rideId, String driverId) {
-    // Simulate driver arriving after 10-20 seconds (simulating driving)
-    final delay = Duration(seconds: 10 + _random.nextInt(10));
+    // Simulate driver arriving after 8-15 seconds
+    final delay = Duration(seconds: 8 + _random.nextInt(7));
 
     Future.delayed(delay, () {
       if (!_mockRideRequests.containsKey(rideId)) return;
@@ -162,9 +192,74 @@ class MockBookingFirebaseDataSource implements IBookingFirebaseDataSource {
       _mockRideRequests[rideId] = {
         ...(_mockRideRequests[rideId] ?? {}),
         'status': 'arrived',
+        'rideStatusLabel': 'Driver has arrived',
+        'distanceRemain': '0',
+        'timeRemain': '0',
       };
 
       _rideStatusControllers[rideId]?.add('arrived');
+    });
+  }
+
+  /// Simulate starting the ride (call this after OTP verification)
+  void simulateRideStart(String rideId) {
+    if (!_mockRideRequests.containsKey(rideId)) return;
+
+    _mockRideRequests[rideId] = {
+      ...(_mockRideRequests[rideId] ?? {}),
+      'status': 'started',
+      'rideStatusLabel': 'Ride in progress',
+      'distanceRemain': _mockRideRequests[rideId]?['totalDistance'] ?? '5.0',
+      'timeRemain': _mockRideRequests[rideId]?['totalTravelTime'] ?? '15',
+    };
+
+    _rideStatusControllers[rideId]?.add('started');
+
+    // Simulate ride completion after travel time
+    _simulateRideCompletion(rideId);
+  }
+
+  void _simulateRideCompletion(String rideId) {
+    // Simulate ride completion after 15-25 seconds
+    final delay = Duration(seconds: 15 + _random.nextInt(10));
+
+    Future.delayed(delay, () {
+      if (!_mockRideRequests.containsKey(rideId)) return;
+      if (_mockRideRequests[rideId]?['status'] != 'started') return;
+
+      _mockRideRequests[rideId] = {
+        ...(_mockRideRequests[rideId] ?? {}),
+        'status': 'completed',
+        'rideStatusLabel': 'Ride completed',
+        'distanceRemain': '0',
+        'timeRemain': '0',
+        'paymentStatus': 'pending',
+      };
+
+      _rideStatusControllers[rideId]?.add('completed');
+    });
+  }
+
+  /// Simulate payment confirmation
+  void simulatePaymentConfirmation(String rideId) {
+    if (!_mockRideRequests.containsKey(rideId)) return;
+
+    final driverPayment = _mockRideRequests[rideId]?['travelCharges'] ?? '300';
+
+    _mockRideRequests[rideId] = {
+      ...(_mockRideRequests[rideId] ?? {}),
+      'paymentStatus': 'paid',
+      'riderConfirmedPayment': 'true',
+      'driver': {
+        ...(_mockRideRequests[rideId]?['driver'] ?? {}),
+        'driverConfirmedPayment': 'true',
+        'driverPayment': driverPayment,
+      },
+    };
+
+    _paymentStatusControllers[rideId]?.add({
+      'paymentStatus': 'paid',
+      'paymentMethod': _mockRideRequests[rideId]?['paymentMethod'] ?? 'cash',
     });
   }
 
