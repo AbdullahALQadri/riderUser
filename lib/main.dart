@@ -88,34 +88,7 @@ void main() async {
         minTextAdapt: true,
         splitScreenMode: true,
         builder: (context, child) {
-          context.read<LanguageCubit>().loadCurrentLanguage();
-          return BlocBuilder<LanguageCubit, LanguageState>(
-              builder: (context, state) {
-            if (state is LanguageLoader) {
-              appLocale = Locale(state.language ?? "en");
-            }
-            return MaterialApp(
-              navigatorKey: navigatorKey,
-              navigatorObservers: [BotToastNavigatorObserver()],
-              builder: BotToastInit(),
-              theme: ThemeData(
-                fontFamily: 'Gilroy Regular',
-              ),
-              supportedLocales: const [
-                Locale('en', 'US'),
-                Locale('ar', 'AR'),
-              ],
-              locale: appLocale,
-              localizationsDelegates: const [
-                AppLocalizations.delegate,
-                GlobalMaterialLocalizations.delegate,
-                GlobalWidgetsLocalizations.delegate,
-                GlobalCupertinoLocalizations.delegate,
-              ],
-              debugShowCheckedModeBanner: false,
-              home: const _SecurityGate(),
-            );
-          });
+          return const _AppWithLanguage();
         },
       ),
     ),
@@ -215,5 +188,60 @@ class _SecurityGateState extends State<_SecurityGate> {
       );
     }
     return const InitialScreen();
+  }
+}
+
+// -----------------------------------------------------------------------------
+// App with language support
+// -----------------------------------------------------------------------------
+
+/// Wrapper that loads language settings and provides MaterialApp with locale.
+class _AppWithLanguage extends StatefulWidget {
+  const _AppWithLanguage();
+
+  @override
+  State<_AppWithLanguage> createState() => _AppWithLanguageState();
+}
+
+class _AppWithLanguageState extends State<_AppWithLanguage> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<LanguageCubit>().loadCurrentLanguage();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<LanguageCubit, LanguageState>(
+      builder: (context, state) {
+        if (state is LanguageLoader) {
+          appLocale = Locale(state.language ?? "en");
+        }
+        return MaterialApp(
+          navigatorKey: navigatorKey,
+          navigatorObservers: [BotToastNavigatorObserver()],
+          builder: BotToastInit(),
+          theme: ThemeData(
+            fontFamily: 'Gilroy Regular',
+          ),
+          supportedLocales: const [
+            Locale('en', 'US'),
+            Locale('ar', 'AR'),
+          ],
+          locale: appLocale,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          debugShowCheckedModeBanner: false,
+          home: const _SecurityGate(),
+        );
+      },
+    );
   }
 }

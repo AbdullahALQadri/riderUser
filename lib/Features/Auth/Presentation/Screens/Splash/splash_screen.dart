@@ -19,12 +19,14 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   void initState() {
     super.initState();
-    getUserDataLocallyToHandleTheState(context);
     controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 3000),
     );
     controller?.forward();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) getUserDataLocallyToHandleTheState(context);
+    });
   }
 
   @override

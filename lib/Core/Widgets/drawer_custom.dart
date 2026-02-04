@@ -29,17 +29,19 @@ class MyDrawer extends StatefulWidget {
 class _MyDrawerState extends State<MyDrawer> {
   @override
   void initState() {
-    context.read<MyImageCubit>().updateMyImage(myImage);
-    context
-        .read<BookRideRealTimeDataBaseCubit>()
-        .updateUserImageUrl(userImageUrl: myImage);
-    context.read<UpdateRideRequestParameterCubit>().updateFirebaseUserParameter(
-        rideId: context.read<BookRideRealTimeDataBaseCubit>().state.rideId,
-        userParameter: {"userImageUrl": myImage});
-    context.read<NameCubit>().updateName(loginModel?.data?.firstName ?? "");
-    context.read<EmailCubit>().updateEmail(loginModel?.data?.email ?? "");
-
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<MyImageCubit>().updateMyImage(myImage);
+      context
+          .read<BookRideRealTimeDataBaseCubit>()
+          .updateUserImageUrl(userImageUrl: myImage);
+      context.read<UpdateRideRequestParameterCubit>().updateFirebaseUserParameter(
+          rideId: context.read<BookRideRealTimeDataBaseCubit>().state.rideId,
+          userParameter: {"userImageUrl": myImage});
+      context.read<NameCubit>().updateName(loginModel?.data?.firstName ?? "");
+      context.read<EmailCubit>().updateEmail(loginModel?.data?.email ?? "");
+    });
   }
 
   @override
@@ -82,9 +84,9 @@ class _MyDrawerState extends State<MyDrawer> {
                       mainAxisAlignment: MainAxisAlignment.start,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        BlocBuilder<MyImageCubit, dynamic>(
-                            builder: (context, state) {
-                          return myImage.isEmpty
+                        BlocBuilder<MyImageCubit, String>(
+                            builder: (context, imageUrl) {
+                          return imageUrl.isEmpty
                               ? Icon(
                                   CupertinoIcons.profile_circled,
                                   size: 60,
@@ -94,27 +96,26 @@ class _MyDrawerState extends State<MyDrawer> {
                                   height: 60,
                                   width: 60,
                                   child: ClipOval(
-                                    child: myNetworkImage(
-                                        context.read<MyImageCubit>().state),
+                                    child: myNetworkImage(imageUrl),
                                   ),
                                 );
                         }),
                         const SizedBox(height: 10),
-                        BlocBuilder<NameCubit, dynamic>(
-                            builder: (context, state) {
+                        BlocBuilder<NameCubit, String>(
+                            builder: (context, name) {
                           return Row(
                             children: [
-                              Text(context.read<NameCubit>().state,
+                              Text(name,
                                   style: headingBlack(context)
                                       .copyWith(fontSize: 14)),
                             ],
                           );
                         }),
-                        BlocBuilder<EmailCubit, dynamic>(
-                            builder: (context, state) {
+                        BlocBuilder<EmailCubit, String>(
+                            builder: (context, email) {
                           return Row(
                             children: [
-                              Text(context.read<EmailCubit>().state,
+                              Text(email,
                                   style: headingBlack(context)
                                       .copyWith(fontSize: 14)),
                             ],

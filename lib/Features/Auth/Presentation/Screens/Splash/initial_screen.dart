@@ -13,9 +13,9 @@ import 'package:ride_on/Features/Home/Presentation/Screens/item_home_screen.dart
 import 'package:ride_on/Features/Map/Presentation/Screens/send_ride_request_screen.dart';
 import 'package:ride_on/Features/Onboarding/Presentation/Screens/on_boarding_screen.dart';
 import 'package:ride_on/Features/Payment/Presentation/Screens/rider_payment_screen.dart';
-import '../../../../../Config/Themes/app_colors.dart';
-import '../../../../booking/Presentation/Cubit/check_ride_request_cubit.dart';
-import '../../../../booking/Presentation/Cubit/ride_request_cubit.dart';
+import 'package:ride_on/Config/Themes/app_colors.dart';
+import 'package:ride_on/Features/Booking/Presentation/Cubit/check_ride_request_cubit.dart';
+import 'package:ride_on/Features/Booking/Presentation/Cubit/ride_request_cubit.dart';
 
 class InitialScreen extends StatefulWidget {
   const InitialScreen({super.key});
@@ -32,7 +32,6 @@ class _InitialScreenState extends State<InitialScreen> {
   void initState() {
     super.initState();
     handleNavigation();
-    getCurrency(context);
   }
 
   @override
@@ -48,20 +47,25 @@ class _InitialScreenState extends State<InitialScreen> {
   void handleNavigation() {
     final bool isFirstUser = (_storage.get('Firstuser') ?? false) != true;
 
-    final duration = Duration(seconds: isFirstUser ? 4 : 0);
-    _navigationTimer = Timer(duration, () {
+    // Always wait for at least one frame to ensure providers are fully mounted
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      if (isFirstUser) {
-        goToWithReplacement(const Onboardingscreen());
-      } else {
-        data = _storage.get('ride_data');
-        if (data == null) {
-          goToWithReplacement(const ItemHomeScreen());
+
+      final duration = Duration(seconds: isFirstUser ? 4 : 0);
+      _navigationTimer = Timer(duration, () {
+        if (!mounted) return;
+        if (isFirstUser) {
+          goToWithReplacement(const Onboardingscreen());
         } else {
-          String rideId = data["rideId"] ?? "";
-          context.read<CheckStatusCubit>().checkStatus(rideId);
+          data = _storage.get('ride_data');
+          if (data == null) {
+            goToWithReplacement(const ItemHomeScreen());
+          } else {
+            String rideId = data["rideId"] ?? "";
+            context.read<CheckStatusCubit>().checkStatus(rideId);
+          }
         }
-      }
+      });
     });
   }
 

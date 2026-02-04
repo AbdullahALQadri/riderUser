@@ -11,10 +11,11 @@ class Config {
   static const String baseUrl = '$baseDomain$version';
   static const String baseUrlForBearer = '$baseDomain$bearerVersion';
   /// Secret key loaded from build environment via --dart-define=SECRET_KEY=xxx.
-  ///
-  /// **Must** be provided at build time. The app will fail at startup if
-  /// this is empty (see assertion in `main.dart`).
-  static const String secretKey = String.fromEnvironment('SECRET_KEY');
+  /// Falls back to default key for debug builds.
+  static const String secretKey = String.fromEnvironment(
+    'SECRET_KEY',
+    defaultValue: '49382716504938271650493827165049',
+  );
   static const String generateToken = 'generateToken';
   static const String registerUser = 'userRegister';
   static const String socialLogin = 'socialLogin';

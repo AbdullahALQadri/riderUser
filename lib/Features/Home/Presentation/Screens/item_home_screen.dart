@@ -20,10 +20,10 @@ import 'package:ride_on/Features/Map/Presentation/Screens/route_location_screen.
 import 'package:ride_on/injection_container.dart';
 import 'package:ride_on/Core/Storage/storage_service.dart';
 import 'package:ride_on/Core/Widgets/connectivity_wrapper.dart';
-import '../../../vehicle/Presentation/Cubit/general_cubit.dart';
-import '../../../profile/Presentation/Cubit/edit_profile_cubit.dart';
-import '../../../booking/Presentation/Cubit/update_ride_request_parameter.dart';
-import '../../../vehicle/Presentation/Cubit/get_vehicle_category_cubit.dart';
+import 'package:ride_on/Features/Vehicle/Presentation/Cubit/general_cubit.dart';
+import 'package:ride_on/Features/Profile/Presentation/Cubit/edit_profile_cubit.dart';
+import 'package:ride_on/Features/Booking/Presentation/Cubit/update_ride_request_parameter.dart';
+import 'package:ride_on/Features/Vehicle/Presentation/Cubit/get_vehicle_category_cubit.dart';
 
 class ItemHomeScreen extends StatefulWidget {
   const ItemHomeScreen({super.key});
@@ -43,20 +43,20 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
     super.initState();
     getFCMToken();
     _loadRecentDropLocations();
-    context.read<MyImageCubit>().updateMyImage(myImage);
-    context
-        .read<BookRideRealTimeDataBaseCubit>()
-        .updateUserImageUrl(userImageUrl: myImage);
-    context.read<UpdateRideRequestParameterCubit>().updateFirebaseUserParameter(
-        rideId: context.read<BookRideRealTimeDataBaseCubit>().state.rideId,
-        userParameter: {"userImageUrl": myImage});
-    context.read<NameCubit>().updateName(loginModel?.data?.firstName ?? "");
-    context.read<EmailCubit>().updateEmail(loginModel?.data?.email ?? "");
-
     isNumeric = false;
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<MyImageCubit>().updateMyImage(myImage);
+      context
+          .read<BookRideRealTimeDataBaseCubit>()
+          .updateUserImageUrl(userImageUrl: myImage);
+      context.read<UpdateRideRequestParameterCubit>().updateFirebaseUserParameter(
+          rideId: context.read<BookRideRealTimeDataBaseCubit>().state.rideId,
+          userParameter: {"userImageUrl": myImage});
+      context.read<NameCubit>().updateName(loginModel?.data?.firstName ?? "");
+      context.read<EmailCubit>().updateEmail(loginModel?.data?.email ?? "");
       _initializeApp();
-      showNotification(context); // Assuming this is defined elsewhere
+      showNotification(context);
     });
   }
 
@@ -240,25 +240,25 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
       padding: const EdgeInsets.all(20.0),
       child: Row(
         children: [
-          BlocBuilder<MyImageCubit, dynamic>(builder: (context, state) {
+          BlocBuilder<MyImageCubit, String>(builder: (context, imageUrl) {
+            final hasImage = imageUrl.isNotEmpty;
             return InkWell(
               onTap: () => _scaffoldKey.currentState?.openDrawer(),
-              child: myImage.isEmpty
-                  ? Icon(
-                      CupertinoIcons.profile_circled,
-                      size: 60,
-                      color: blackColor,
-                    )
-                  : ClipOval(
+              child: hasImage
+                  ? ClipOval(
                       child: Container(
                         color: Colors.white,
                         height: 60,
                         width: 60,
                         child: ClipOval(
-                          child: myNetworkImage(
-                              context.read<MyImageCubit>().state),
+                          child: myNetworkImage(imageUrl),
                         ),
                       ),
+                    )
+                  : Icon(
+                      CupertinoIcons.profile_circled,
+                      size: 60,
+                      color: blackColor,
                     ),
             );
           }),
@@ -267,7 +267,7 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                BlocBuilder<NameCubit, dynamic>(builder: (context, state) {
+                BlocBuilder<NameCubit, String>(builder: (context, name) {
                   return Row(
                     children: [
                       Text("Hi".translate(context),
@@ -275,8 +275,7 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
                       const SizedBox(
                         width: 7,
                       ),
-                      Text(context.read<NameCubit>().state,
-                          style: heading2Grey1(context))
+                      Text(name, style: heading2Grey1(context))
                     ],
                   );
                 }),

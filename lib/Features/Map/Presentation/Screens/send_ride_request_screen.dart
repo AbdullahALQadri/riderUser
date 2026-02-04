@@ -21,10 +21,10 @@ import 'package:ride_on/Features/Payment/Presentation/Screens/rider_payment_scre
 import 'package:ride_on/Core/Utils/common_widget.dart';
 import 'package:ride_on/Config/Themes/app_colors.dart';
 import 'package:ride_on/Config/Themes/app_theme.dart';
-import '../../../vehicle/Presentation/Cubit/general_cubit.dart';
-import '../../../booking/Presentation/Cubit/get_ride_request_status_cubit.dart';
-import '../../../booking/Presentation/Cubit/ride_request_cubit.dart';
-import '../../../vehicle/Presentation/Cubit/get_vehicle_category_cubit.dart';
+import 'package:ride_on/Features/Vehicle/Presentation/Cubit/general_cubit.dart';
+import 'package:ride_on/Features/Booking/Presentation/Cubit/get_ride_request_status_cubit.dart';
+import 'package:ride_on/Features/Booking/Presentation/Cubit/ride_request_cubit.dart';
+import 'package:ride_on/Features/Vehicle/Presentation/Cubit/get_vehicle_category_cubit.dart';
 import '../widgets/pulsing_circle.dart';
 import '../widgets/persistent_google_map.dart';
 import '../widgets/screen_tracker.dart';

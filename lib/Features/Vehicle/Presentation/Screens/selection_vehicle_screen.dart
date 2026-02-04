@@ -15,7 +15,7 @@ import 'package:ride_on/Features/Map/Presentation/Screens/send_ride_request_scre
 import 'package:ride_on/Core/Storage/storage_service.dart';
 import 'package:ride_on/Core/Utils/common_widget.dart';
 import 'package:ride_on/Config/Themes/app_colors.dart';
-import '../../../booking/Presentation/Cubit/ride_request_cubit.dart';
+import 'package:ride_on/Features/Booking/Presentation/Cubit/ride_request_cubit.dart';
 import '../Cubit/get_vehicle_category_cubit.dart';
 import '../widgets/vehicle_list_item.dart';
 import '../widgets/vehicle_location_card.dart';
