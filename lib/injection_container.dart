@@ -64,7 +64,9 @@ import 'package:ride_on/Features/Map/Domain/Repositories/i_map_repository.dart';
 import 'package:ride_on/Features/Map/Domain/Usecases/get_driver_details_use_case.dart';
 import 'package:ride_on/Features/Map/Domain/Usecases/update_map_ride_request_use_case.dart';
 import 'package:ride_on/Features/Map/Domain/Usecases/watch_driver_location_use_case.dart';
+import 'package:ride_on/Core/Mock/mock_api_client.dart';
 import 'package:ride_on/Core/Network/api_client.dart';
+import 'package:ride_on/Core/Network/i_api_client.dart';
 import 'package:ride_on/Core/Network/session_expiry_handler.dart';
 import 'package:ride_on/Core/Network/token_service.dart';
 import 'package:ride_on/Core/Security/device_security_service.dart';
@@ -102,6 +104,14 @@ Future<void> initDependencies() async {
   sl.registerLazySingleton<ApiClient>(
       () => ApiClient(sl<DioClient>(), sl<SessionManager>(), sl<TokenService>()));
 
+  // MockApiClient — wraps ApiClient with partial mocking support.
+  // Auth endpoints pass through to real API, others return mock data when enabled.
+  sl.registerLazySingleton<MockApiClient>(() => MockApiClient(sl<ApiClient>()));
+
+  // IApiClient — interface used by all non-auth data sources.
+  // Points to MockApiClient for partial mocking support.
+  sl.registerLazySingleton<IApiClient>(() => sl<MockApiClient>());
+
   // Security
   sl.registerLazySingleton<DeviceSecurityService>(
       () => DeviceSecurityService());
@@ -138,9 +148,9 @@ Future<void> initDependencies() async {
   // Vehicle feature
   // ---------------------------------------------------------------------------
 
-  // Data source
+  // Data source (uses IApiClient for offline testing support)
   sl.registerLazySingleton<VehicleRemoteDataSource>(
-      () => VehicleRemoteDataSource(sl<ApiClient>()));
+      () => VehicleRemoteDataSource(sl<IApiClient>()));
 
   // Repository
   sl.registerLazySingleton<IVehicleRepository>(
@@ -159,9 +169,9 @@ Future<void> initDependencies() async {
   // Profile feature
   // ---------------------------------------------------------------------------
 
-  // Data source
+  // Data source (uses IApiClient for offline testing support)
   sl.registerLazySingleton<ProfileRemoteDataSource>(
-      () => ProfileRemoteDataSource(sl<ApiClient>()));
+      () => ProfileRemoteDataSource(sl<IApiClient>()));
 
   // Repository
   sl.registerLazySingleton<IProfileRepository>(
@@ -182,9 +192,9 @@ Future<void> initDependencies() async {
   // SOS feature
   // ---------------------------------------------------------------------------
 
-  // Data source
+  // Data source (uses IApiClient for offline testing support)
   sl.registerLazySingleton<SosRemoteDataSource>(
-      () => SosRemoteDataSource(sl<ApiClient>()));
+      () => SosRemoteDataSource(sl<IApiClient>()));
 
   // Repository
   sl.registerLazySingleton<ISosRepository>(
@@ -197,9 +207,9 @@ Future<void> initDependencies() async {
   // Payment feature
   // ---------------------------------------------------------------------------
 
-  // Data source
+  // Data source (uses IApiClient for offline testing support)
   sl.registerLazySingleton<PaymentRemoteDataSource>(
-      () => PaymentRemoteDataSource(sl<ApiClient>()));
+      () => PaymentRemoteDataSource(sl<IApiClient>()));
 
   // Repository
   sl.registerLazySingleton<IPaymentRepository>(
@@ -215,9 +225,9 @@ Future<void> initDependencies() async {
   // Review feature
   // ---------------------------------------------------------------------------
 
-  // Data source
+  // Data source (uses IApiClient for offline testing support)
   sl.registerLazySingleton<ReviewRemoteDataSource>(
-      () => ReviewRemoteDataSource(sl<ApiClient>()));
+      () => ReviewRemoteDataSource(sl<IApiClient>()));
 
   // Repository
   sl.registerLazySingleton<IReviewRepository>(
@@ -231,9 +241,9 @@ Future<void> initDependencies() async {
   // History feature
   // ---------------------------------------------------------------------------
 
-  // Data source
+  // Data source (uses IApiClient for offline testing support)
   sl.registerLazySingleton<HistoryRemoteDataSource>(
-      () => HistoryRemoteDataSource(sl<ApiClient>()));
+      () => HistoryRemoteDataSource(sl<IApiClient>()));
 
   // Repository
   sl.registerLazySingleton<IHistoryRepository>(

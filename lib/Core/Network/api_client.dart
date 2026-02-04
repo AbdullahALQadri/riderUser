@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 
 import 'package:ride_on/Core/Error/app_exception.dart';
+import 'package:ride_on/Core/Network/i_api_client.dart';
 import 'package:ride_on/Core/Services/dio_client.dart';
 import 'package:ride_on/Core/Session/session_manager.dart';
 import 'package:ride_on/Core/Types/result.dart';
@@ -11,7 +12,7 @@ import 'package:ride_on/Core/Network/token_service.dart';
 /// Central HTTP client that replaces the global `httpPost` / `httpGet`
 /// functions. No [BuildContext] dependency — suitable for injection into
 /// repositories and data sources.
-class ApiClient {
+class ApiClient implements IApiClient {
   final DioClient _dioClient;
   final SessionManager _session;
   final TokenService _tokenService;
@@ -19,6 +20,7 @@ class ApiClient {
   ApiClient(this._dioClient, this._session, this._tokenService);
 
   /// POST [path] with [data] body. Returns typed [Result].
+  @override
   Future<Result<Map<String, dynamic>>> post(
     String path,
     Map<String, dynamic> data,
@@ -40,6 +42,7 @@ class ApiClient {
   }
 
   /// GET [path] with [queryParams]. Returns typed [Result].
+  @override
   Future<Result<Map<String, dynamic>>> get(
     String path,
     Map<String, dynamic> queryParams,
