@@ -4,21 +4,70 @@ import 'dart:math';
 ///
 /// Enable mock mode after login to test the app offline while keeping
 /// authentication connected to the real API.
+///
+/// ## Quick Start - Enable Full Mock Mode:
+/// ```dart
+/// // In main.dart or after login:
+/// MockConfig.instance.enableFullMockMode();
+/// ```
+///
+/// ## Features:
+/// - Mock all API endpoints (except auth)
+/// - Mock Firebase data sources (drivers, bookings, map)
+/// - Simulate network delays
+/// - Inject errors for testing error handling
 class MockConfig {
   MockConfig._();
   static final MockConfig _instance = MockConfig._();
   static MockConfig get instance => _instance;
 
-  /// Whether mock mode is enabled. When true, all non-auth API calls
+  // -------------------------------------------------------------------------
+  // Mock Mode Flags
+  // -------------------------------------------------------------------------
+
+  /// Whether API mock mode is enabled. When true, all non-auth API calls
   /// return fake data instead of hitting the real server.
   bool _mockEnabled = false;
   bool get isMockEnabled => _mockEnabled;
 
-  /// Enable mock mode (call after successful login).
+  /// Whether Firebase mock mode is enabled. When true, Firebase data sources
+  /// return fake data instead of connecting to Firebase.
+  bool _firebaseMockEnabled = false;
+  bool get isFirebaseMockEnabled => _firebaseMockEnabled;
+
+  /// Enable API mock mode (call after successful login).
   void enableMock() => _mockEnabled = true;
 
-  /// Disable mock mode (returns to real API calls).
+  /// Disable API mock mode (returns to real API calls).
   void disableMock() => _mockEnabled = false;
+
+  /// Enable Firebase mock mode.
+  void enableFirebaseMock() => _firebaseMockEnabled = true;
+
+  /// Disable Firebase mock mode.
+  void disableFirebaseMock() => _firebaseMockEnabled = false;
+
+  /// Enable full mock mode (both API and Firebase).
+  /// Call this to test the app completely offline.
+  void enableFullMockMode() {
+    _mockEnabled = true;
+    _firebaseMockEnabled = true;
+  }
+
+  /// Disable full mock mode.
+  void disableFullMockMode() {
+    _mockEnabled = false;
+    _firebaseMockEnabled = false;
+  }
+
+  /// Toggle mock mode on/off.
+  void toggleMockMode() {
+    if (_mockEnabled && _firebaseMockEnabled) {
+      disableFullMockMode();
+    } else {
+      enableFullMockMode();
+    }
+  }
 
   /// Simulated network delay range in milliseconds.
   int _minDelayMs = 300;
@@ -71,11 +120,25 @@ class MockConfig {
   /// Reset all mock configuration to defaults.
   void reset() {
     _mockEnabled = false;
+    _firebaseMockEnabled = false;
     _minDelayMs = 300;
     _maxDelayMs = 1500;
     _forcedError = null;
     _errorProbability = 0.0;
   }
+
+  /// Get a summary of the current mock configuration.
+  Map<String, dynamic> get status => {
+        'apiMockEnabled': _mockEnabled,
+        'firebaseMockEnabled': _firebaseMockEnabled,
+        'delayRange': '$_minDelayMs-$_maxDelayMs ms',
+        'errorProbability': _errorProbability,
+        'forcedError': _forcedError?.name,
+      };
+
+  @override
+  String toString() =>
+      'MockConfig(api: $_mockEnabled, firebase: $_firebaseMockEnabled)';
 }
 
 /// Types of mock errors that can be simulated.

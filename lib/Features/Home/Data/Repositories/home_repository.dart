@@ -1,10 +1,10 @@
-import 'package:ride_on/Features/Home/Data/Datasources/home_firebase_data_source.dart';
 import 'package:ride_on/Features/Home/Data/Datasources/home_remote_data_source.dart';
+import 'package:ride_on/Features/Home/Domain/Datasources/i_home_firebase_data_source.dart';
 import 'package:ride_on/Features/Home/Domain/Repositories/i_home_repository.dart';
 import 'package:ride_on/Features/Map/Domain/Entities/driver_data.dart';
 
 class HomeRepository implements IHomeRepository {
-  final HomeFirebaseDataSource _firebaseDataSource;
+  final IHomeFirebaseDataSource _firebaseDataSource;
   final HomeRemoteDataSource _remoteDataSource;
 
   HomeRepository(this._firebaseDataSource, this._remoteDataSource);

@@ -1,10 +1,10 @@
 import 'package:ride_on/Core/Error/app_exception.dart';
 import 'package:ride_on/Core/Types/result.dart';
-import 'package:ride_on/Features/Booking/Data/Datasources/booking_firebase_data_source.dart';
+import 'package:ride_on/Features/Booking/Domain/Datasources/i_booking_firebase_data_source.dart';
 import 'package:ride_on/Features/Booking/Domain/Repositories/i_booking_repository.dart';
 
 class BookingRepository implements IBookingRepository {
-  final BookingFirebaseDataSource _firebaseDataSource;
+  final IBookingFirebaseDataSource _firebaseDataSource;
 
   BookingRepository(this._firebaseDataSource);
 

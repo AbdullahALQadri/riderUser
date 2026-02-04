@@ -23,6 +23,7 @@ import 'package:ride_on/Core/Extensions/workspace.dart';
 import 'package:ride_on/Core/Network/session_expiry_handler.dart';
 import 'package:ride_on/Core/Security/device_security_service.dart';
 import 'package:ride_on/Core/Services/mapbox_service.dart';
+import 'package:ride_on/Core/Mock/mock_config.dart';
 import 'package:ride_on/Core/Session/session_manager.dart';
 import 'package:ride_on/Core/Utils/common_widget.dart';
 import 'package:ride_on/Core/Widgets/security_warning_dialog.dart';
@@ -49,6 +50,17 @@ void main() async {
 
   // Initialize dependency injection
   await initDependencies();
+
+  // ============================================================================
+  // MOCK MODE: Enable this to test the app with fake data (no real API/Firebase)
+  // Set to true to use mock data for drivers, bookings, and all API calls.
+  // Authentication still works with the real API so you can log in.
+  // ============================================================================
+  const bool enableMockMode = true; // <-- Set to false to use real APIs
+  if (enableMockMode) {
+    MockConfig.instance.enableFullMockMode();
+    debugPrint('🧪 MOCK MODE ENABLED - Using fake data for testing');
+  }
 
   // Load session from encrypted storage into SessionManager
   await sl<SessionManager>().loadFromStorage();

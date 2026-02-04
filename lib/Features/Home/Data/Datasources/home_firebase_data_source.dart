@@ -1,15 +1,17 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:geoflutterfire_plus/geoflutterfire_plus.dart';
+import 'package:ride_on/Features/Home/Domain/Datasources/i_home_firebase_data_source.dart';
 import 'package:ride_on/Features/Map/Domain/Entities/driver_data.dart';
 
 /// Encapsulates Firestore geospatial queries for the home feature.
-class HomeFirebaseDataSource {
+class HomeFirebaseDataSource implements IHomeFirebaseDataSource {
   final FirebaseFirestore _firestore;
 
   HomeFirebaseDataSource({FirebaseFirestore? firestore})
       : _firestore = firestore ?? FirebaseFirestore.instance;
 
   /// Queries nearby available drivers from Firestore using geospatial search.
+  @override
   Future<List<Driver>> getNearbyDrivers({
     required double latitude,
     required double longitude,

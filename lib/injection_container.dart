@@ -1,6 +1,9 @@
 import 'package:get_it/get_it.dart';
 import 'package:hive/hive.dart';
 
+import 'package:ride_on/Core/Mock/mock_aware_booking_data_source.dart';
+import 'package:ride_on/Core/Mock/mock_aware_home_data_source.dart';
+import 'package:ride_on/Core/Mock/mock_aware_map_data_source.dart';
 import 'package:ride_on/Features/Auth/Data/Datasources/auth_remote_data_source.dart';
 import 'package:ride_on/Features/Auth/Data/Repositories/auth_repository.dart';
 import 'package:ride_on/Features/Auth/Domain/Repositories/i_auth_repository.dart';
@@ -44,21 +47,18 @@ import 'package:ride_on/Features/History/Data/Datasources/history_remote_data_so
 import 'package:ride_on/Features/History/Data/Repositories/history_repository.dart';
 import 'package:ride_on/Features/History/Domain/Repositories/i_history_repository.dart';
 import 'package:ride_on/Features/History/Domain/Usecases/get_history_use_case.dart';
-import 'package:ride_on/Features/Booking/Data/Datasources/booking_firebase_data_source.dart';
 import 'package:ride_on/Features/Booking/Data/Repositories/booking_repository.dart';
 import 'package:ride_on/Features/Booking/Domain/Repositories/i_booking_repository.dart';
 import 'package:ride_on/Features/Booking/Domain/Usecases/check_ride_status_use_case.dart';
 import 'package:ride_on/Features/Booking/Domain/Usecases/send_ride_request_use_case.dart';
 import 'package:ride_on/Features/Booking/Domain/Usecases/update_ride_parameters_use_case.dart';
 import 'package:ride_on/Features/Booking/Domain/Usecases/watch_ride_status_use_case.dart';
-import 'package:ride_on/Features/Home/Data/Datasources/home_firebase_data_source.dart';
 import 'package:ride_on/Features/Home/Data/Datasources/home_remote_data_source.dart';
 import 'package:ride_on/Features/Home/Data/Repositories/home_repository.dart';
 import 'package:ride_on/Features/Home/Domain/Repositories/i_home_repository.dart';
 import 'package:ride_on/Features/Home/Domain/Usecases/get_nearby_drivers_use_case.dart';
 import 'package:ride_on/Features/Home/Domain/Usecases/get_route_directions_use_case.dart';
 import 'package:ride_on/Features/Home/Domain/Usecases/reverse_geocode_use_case.dart';
-import 'package:ride_on/Features/Map/Data/Datasources/map_firebase_data_source.dart';
 import 'package:ride_on/Features/Map/Data/Repositories/map_repository.dart';
 import 'package:ride_on/Features/Map/Domain/Repositories/i_map_repository.dart';
 import 'package:ride_on/Features/Map/Domain/Usecases/get_driver_details_use_case.dart';
@@ -257,13 +257,13 @@ Future<void> initDependencies() async {
   // Booking feature
   // ---------------------------------------------------------------------------
 
-  // Data source
-  sl.registerLazySingleton<BookingFirebaseDataSource>(
-      () => BookingFirebaseDataSource());
+  // Data source - uses MockAwareBookingDataSource for mock/real switching
+  sl.registerLazySingleton<MockAwareBookingDataSource>(
+      () => MockAwareBookingDataSource());
 
   // Repository
   sl.registerLazySingleton<IBookingRepository>(
-      () => BookingRepository(sl<BookingFirebaseDataSource>()));
+      () => BookingRepository(sl<MockAwareBookingDataSource>()));
 
   // Use cases
   sl.registerLazySingleton(
@@ -279,15 +279,15 @@ Future<void> initDependencies() async {
   // Home feature
   // ---------------------------------------------------------------------------
 
-  // Data sources
-  sl.registerLazySingleton<HomeFirebaseDataSource>(
-      () => HomeFirebaseDataSource());
+  // Data sources - uses MockAwareHomeDataSource for mock/real switching
+  sl.registerLazySingleton<MockAwareHomeDataSource>(
+      () => MockAwareHomeDataSource());
   sl.registerLazySingleton<HomeRemoteDataSource>(
       () => HomeRemoteDataSource());
 
   // Repository
   sl.registerLazySingleton<IHomeRepository>(() => HomeRepository(
-        sl<HomeFirebaseDataSource>(),
+        sl<MockAwareHomeDataSource>(),
         sl<HomeRemoteDataSource>(),
       ));
 
@@ -302,13 +302,13 @@ Future<void> initDependencies() async {
   // Map feature
   // ---------------------------------------------------------------------------
 
-  // Data source
-  sl.registerLazySingleton<MapFirebaseDataSource>(
-      () => MapFirebaseDataSource());
+  // Data source - uses MockAwareMapDataSource for mock/real switching
+  sl.registerLazySingleton<MockAwareMapDataSource>(
+      () => MockAwareMapDataSource());
 
   // Repository
   sl.registerLazySingleton<IMapRepository>(
-      () => MapRepository(sl<MapFirebaseDataSource>()));
+      () => MapRepository(sl<MockAwareMapDataSource>()));
 
   // Use cases
   sl.registerLazySingleton(

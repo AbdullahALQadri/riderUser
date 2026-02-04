@@ -1,9 +1,9 @@
-import 'package:ride_on/Features/Map/Data/Datasources/map_firebase_data_source.dart';
+import 'package:ride_on/Features/Map/Domain/Datasources/i_map_firebase_data_source.dart';
 import 'package:ride_on/Features/Map/Domain/Entities/driver_data.dart';
 import 'package:ride_on/Features/Map/Domain/Repositories/i_map_repository.dart';
 
 class MapRepository implements IMapRepository {
-  final MapFirebaseDataSource _firebaseDataSource;
+  final IMapFirebaseDataSource _firebaseDataSource;
 
   MapRepository(this._firebaseDataSource);
 
