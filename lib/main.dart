@@ -24,6 +24,7 @@ import 'package:ride_on/Core/Network/session_expiry_handler.dart';
 import 'package:ride_on/Core/Security/device_security_service.dart';
 import 'package:ride_on/Core/Services/mapbox_service.dart';
 import 'package:ride_on/Core/Mock/mock_config.dart';
+import 'package:ride_on/Core/Utils/firebase_driver_seeder.dart';
 import 'package:ride_on/Core/Session/session_manager.dart';
 import 'package:ride_on/Core/Utils/common_widget.dart';
 import 'package:ride_on/Core/Widgets/security_warning_dialog.dart';
@@ -60,6 +61,23 @@ void main() async {
   if (enableMockMode) {
     MockConfig.instance.enableFullMockMode();
     debugPrint('🧪 MOCK MODE ENABLED - Using fake data for testing');
+  }
+
+  // ============================================================================
+  // FAKE DRIVERS: Seed fake drivers into Firebase for testing ride requests
+  // Set to true to populate Firebase with fake drivers near Karachi
+  // These drivers will appear in the real app and can accept ride requests
+  // ============================================================================
+  const bool seedFakeDrivers = true; // <-- Set to true to seed fake drivers
+  if (seedFakeDrivers && !enableMockMode) {
+    final seeder = FirebaseDriverSeeder();
+    // Seed drivers near Karachi (Clifton area)
+    await seeder.seedDrivers(
+      centerLat: 24.8607,
+      centerLng: 67.0011,
+      radiusKm: 5.0,
+      driversPerType: 2, // 2 drivers per vehicle type = 8 total
+    );
   }
 
   // Load session from encrypted storage into SessionManager
