@@ -10,7 +10,18 @@ import 'package:ride_on/Core/Extensions/workspace.dart';
 import 'package:ride_on/Config/Themes/app_colors.dart';
 import 'package:ride_on/Config/Themes/app_theme.dart';
 
+// ============================================================================
+// RAIDEN DESIGN SYSTEM - Text Form Fields
+// Modern input fields with gold accent on focus
+// ============================================================================
 
+/// Advanced text field with Raiden styling.
+///
+/// Features:
+/// - Gold border on focus
+/// - Smooth border radius (12px)
+/// - Validation with error styling
+/// - Success indicator
 class TextFieldAdvance extends StatefulWidget {
   final String txt;
   final Icon? icons;
@@ -24,7 +35,6 @@ class TextFieldAdvance extends StatefulWidget {
   final int? minlines;
   final int? maxlength;
   final String? counterText;
-
   final TextAlign inputAlignment;
   final TextInputAction? textInputAction;
   final String? Function(String?)? onChange;
@@ -36,6 +46,8 @@ class TextFieldAdvance extends StatefulWidget {
   final TextStyle? hintStyle;
   final TextStyle? textStyle;
   final Color? cursorColor;
+  final Widget? suffixIcon;
+  final Widget? prefixIcon;
 
   const TextFieldAdvance({
     super.key,
@@ -62,6 +74,8 @@ class TextFieldAdvance extends StatefulWidget {
     required this.inputAlignment,
     this.readOnly = false,
     this.suffixtext,
+    this.suffixIcon,
+    this.prefixIcon,
   });
 
   @override
@@ -88,6 +102,8 @@ class _TextFieldAdvanceState extends State<TextFieldAdvance> {
 
   @override
   Widget build(BuildContext context) {
+    final notifier = Provider.of<ColorNotifires>(context);
+
     return TextFormField(
       readOnly: widget.readOnly,
       maxLength: widget.maxlength,
@@ -105,40 +121,63 @@ class _TextFieldAdvanceState extends State<TextFieldAdvance> {
           : TextCapitalization.words,
       autovalidateMode: AutovalidateMode.onUserInteraction,
       validator: widget.validator,
-      cursorWidth: 1,
-      cursorColor: widget.cursorColor ?? notifires.getwhiteblackColor,
-      style: widget.textStyle ?? regular2(context),
+      cursorWidth: 1.5,
+      cursorColor: widget.cursorColor ?? raidenGold,
+      style: widget.textStyle ?? bodyLarge(context),
       onTap: widget.onTap,
       decoration: InputDecoration(
         suffixText: widget.suffixtext,
         filled: true,
         counterText: widget.counterText,
-        counterStyle:
-            smallHeadingMedium.copyWith(color: notifires.getGrey2whiteColor),
-        suffixIcon: isValid
-            ? const Icon(Icons.check_circle_outline,
-                color: Colors.green, size: 20)
-            : null,
-        errorStyle: regular(context).copyWith(color: pC1),
+        counterStyle: labelMedium(context),
+        suffixIcon: widget.suffixIcon ??
+            (isValid
+                ? const Icon(Icons.check_circle, color: successGreen, size: 20)
+                : null),
+        prefixIcon: widget.prefixIcon ?? widget.icons,
+        errorStyle: captionText(context, color: errorRed),
+        // Error border - red
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: notifires.getBoxColor),
+          borderRadius: BorderRadius.circular(RaidenRadius.md),
+          borderSide: const BorderSide(color: errorRed, width: 1.5),
         ),
+        // Focused error border - red
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: notifires.getBoxColor),
+          borderRadius: BorderRadius.circular(RaidenRadius.md),
+          borderSide: const BorderSide(color: errorRed, width: 2),
         ),
         hintText: widget.txt,
-        hintStyle: widget.hintStyle ?? regular3(context),
-        prefixIcon: widget.icons,
-        fillColor: widget.backgroundColor ?? notifires.getBoxColor,
+        hintStyle: widget.hintStyle ?? bodyLarge(context, color: notifier.getInputHintColor),
+        fillColor: widget.backgroundColor ?? notifier.getInputFillColor,
         enabled: true,
+        // Default border
         enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(color: notifires.getBoxColor)),
+          borderRadius: BorderRadius.circular(RaidenRadius.md),
+          borderSide: BorderSide(
+            color: notifier.getInputBorderColor,
+            width: 1.5,
+          ),
+        ),
+        // Focused border - Raiden Gold
         focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(color: notifires.getBoxColor)),
+          borderRadius: BorderRadius.circular(RaidenRadius.md),
+          borderSide: const BorderSide(
+            color: raidenGold,
+            width: 2,
+          ),
+        ),
+        // Disabled border
+        disabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(RaidenRadius.md),
+          borderSide: BorderSide(
+            color: notifier.getDisabledButtonColor,
+            width: 1,
+          ),
+        ),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: RaidenSpacing.lg,
+          vertical: RaidenSpacing.lg,
+        ),
       ),
       onChanged: widget.onChange,
       onFieldSubmitted: widget.onFieldSubmitted,
@@ -147,6 +186,7 @@ class _TextFieldAdvanceState extends State<TextFieldAdvance> {
   }
 }
 
+/// International phone field with Raiden styling.
 class IntelPhoneFieldRefs extends StatefulWidget {
   final TextEditingController textEditingControllerCommons;
   final String? Function(PhoneNumber?)? validator;
@@ -158,23 +198,24 @@ class IntelPhoneFieldRefs extends StatefulWidget {
   final bool readOnly;
   final bool isenable;
   final Widget? suffixIcon;
-  final VoidCallback? onTap;// New param here!
+  final VoidCallback? onTap;
+  final AutovalidateMode? autovalidateMode;
 
-  final AutovalidateMode? autovalidateMode; // New param here!
-  const IntelPhoneFieldRefs(
-      {super.key,
-      required this.textEditingControllerCommons,
-      this.validator,
-      this.onChanged,
-      this.oncountryChanged,
-      this.selectedcountry,
-        this.onTap,
-      this.defultcountry,
-      this.readOnly = false,
-      this.suffixIcon,
-      this.autovalidateMode = AutovalidateMode.disabled, // Default value
-      this.hintText,
-      this.isenable = true});
+  const IntelPhoneFieldRefs({
+    super.key,
+    required this.textEditingControllerCommons,
+    this.validator,
+    this.onChanged,
+    this.oncountryChanged,
+    this.selectedcountry,
+    this.onTap,
+    this.defultcountry,
+    this.readOnly = false,
+    this.suffixIcon,
+    this.autovalidateMode = AutovalidateMode.disabled,
+    this.hintText,
+    this.isenable = true,
+  });
 
   @override
   State<IntelPhoneFieldRefs> createState() => _IntelPhoneFieldRefState();
@@ -200,65 +241,65 @@ class _IntelPhoneFieldRefState extends State<IntelPhoneFieldRefs> {
   @override
   Widget build(BuildContext context) {
     notifires = Provider.of<ColorNotifires>(context, listen: true);
+
     return IntlPhoneField(
       onTap: widget.onTap,
-      autovalidateMode: widget.autovalidateMode, // Applying here
-      flagsButtonPadding: const EdgeInsets.only(left: 10),
+      autovalidateMode: widget.autovalidateMode,
+      flagsButtonPadding: const EdgeInsets.only(left: RaidenSpacing.md),
       dropdownIconPosition: IconPosition.trailing,
       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
       enabled: widget.isenable,
       readOnly: widget.readOnly,
-      dropdownTextStyle: regular2(context),
+      dropdownTextStyle: bodyMedium(context),
       pickerDialogStyle: PickerDialogStyle(
-          backgroundColor: notifires.getBoxColor,
+        backgroundColor: notifires.getCardBackground,
+        width: 330,
+        listTileDivider: Container(
+          height: 1,
           width: 330,
-          listTileDivider: Container(
-            height: 1,
-            width: 330,
-            color: notifires.getGrey4whiteColor,
+          color: notifires.getDividerColor,
+        ),
+        listTilePadding: const EdgeInsets.symmetric(horizontal: RaidenSpacing.md),
+        countryNameStyle: bodyMedium(context),
+        countryCodeStyle: bodyMedium(context, color: notifires.getTextSecondary),
+        searchFieldPadding: const EdgeInsets.all(RaidenSpacing.md),
+        searchFieldInputDecoration: InputDecoration(
+          hintText: "Search Country".translate(context),
+          hintStyle: bodyMedium(context, color: notifires.getInputHintColor),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: RaidenSpacing.lg,
+            vertical: RaidenSpacing.md,
           ),
-          listTilePadding: const EdgeInsets.only(left: 10, right: 10),
-          countryNameStyle:
-              regular2(context).copyWith(color: notifires.getGrey3whiteColor),
-          countryCodeStyle:
-              regular2(context).copyWith(color: notifires.getGrey3whiteColor),
-          searchFieldPadding: const EdgeInsets.all(10),
-          searchFieldInputDecoration: InputDecoration(
-              hintText: "Search Country".translate(context),
-              hintStyle: regular3(context).copyWith(color: grey2),
-              contentPadding: const EdgeInsets.only(left: 10, right: 10),
-              border: OutlineInputBorder(
-                  borderSide: const BorderSide(
-                    color: Colors.transparent,
-                  ),
-                  borderRadius: BorderRadius.circular(15)),
-              focusedBorder: OutlineInputBorder(
-                  borderSide: const BorderSide(
-                    color: Colors.transparent,
-                  ),
-                  borderRadius: BorderRadius.circular(15)),
-              enabledBorder: OutlineInputBorder(
-                  borderSide: const BorderSide(
-                    color: Colors.transparent,
-                  ),
-                  borderRadius: BorderRadius.circular(15)),
-              disabledBorder: OutlineInputBorder(
-                  borderSide: const BorderSide(color: Colors.transparent),
-                  borderRadius: BorderRadius.circular(15)),
-              fillColor: whiteColor,
-              filled: true,
-              suffixIcon: widget.suffixIcon ?? const SizedBox(),
-              prefixIcon: Icon(
-                Icons.search_rounded,
-                color: grey2,
-              ))),
-
+          border: OutlineInputBorder(
+            borderSide: BorderSide.none,
+            borderRadius: BorderRadius.circular(RaidenRadius.md),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderSide: const BorderSide(color: raidenGold, width: 2),
+            borderRadius: BorderRadius.circular(RaidenRadius.md),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderSide: BorderSide.none,
+            borderRadius: BorderRadius.circular(RaidenRadius.md),
+          ),
+          disabledBorder: OutlineInputBorder(
+            borderSide: BorderSide.none,
+            borderRadius: BorderRadius.circular(RaidenRadius.md),
+          ),
+          fillColor: notifires.getInputFillColor,
+          filled: true,
+          suffixIcon: widget.suffixIcon ?? const SizedBox(),
+          prefixIcon: Icon(
+            Icons.search_rounded,
+            color: notifires.getInputHintColor,
+          ),
+        ),
+      ),
       controller: widget.textEditingControllerCommons,
       dropdownIcon: Icon(
         Icons.arrow_drop_down,
-        color: notifires.getGrey3whiteColor,
+        color: notifires.getTextSecondary,
       ),
-
       onChanged: (phone) {
         final countryCode = phone.countryISOCode;
         String number = phone.number;
@@ -266,16 +307,15 @@ class _IntelPhoneFieldRefState extends State<IntelPhoneFieldRefs> {
           if (number.startsWith('0')) {
             number = number.substring(1);
           }
-
           if (number.length > 9) {
             number = number.substring(0, 9);
             widget.textEditingControllerCommons.text = number;
-            widget.textEditingControllerCommons.selection = TextSelection.fromPosition(
+            widget.textEditingControllerCommons.selection =
+                TextSelection.fromPosition(
               TextPosition(offset: number.length),
             );
           }
         }
-
         widget.onChanged?.call(
           PhoneNumber(
             countryISOCode: phone.countryISOCode,
@@ -287,70 +327,87 @@ class _IntelPhoneFieldRefState extends State<IntelPhoneFieldRefs> {
       validator: widget.validator,
       onCountryChanged: widget.oncountryChanged,
       initialValue: widget.selectedcountry,
-      cursorColor: notifires.getwhiteblackColor,
-
-      style: regular2(context),
+      cursorColor: raidenGold,
+      style: bodyLarge(context),
       textAlign: TextAlign.start,
-
       focusNode: focusNode,
       autofocus: false,
       decoration: InputDecoration(
-        prefixIcon: Icon(
+        prefixIcon: const Icon(
           Icons.call,
-          color: acentColor,
+          color: raidenGold,
         ),
         filled: true,
-        fillColor: notifires.getBoxColor,
+        fillColor: notifires.getInputFillColor,
         hintText: widget.hintText ?? "Mobile Phone".translate(context),
-        hintStyle: regular3(context),
+        hintStyle: bodyLarge(context, color: notifires.getInputHintColor),
         border: const OutlineInputBorder(),
         counterText: "",
         enabled: true,
-        errorStyle: regular(context).copyWith(color: pC1),
+        errorStyle: captionText(context, color: errorRed),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: RaidenSpacing.lg,
+          vertical: RaidenSpacing.lg,
+        ),
+        // Default border
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-          borderSide: BorderSide(color: notifires.getBoxColor),
+          borderRadius: BorderRadius.circular(RaidenRadius.md),
+          borderSide: BorderSide(
+            color: notifires.getInputBorderColor,
+            width: 1.5,
+          ),
         ),
+        // Focused border - Raiden Gold
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-          borderSide: BorderSide(color: notifires.getBoxColor),
+          borderRadius: BorderRadius.circular(RaidenRadius.md),
+          borderSide: const BorderSide(
+            color: raidenGold,
+            width: 2,
+          ),
         ),
-
+        // Error border
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-          borderSide: BorderSide(
-              color: notifires.getBoxColor),
+          borderRadius: BorderRadius.circular(RaidenRadius.md),
+          borderSide: const BorderSide(
+            color: errorRed,
+            width: 1.5,
+          ),
         ),
+        // Focused error border
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-          borderSide: BorderSide(
-              color: notifires.getBoxColor,
-              width: 1.0),
+          borderRadius: BorderRadius.circular(RaidenRadius.md),
+          borderSide: const BorderSide(
+            color: errorRed,
+            width: 2,
+          ),
         ),
       ),
-
       initialCountryCode: widget.defultcountry ?? defaultCountry,
     );
   }
 }
+
+/// Keyboard done button with Raiden styling.
 class KeyboardDoneButton extends StatelessWidget {
   final VoidCallback? onTap;
   final bool hideKeyboard;
   final String label;
-  final Color backgroundColor;
-  final Color textColor;
+  final Color? backgroundColor;
+  final Color? textColor;
 
   const KeyboardDoneButton({
     super.key,
     this.onTap,
     this.hideKeyboard = true,
     this.label = "Done",
-    this.backgroundColor = Colors.blue,
-    this.textColor = Colors.white,
+    this.backgroundColor,
+    this.textColor,
   });
 
   @override
   Widget build(BuildContext context) {
+    final notifier = Provider.of<ColorNotifires>(context);
+
     return InkWell(
       onTap: () {
         if (hideKeyboard) {
@@ -359,26 +416,31 @@ class KeyboardDoneButton extends StatelessWidget {
         if (onTap != null) onTap!();
       },
       child: Container(
-        color: notifires.getbgcolor,
+        color: notifier.getbgcolor,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+              padding: const EdgeInsets.symmetric(
+                horizontal: RaidenSpacing.lg,
+                vertical: RaidenSpacing.xs,
+              ),
               child: Container(
                 height: 40,
                 width: 100,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: backgroundColor,
-                  borderRadius: BorderRadius.circular(8),
+                  color: backgroundColor ?? raidenGold,
+                  borderRadius: BorderRadius.circular(RaidenRadius.sm),
+                  boxShadow: RaidenShadows.elevation1,
                 ),
                 child: Text(
                   label,
                   style: TextStyle(
-                    color: textColor,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
+                    fontFamily: RaidenTypography.fontFamilyFallback,
+                    color: textColor ?? raidenBlack,
+                    fontSize: RaidenTypography.bodyLarge,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -389,234 +451,115 @@ class KeyboardDoneButton extends StatelessWidget {
     );
   }
 }
+
+/// Search text field with Raiden styling - pill shape.
+class RaidenSearchField extends StatelessWidget {
+  final TextEditingController controller;
+  final String hintText;
+  final VoidCallback? onTap;
+  final ValueChanged<String>? onChanged;
+  final VoidCallback? onClear;
+  final bool readOnly;
+  final bool autofocus;
+
+  const RaidenSearchField({
+    super.key,
+    required this.controller,
+    this.hintText = 'Where to?',
+    this.onTap,
+    this.onChanged,
+    this.onClear,
+    this.readOnly = false,
+    this.autofocus = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final notifier = Provider.of<ColorNotifires>(context);
+
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(RaidenRadius.full),
+        boxShadow: RaidenShadows.elevation2,
+      ),
+      child: TextField(
+        controller: controller,
+        onTap: onTap,
+        onChanged: onChanged,
+        readOnly: readOnly,
+        autofocus: autofocus,
+        cursorColor: raidenGold,
+        style: bodyLarge(context),
+        decoration: InputDecoration(
+          hintText: hintText,
+          hintStyle: bodyLarge(context, color: notifier.getInputHintColor),
+          filled: true,
+          fillColor: notifier.getElevatedSurface,
+          prefixIcon: const Icon(
+            Icons.bolt,
+            color: raidenGold,
+          ),
+          suffixIcon: controller.text.isNotEmpty && onClear != null
+              ? IconButton(
+                  icon: Icon(
+                    Icons.clear,
+                    color: notifier.getTextSecondary,
+                    size: 20,
+                  ),
+                  onPressed: onClear,
+                )
+              : null,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(RaidenRadius.full),
+            borderSide: BorderSide.none,
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(RaidenRadius.full),
+            borderSide: BorderSide.none,
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(RaidenRadius.full),
+            borderSide: const BorderSide(color: raidenGold, width: 2),
+          ),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: RaidenSpacing.lg,
+            vertical: RaidenSpacing.md,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// Phone length map for validation
 final Map<String, int> phoneLengths = {
-  'AF': 9, // Afghanistan
-  'AL': 9, // Albania
-  'DZ': 9, // Algeria
-  'AS': 10, // American Samoa
-  'AD': 6, // Andorra
-  'AO': 9, // Angola
-  'AI': 7, // Anguilla
-  'AG': 7, // Antigua and Barbuda
-  'AR': 10, // Argentina
-  'AM': 8, // Armenia
-  'AW': 7, // Aruba
-  'AU': 9, // Australia
-  'AT': 10, // Austria
-  'AZ': 9, // Azerbaijan
-  'BS': 7, // Bahamas
-  'BH': 8, // Bahrain
-  'BD': 10, // Bangladesh
-  'BB': 7, // Barbados
-  'BY': 9, // Belarus
-  'BE': 9, // Belgium
-  'BZ': 7, // Belize
-  'BJ': 8, // Benin
-  'BM': 7, // Bermuda
-  'BT': 8, // Bhutan
-  'BO': 8, // Bolivia
-  'BA': 8, // Bosnia and Herzegovina
-  'BW': 8, // Botswana
-  'BR': 11, // Brazil
-  'IO': 7, // British Indian Ocean Territory
-  'VG': 7, // British Virgin Islands
-  'BN': 7, // Brunei
-  'BG': 9, // Bulgaria
-  'BF': 8, // Burkina Faso
-  'BI': 8, // Burundi
-  'KH': 9, // Cambodia
-  'CM': 9, // Cameroon
-  'CA': 10, // Canada
-  'CV': 7, // Cape Verde
-  'KY': 7, // Cayman Islands
-  'CF': 8, // Central African Republic
-  'TD': 8, // Chad
-  'CL': 9, // Chile
-  'CN': 11, // China
-  'CX': 9, // Christmas Island
-  'CC': 6, // Cocos Islands
-  'CO': 10, // Colombia
-  'KM': 7, // Comoros
-  'CK': 5, // Cook Islands
-  'CR': 8, // Costa Rica
-  'HR': 9, // Croatia
-  'CU': 8, // Cuba
-  'CY': 8, // Cyprus
-  'CZ': 9, // Czech Republic
-  'CD': 9, // Democratic Republic of the Congo
-  'DK': 8, // Denmark
-  'DJ': 6, // Djibouti
-  'DM': 7, // Dominica
-  'DO': 10, // Dominican Republic
-  'TL': 7, // East Timor
-  'EC': 9, // Ecuador
-  'EG': 10, // Egypt
-  'SV': 8, // El Salvador
-  'GQ': 9, // Equatorial Guinea
-  'ER': 7, // Eritrea
-  'EE': 8, // Estonia
-  'ET': 9, // Ethiopia
-  'FJ': 7, // Fiji
-  'FI': 10, // Finland
-  'FR': 9, // France
-  'GA': 7, // Gabon
-  'GM': 7, // Gambia
-  'GE': 9, // Georgia
-  'DE': 11, // Germany
-  'GH': 9, // Ghana
-  'GI': 8, // Gibraltar
-  'GR': 10, // Greece
-  'GL': 6, // Greenland
-  'GD': 7, // Grenada
-  'GU': 10, // Guam
-  'GT': 8, // Guatemala
-  'GN': 9, // Guinea
-  'GW': 7, // Guinea-Bissau
-  'GY': 7, // Guyana
-  'HT': 8, // Haiti
-  'HN': 8, // Honduras
-  'HK': 8, // Hong Kong
-  'HU': 9, // Hungary
-  'IS': 7, // Iceland
-  'IN': 10, // India
-  'ID': 10, // Indonesia
-  'IR': 10, // Iran
-  'IQ': 10, // Iraq
-  'IE': 9, // Ireland
-  'IL': 9, // Israel
-  'IT': 10, // Italy
-  'JM': 7, // Jamaica
-  'JP': 10, // Japan
-  'JO': 9, // Jordan
-  'KZ': 10, // Kazakhstan
-  'KE': 9, // Kenya
-  'KI': 8, // Kiribati
-  'KW': 8, // Kuwait
-  'KG': 9, // Kyrgyzstan
-  'LA': 10, // Laos
-  'LV': 8, // Latvia
-  'LB': 8, // Lebanon
-  'LS': 8, // Lesotho
-  'LR': 7, // Liberia
-  'LY': 9, // Libya
-  'LI': 7, // Liechtenstein
-  'LT': 8, // Lithuania
-  'LU': 9, // Luxembourg
-  'MO': 8, // Macau
-  'MK': 8, // Macedonia
-  'MG': 9, // Madagascar
-  'MW': 9, // Malawi
-  'MY': 9, // Malaysia
-  'MV': 7, // Maldives
-  'ML': 8, // Mali
-  'MT': 8, // Malta
-  'MH': 7, // Marshall Islands
-  'MR': 8, // Mauritania
-  'MU': 7, // Mauritius
-  'YT': 9, // Mayotte
-  'MX': 10, // Mexico
-  'FM': 7, // Micronesia
-  'MD': 8, // Moldova
-  'MC': 9, // Monaco
-  'MN': 8, // Mongolia
-  'ME': 8, // Montenegro
-  'MS': 7, // Montserrat
-  'MA': 9, // Morocco
-  'MZ': 9, // Mozambique
-  'MM': 9, // Myanmar
-  'NA': 9, // Namibia
-  'NR': 7, // Nauru
-  'NP': 10, // Nepal
-  'NL': 9, // Netherlands
-  'AN': 9, // Netherlands Antilles
-  'NC': 6, // New Caledonia
-  'NZ': 9, // New Zealand
-  'NI': 8, // Nicaragua
-  'NE': 8, // Niger
-  'NG': 10, // Nigeria
-  'NU': 4, // Niue
-  'NF': 6, // Norfolk Island
-  'KP': 10, // North Korea
-  'MP': 10, // Northern Mariana Islands
-  'NO': 8, // Norway
-  'OM': 8, // Oman
-  'PK': 10, // Pakistan
-  'PW': 7, // Palau
-  'PA': 8, // Panama
-  'PG': 8, // Papua New Guinea
-  'PY': 9, // Paraguay
-  'PE': 9, // Peru
-  'PH': 10, // Philippines
-  'PL': 9, // Poland
-  'PT': 9, // Portugal
-  'PR': 10, // Puerto Rico
-  'QA': 8, // Qatar
-  'CG': 9, // Republic of the Congo
-  'RE': 9, // Réunion
-  'RO': 10, // Romania
-  'RU': 10, // Russia
-  'RW': 9, // Rwanda
-  'BL': 9, // Saint Barthélemy
-  'SH': 5, // Saint Helena
-  'KN': 7, // Saint Kitts and Nevis
-  'LC': 7, // Saint Lucia
-  'MF': 9, // Saint Martin
-  'PM': 6, // Saint Pierre and Miquelon
-  'VC': 7, // Saint Vincent and the Grenadines
-  'WS': 7, // Samoa
-  'SM': 9, // San Marino
-  'ST': 7, // São Tomé and Príncipe
-  'SA': 9, // Saudi Arabia
-  'SN': 9, // Senegal
-  'RS': 9, // Serbia
-  'SC': 7, // Seychelles
-  'SL': 8, // Sierra Leone
-  'SG': 8, // Singapore
-  'SX': 10, // Sint Maarten
-  'SK': 9, // Slovakia
-  'SI': 9, // Slovenia
-  'SB': 7, // Solomon Islands
-  'SO': 7, // Somalia
-  'ZA': 9, // South Africa
-  'KR': 10, // South Korea
-  'SS': 9, // South Sudan
-  'ES': 9, // Spain
-  'LK': 10, // Sri Lanka
-  'SD': 9, // Sudan
-  'SR': 7, // Suriname
-  'SJ': 8, // Svalbard and Jan Mayen
-  'SZ': 8, // Swaziland
-  'SE': 7, // Sweden
-  'CH': 9, // Switzerland
-  'SY': 9, // Syria
-  'TW': 10, // Taiwan
-  'TJ': 9, // Tajikistan
-  'TZ': 9, // Tanzania
-  'TH': 9,
-  'TG': 8, // Togo
-  'TK': 4, // Tokelau
-  'TO': 5, // Tonga
-  'TT': 7, // Trinidad and Tobago
-  'TN': 8, // Tunisia
-  'TR': 10, // Turkey
-  'TM': 8, // Turkmenistan
-  'TC': 7, // Turks and Caicos Islands
-  'TV': 5, // Tuvalu
-  'UG': 9, // Uganda
-  'UA': 10, // Ukraine
-  'AE': 9, // United Arab Emirates
-  'GB': 10, // United Kingdom
-  'US': 10, // United States
-  'UY': 9, // Uruguay
-  'UZ': 9, // Uzbekistan
-  'VU': 7, // Vanuatu
-  'VA': 9, // Vatican
-  'VE': 10, // Venezuela
-  'VN': 10, // Vietnam
-  'WF': 6, // Wallis and Futuna
-  'YE': 9, // Yemen
-  'ZM': 9, // Zambia
-  'ZW': 9, // Zimbabwe
+  'AF': 9, 'AL': 9, 'DZ': 9, 'AS': 10, 'AD': 6, 'AO': 9, 'AI': 7, 'AG': 7,
+  'AR': 10, 'AM': 8, 'AW': 7, 'AU': 9, 'AT': 10, 'AZ': 9, 'BS': 7, 'BH': 8,
+  'BD': 10, 'BB': 7, 'BY': 9, 'BE': 9, 'BZ': 7, 'BJ': 8, 'BM': 7, 'BT': 8,
+  'BO': 8, 'BA': 8, 'BW': 8, 'BR': 11, 'IO': 7, 'VG': 7, 'BN': 7, 'BG': 9,
+  'BF': 8, 'BI': 8, 'KH': 9, 'CM': 9, 'CA': 10, 'CV': 7, 'KY': 7, 'CF': 8,
+  'TD': 8, 'CL': 9, 'CN': 11, 'CX': 9, 'CC': 6, 'CO': 10, 'KM': 7, 'CK': 5,
+  'CR': 8, 'HR': 9, 'CU': 8, 'CY': 8, 'CZ': 9, 'CD': 9, 'DK': 8, 'DJ': 6,
+  'DM': 7, 'DO': 10, 'TL': 7, 'EC': 9, 'EG': 10, 'SV': 8, 'GQ': 9, 'ER': 7,
+  'EE': 8, 'ET': 9, 'FJ': 7, 'FI': 10, 'FR': 9, 'GA': 7, 'GM': 7, 'GE': 9,
+  'DE': 11, 'GH': 9, 'GI': 8, 'GR': 10, 'GL': 6, 'GD': 7, 'GU': 10, 'GT': 8,
+  'GN': 9, 'GW': 7, 'GY': 7, 'HT': 8, 'HN': 8, 'HK': 8, 'HU': 9, 'IS': 7,
+  'IN': 10, 'ID': 10, 'IR': 10, 'IQ': 10, 'IE': 9, 'IL': 9, 'IT': 10, 'JM': 7,
+  'JP': 10, 'JO': 9, 'KZ': 10, 'KE': 9, 'KI': 8, 'KW': 8, 'KG': 9, 'LA': 10,
+  'LV': 8, 'LB': 8, 'LS': 8, 'LR': 7, 'LY': 9, 'LI': 7, 'LT': 8, 'LU': 9,
+  'MO': 8, 'MK': 8, 'MG': 9, 'MW': 9, 'MY': 9, 'MV': 7, 'ML': 8, 'MT': 8,
+  'MH': 7, 'MR': 8, 'MU': 7, 'YT': 9, 'MX': 10, 'FM': 7, 'MD': 8, 'MC': 9,
+  'MN': 8, 'ME': 8, 'MS': 7, 'MA': 9, 'MZ': 9, 'MM': 9, 'NA': 9, 'NR': 7,
+  'NP': 10, 'NL': 9, 'AN': 9, 'NC': 6, 'NZ': 9, 'NI': 8, 'NE': 8, 'NG': 10,
+  'NU': 4, 'NF': 6, 'KP': 10, 'MP': 10, 'NO': 8, 'OM': 8, 'PK': 10, 'PW': 7,
+  'PA': 8, 'PG': 8, 'PY': 9, 'PE': 9, 'PH': 10, 'PL': 9, 'PT': 9, 'PR': 10,
+  'QA': 8, 'CG': 9, 'RE': 9, 'RO': 10, 'RU': 10, 'RW': 9, 'BL': 9, 'SH': 5,
+  'KN': 7, 'LC': 7, 'MF': 9, 'PM': 6, 'VC': 7, 'WS': 7, 'SM': 9, 'ST': 7,
+  'SA': 9, 'SN': 9, 'RS': 9, 'SC': 7, 'SL': 8, 'SG': 8, 'SX': 10, 'SK': 9,
+  'SI': 9, 'SB': 7, 'SO': 7, 'ZA': 9, 'KR': 10, 'SS': 9, 'ES': 9, 'LK': 10,
+  'SD': 9, 'SR': 7, 'SJ': 8, 'SZ': 8, 'SE': 7, 'CH': 9, 'SY': 9, 'TW': 10,
+  'TJ': 9, 'TZ': 9, 'TH': 9, 'TG': 8, 'TK': 4, 'TO': 5, 'TT': 7, 'TN': 8,
+  'TR': 10, 'TM': 8, 'TC': 7, 'TV': 5, 'UG': 9, 'UA': 10, 'AE': 9, 'GB': 10,
+  'US': 10, 'UY': 9, 'UZ': 9, 'VU': 7, 'VA': 9, 'VE': 10, 'VN': 10, 'WF': 6,
+  'YE': 9, 'ZM': 9, 'ZW': 9,
 };
-
-
