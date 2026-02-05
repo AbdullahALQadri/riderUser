@@ -23,11 +23,109 @@ import 'package:ride_on/Core/Utils/translate.dart';
 import 'package:ride_on/Features/Onboarding/Presentation/Cubit/localizations_cubit.dart';
 import 'package:ride_on/Features/Profile/Presentation/Cubit/delete_account_cubit.dart';
 
-Widget commonlyUserLogo() {
-  return Image.asset(
-    'assets/images/appIcon.png',
-    height: 100,
+/// Responsive app logo widget.
+///
+/// Automatically scales based on screen size while preserving aspect ratio.
+/// - Uses 30% of screen width by default (clamped between 100-180px)
+/// - No background, preserves transparency
+/// - High resolution asset for sharp rendering
+///
+/// [size] - Optional fixed size. If null, uses responsive sizing.
+/// [maxSize] - Maximum size limit (default: 180px)
+/// [minSize] - Minimum size limit (default: 100px)
+Widget commonlyUserLogo({double? size, double maxSize = 180, double minSize = 100}) {
+  return Builder(
+    builder: (context) {
+      final screenWidth = MediaQuery.of(context).size.width;
+      // Calculate responsive size: 30% of screen width, clamped between min and max
+      final responsiveSize = size ?? (screenWidth * 0.35).clamp(minSize, maxSize);
+
+      return Image.asset(
+        'assets/images/appIcon.png',
+        width: responsiveSize,
+        height: responsiveSize,
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.high,
+      );
+    },
   );
+}
+
+/// Large responsive logo for splash screens.
+/// Uses 40% of screen width, clamped between 120-220px.
+Widget splashLogo() {
+  return Builder(
+    builder: (context) {
+      final screenWidth = MediaQuery.of(context).size.width;
+      final responsiveSize = (screenWidth * 0.40).clamp(120.0, 220.0);
+
+      return Image.asset(
+        'assets/images/appIcon.png',
+        width: responsiveSize,
+        height: responsiveSize,
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.high,
+      );
+    },
+  );
+}
+
+/// Stateless widget version for more control over logo display.
+class AppLogo extends StatelessWidget {
+  /// Fixed size for the logo. If null, uses responsive sizing.
+  final double? size;
+
+  /// Maximum size when using responsive sizing.
+  final double maxSize;
+
+  /// Minimum size when using responsive sizing.
+  final double minSize;
+
+  /// Percentage of screen width to use (0.0 - 1.0).
+  final double screenWidthFraction;
+
+  const AppLogo({
+    super.key,
+    this.size,
+    this.maxSize = 180,
+    this.minSize = 100,
+    this.screenWidthFraction = 0.35,
+  });
+
+  /// Large logo preset for splash screens.
+  const AppLogo.splash({super.key})
+      : size = null,
+        maxSize = 220,
+        minSize = 120,
+        screenWidthFraction = 0.40;
+
+  /// Medium logo preset for auth screens.
+  const AppLogo.auth({super.key})
+      : size = null,
+        maxSize = 160,
+        minSize = 100,
+        screenWidthFraction = 0.35;
+
+  /// Small logo preset for headers/app bars.
+  const AppLogo.small({super.key})
+      : size = null,
+        maxSize = 80,
+        minSize = 48,
+        screenWidthFraction = 0.15;
+
+  @override
+  Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final responsiveSize = size ?? (screenWidth * screenWidthFraction).clamp(minSize, maxSize);
+
+    return Image.asset(
+      'assets/images/appIcon.png',
+      width: responsiveSize,
+      height: responsiveSize,
+      fit: BoxFit.contain,
+      filterQuality: FilterQuality.high,
+    );
+  }
 }
 
 class CustomsButtons extends StatelessWidget {

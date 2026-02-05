@@ -100,9 +100,9 @@ class _SignUpFormWidgetState extends State<SignUpFormWidget> with FormMixin {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          const SizedBox(height: 130),
-          commonlyUserLogo(),
-          const SizedBox(height: 10),
+          const SizedBox(height: 100),
+          commonlyUserLogo(maxSize: 160, minSize: 100),
+          const SizedBox(height: 16),
           Text("Get Started".translate(context), style: heading1(context)),
           Text(
             "Create an account to continue.".translate(context),

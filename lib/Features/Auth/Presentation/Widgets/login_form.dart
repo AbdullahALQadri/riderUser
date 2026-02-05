@@ -77,9 +77,9 @@ class _LoginFormWidgetState extends State<LoginFormWidget> with FormMixin {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          const SizedBox(height: 150),
-          commonlyUserLogo(),
-          const SizedBox(height: 10),
+          const SizedBox(height: 120),
+          commonlyUserLogo(maxSize: 160, minSize: 100),
+          const SizedBox(height: 16),
           Text("Sign in".translate(context), style: heading1(context)),
           Text(
             "Welcome Back".translate(context),

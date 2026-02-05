@@ -1,8 +1,8 @@
-import 'package:ride_on/Core/Extensions/workspace.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:ride_on/Config/Themes/app_theme.dart';
-import '../../../../../core/utils/common_widget.dart';
+import 'package:ride_on/Core/Extensions/workspace.dart';
+import 'package:ride_on/Core/Utils/common_widget.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -55,8 +55,9 @@ class _SplashScreenState extends State<SplashScreen>
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    commonlyUserLogo(),
-                    Text("RideOn Taxi",style: heading1(context).copyWith(color: Colors.black,fontSize: 25),)
+                    splashLogo(),
+                    const SizedBox(height: 16),
+                    Text("Raiden",style: heading1(context).copyWith(color: Colors.black,fontSize: 28, letterSpacing: 2),)
                   ],
                 ),
               ),
