@@ -36,9 +36,12 @@ class _MyDrawerState extends State<MyDrawer> {
       context
           .read<BookRideRealTimeDataBaseCubit>()
           .updateUserImageUrl(userImageUrl: myImage);
-      context.read<UpdateRideRequestParameterCubit>().updateFirebaseUserParameter(
-          rideId: context.read<BookRideRealTimeDataBaseCubit>().state.rideId,
-          userParameter: {"userImageUrl": myImage});
+      context
+          .read<UpdateRideRequestParameterCubit>()
+          .updateFirebaseUserParameter(
+              rideId:
+                  context.read<BookRideRealTimeDataBaseCubit>().state.rideId,
+              userParameter: {"userImageUrl": myImage});
       context.read<NameCubit>().updateName(loginModel?.data?.firstName ?? "");
       context.read<EmailCubit>().updateEmail(loginModel?.data?.email ?? "");
     });
@@ -46,9 +49,11 @@ class _MyDrawerState extends State<MyDrawer> {
 
   @override
   Widget build(BuildContext context) {
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
     return ClipRRect(
-      borderRadius: const BorderRadius.horizontal(
-        right: Radius.circular(50),
+      borderRadius: BorderRadius.horizontal(
+        left: isRtl ? const Radius.circular(50) : Radius.zero,
+        right: !isRtl ? const Radius.circular(50) : Radius.zero,
       ),
       child: Drawer(
         width: MediaQuery.of(context).size.width * 0.6,
@@ -67,8 +72,11 @@ class _MyDrawerState extends State<MyDrawer> {
                       Navigator.of(context).pop();
                     },
                     child: Row(children: [
-                      Icon(Icons.arrow_back_ios_new,
-                          color: blackColor, size: 15),
+                      Icon(
+                          
+                               Icons.arrow_back_ios_new,
+                          color: blackColor,
+                          size: 15),
                       const SizedBox(width: 4),
                       Text("Back".translate(context),
                           style: heading3Grey1(context))

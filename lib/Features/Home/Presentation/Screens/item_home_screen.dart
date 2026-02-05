@@ -33,8 +33,7 @@ class ItemHomeScreen extends StatefulWidget {
 }
 
 class _ItemHomeScreenState extends State<ItemHomeScreen> {
-  final ValueNotifier<List<double>> _selectedLocation =
-      ValueNotifier([0, 0]);
+  final ValueNotifier<List<double>> _selectedLocation = ValueNotifier([0, 0]);
   static const List<double> _defaultLocation = [37.7749, -122.4194];
   Timer? _debounceTimer; // San Francisco
   bool showAlert = false;
@@ -50,9 +49,12 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
       context
           .read<BookRideRealTimeDataBaseCubit>()
           .updateUserImageUrl(userImageUrl: myImage);
-      context.read<UpdateRideRequestParameterCubit>().updateFirebaseUserParameter(
-          rideId: context.read<BookRideRealTimeDataBaseCubit>().state.rideId,
-          userParameter: {"userImageUrl": myImage});
+      context
+          .read<UpdateRideRequestParameterCubit>()
+          .updateFirebaseUserParameter(
+              rideId:
+                  context.read<BookRideRealTimeDataBaseCubit>().state.rideId,
+              userParameter: {"userImageUrl": myImage});
       context.read<NameCubit>().updateName(loginModel?.data?.firstName ?? "");
       context.read<EmailCubit>().updateEmail(loginModel?.data?.email ?? "");
       _initializeApp();
@@ -173,76 +175,75 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
         canPop: false,
         child: Builder(
           builder: (context) {
-            final isRtl = Directionality.of(context) == TextDirection.rtl;
             return Scaffold(
               extendBodyBehindAppBar: true,
-              drawer: isRtl ? null : const MyDrawer(),
-              endDrawer: isRtl ? const MyDrawer() : null,
+              drawer: MyDrawer(),
+              endDrawer: MyDrawer(),
               key: _scaffoldKey,
-        appBar: PreferredSize(
-          preferredSize:
-              const Size.fromHeight(170), // Custom height for both sections
-          child: Container(
-            color: Colors.transparent,
-            child: SafeArea(
-              child: Column(
-                children: [
-                  _buildHeader(),
-                  const SizedBox(height: 5),
-                  _buildLocationInput(),
-                ],
-              ),
-            ),
-          ),
-        ),
-        body: Container(
-          height: double.maxFinite,
-          width: double.maxFinite,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                const Color(0xFFFFFFFF),
-
-                const Color(0xFFFFFBF3), // white
-                const Color(0xFFFAE4A9), // white
-                const Color(0xFFFAE4A9), // white
-                const Color(0xFFFAE4A9), // white
-                const Color(0xFFFDDD8C),
-                themeColor.withValues(alpha: 0.7) // white
-              ],
-            ),
-          ),
-          child: Stack(
-            children: [
-              Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  child: SvgPicture.asset(
-                    "assets/images/home_group.svg",
-                  )),
-              SafeArea(
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildPromoBanner(),
-                      const SizedBox(height: 20),
-                      if (recentDropLocations.isNotEmpty)
-                        _buildRecentSearches(),
-                      const SizedBox(height: 20),
-                      _buildExploreSection(),
-                      const SizedBox(height: 20),
-                    ],
+              appBar: PreferredSize(
+                preferredSize: const Size.fromHeight(
+                    170), // Custom height for both sections
+                child: Container(
+                  color: Colors.transparent,
+                  child: SafeArea(
+                    child: Column(
+                      children: [
+                        _buildHeader(),
+                        const SizedBox(height: 5),
+                        _buildLocationInput(),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ],
-          ),
-        ),
-      );
+              body: Container(
+                height: double.maxFinite,
+                width: double.maxFinite,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      const Color(0xFFFFFFFF),
+
+                      const Color(0xFFFFFBF3), // white
+                      const Color(0xFFFAE4A9), // white
+                      const Color(0xFFFAE4A9), // white
+                      const Color(0xFFFAE4A9), // white
+                      const Color(0xFFFDDD8C),
+                      themeColor.withValues(alpha: 0.7) // white
+                    ],
+                  ),
+                ),
+                child: Stack(
+                  children: [
+                    Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        child: SvgPicture.asset(
+                          "assets/images/home_group.svg",
+                        )),
+                    SafeArea(
+                      child: SingleChildScrollView(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildPromoBanner(),
+                            const SizedBox(height: 20),
+                            if (recentDropLocations.isNotEmpty)
+                              _buildRecentSearches(),
+                            const SizedBox(height: 20),
+                            _buildExploreSection(),
+                            const SizedBox(height: 20),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
           },
         ),
       ),
@@ -253,7 +254,7 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
   void _openDrawer() {
     final isRtl = Directionality.of(context) == TextDirection.rtl;
     if (isRtl) {
-      _scaffoldKey.currentState?.openEndDrawer();
+      _scaffoldKey.currentState?.openDrawer();
     } else {
       _scaffoldKey.currentState?.openDrawer();
     }
@@ -501,7 +502,8 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
                     children: [
                       Image.asset(
                         "assets/images/appIcon.png",
-                        height: 60,
+                        height: 70,
+                        width: 70,
                       ),
                       const SizedBox(height: 2),
                       Text(
@@ -707,12 +709,14 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
                         item.image ?? "",
                         width: 45,
                         height: 45,
-                        errorBuilder: (_, __, ___) => const Icon(Icons.image, size: 45),
+                        errorBuilder: (_, __, ___) =>
+                            const Icon(Icons.image, size: 45),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         item.name ?? "",
-                        style: heading3(context).copyWith(color: blackColor, fontSize: 11),
+                        style: heading3(context)
+                            .copyWith(color: blackColor, fontSize: 11),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.center,
