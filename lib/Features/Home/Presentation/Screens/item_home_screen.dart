@@ -171,10 +171,14 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
         onPopInvoked: (v) async =>
             dialogExit(context), // Assuming this is defined elsewhere
         canPop: false,
-        child: Scaffold(
-        extendBodyBehindAppBar: true,
-        drawer: const MyDrawer(),
-        key: _scaffoldKey,
+        child: Builder(
+          builder: (context) {
+            final isRtl = Directionality.of(context) == TextDirection.rtl;
+            return Scaffold(
+              extendBodyBehindAppBar: true,
+              drawer: isRtl ? null : const MyDrawer(),
+              endDrawer: isRtl ? const MyDrawer() : null,
+              key: _scaffoldKey,
         appBar: PreferredSize(
           preferredSize:
               const Size.fromHeight(170), // Custom height for both sections
@@ -238,9 +242,21 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
             ],
           ),
         ),
-      ),
+      );
+          },
+        ),
       ),
     );
+  }
+
+  /// Helper to open drawer based on text direction
+  void _openDrawer() {
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    if (isRtl) {
+      _scaffoldKey.currentState?.openEndDrawer();
+    } else {
+      _scaffoldKey.currentState?.openDrawer();
+    }
   }
 
   Widget _buildHeader() {
@@ -251,7 +267,7 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
           BlocBuilder<MyImageCubit, String>(builder: (context, imageUrl) {
             final hasImage = imageUrl.isNotEmpty;
             return InkWell(
-              onTap: () => _scaffoldKey.currentState?.openDrawer(),
+              onTap: _openDrawer,
               child: hasImage
                   ? ClipOval(
                       child: Container(
@@ -323,7 +339,7 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   InkWell(
-                    onTap: () => _scaffoldKey.currentState?.openDrawer(),
+                    onTap: _openDrawer,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 10, vertical: 8),
