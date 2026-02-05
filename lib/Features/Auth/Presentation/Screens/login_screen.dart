@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:provider/provider.dart';
 import 'package:ride_on/Core/Widgets/custom_text_form_field.dart';
+import 'package:ride_on/Core/Utils/responsive.dart';
 import 'package:ride_on/Features/Auth/Presentation/Cubit/apple_login_cubit.dart';
 import 'package:ride_on/Features/Auth/Presentation/Cubit/google_login_cubit.dart';
 import 'package:ride_on/Features/Auth/Presentation/Cubit/login_cubit.dart';
@@ -14,7 +15,6 @@ import 'package:ride_on/Features/Onboarding/Presentation/Screens/language_select
 import 'package:ride_on/Core/Extensions/workspace.dart';
 import 'package:ride_on/Core/Utils/common_widget.dart';
 import 'package:ride_on/Config/Themes/app_colors.dart';
-import 'package:ride_on/Config/Themes/app_theme.dart';
 import 'google_update_screen.dart';
 import 'otp_screen.dart';
 
@@ -145,8 +145,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   SafeArea(
                     child: SizedBox.expand(
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: Dimensions.paddingSizeLarge,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: Responsive.of(context).horizontalPadding,
                         ),
                         child: loginForm(
                             formKey: _formKey,
@@ -157,9 +157,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                   Positioned(
-                      top: 70,
-                      left: 10,
-                      right: 10,
+                      top: Responsive.of(context).hp(8),
+                      left: Responsive.of(context).wp(2.5),
+                      right: Responsive.of(context).wp(2.5),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: [

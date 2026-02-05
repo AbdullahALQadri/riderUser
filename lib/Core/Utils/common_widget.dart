@@ -6,6 +6,7 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:ride_on/Core/Extensions/workspace.dart';
+import 'package:ride_on/Core/Utils/responsive.dart';
 import 'package:bot_toast/bot_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -26,9 +27,7 @@ import 'package:ride_on/Features/Profile/Presentation/Cubit/delete_account_cubit
 /// Responsive app logo widget.
 ///
 /// Automatically scales based on screen size while preserving aspect ratio.
-/// - Uses 30% of screen width by default (clamped between 100-180px)
-/// - No background, preserves transparency
-/// - High resolution asset for sharp rendering
+/// Uses the Responsive utility for consistent sizing across the app.
 ///
 /// [size] - Optional fixed size. If null, uses responsive sizing.
 /// [maxSize] - Maximum size limit (default: 180px)
@@ -36,9 +35,13 @@ import 'package:ride_on/Features/Profile/Presentation/Cubit/delete_account_cubit
 Widget commonlyUserLogo({double? size, double maxSize = 180, double minSize = 100}) {
   return Builder(
     builder: (context) {
-      final screenWidth = MediaQuery.of(context).size.width;
-      // Calculate responsive size: 30% of screen width, clamped between min and max
-      final responsiveSize = size ?? (screenWidth * 0.35).clamp(minSize, maxSize);
+      final responsive = Responsive.of(context);
+      // Calculate responsive size using percentage-based sizing
+      final responsiveSize = size ?? responsive.logoSize(
+        percentage: 35,
+        min: minSize,
+        max: maxSize,
+      );
 
       return Image.asset(
         'assets/images/appIcon.png',
@@ -52,12 +55,12 @@ Widget commonlyUserLogo({double? size, double maxSize = 180, double minSize = 10
 }
 
 /// Large responsive logo for splash screens.
-/// Uses 40% of screen width, clamped between 120-220px.
+/// Uses the Responsive utility's splashLogoSize for consistent sizing.
 Widget splashLogo() {
   return Builder(
     builder: (context) {
-      final screenWidth = MediaQuery.of(context).size.width;
-      final responsiveSize = (screenWidth * 0.40).clamp(120.0, 220.0);
+      final responsive = Responsive.of(context);
+      final responsiveSize = responsive.splashLogoSize;
 
       return Image.asset(
         'assets/images/appIcon.png',
@@ -71,6 +74,7 @@ Widget splashLogo() {
 }
 
 /// Stateless widget version for more control over logo display.
+/// Uses the Responsive utility for consistent sizing across the app.
 class AppLogo extends StatelessWidget {
   /// Fixed size for the logo. If null, uses responsive sizing.
   final double? size;
@@ -81,15 +85,15 @@ class AppLogo extends StatelessWidget {
   /// Minimum size when using responsive sizing.
   final double minSize;
 
-  /// Percentage of screen width to use (0.0 - 1.0).
-  final double screenWidthFraction;
+  /// Percentage of screen width to use (0-100 for Responsive.wp).
+  final double screenWidthPercentage;
 
   const AppLogo({
     super.key,
     this.size,
     this.maxSize = 180,
     this.minSize = 100,
-    this.screenWidthFraction = 0.35,
+    this.screenWidthPercentage = 35,
   });
 
   /// Large logo preset for splash screens.
@@ -97,26 +101,30 @@ class AppLogo extends StatelessWidget {
       : size = null,
         maxSize = 220,
         minSize = 120,
-        screenWidthFraction = 0.40;
+        screenWidthPercentage = 40;
 
   /// Medium logo preset for auth screens.
   const AppLogo.auth({super.key})
       : size = null,
         maxSize = 160,
         minSize = 100,
-        screenWidthFraction = 0.35;
+        screenWidthPercentage = 35;
 
   /// Small logo preset for headers/app bars.
   const AppLogo.small({super.key})
       : size = null,
         maxSize = 80,
         minSize = 48,
-        screenWidthFraction = 0.15;
+        screenWidthPercentage = 15;
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final responsiveSize = size ?? (screenWidth * screenWidthFraction).clamp(minSize, maxSize);
+    final responsive = Responsive.of(context);
+    final responsiveSize = size ?? responsive.logoSize(
+      percentage: screenWidthPercentage,
+      min: minSize,
+      max: maxSize,
+    );
 
     return Image.asset(
       'assets/images/appIcon.png',

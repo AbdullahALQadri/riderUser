@@ -6,6 +6,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:ride_on/Core/Extensions/workspace.dart';
 import 'package:ride_on/Core/Mixins/form_mixin.dart';
 import 'package:ride_on/Core/Utils/common_widget.dart';
+import 'package:ride_on/Core/Utils/responsive.dart';
 import 'package:ride_on/Config/Themes/app_colors.dart';
 import 'package:ride_on/Config/Themes/app_theme.dart';
 import 'package:ride_on/Core/Utils/translate.dart';
@@ -95,37 +96,42 @@ class _SignUpFormWidgetState extends State<SignUpFormWidget> with FormMixin {
 
   @override
   Widget build(BuildContext context) {
+    final responsive = Responsive.of(context);
+
     return Form(
       key: _formKey,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          const SizedBox(height: 100),
-          commonlyUserLogo(maxSize: 160, minSize: 100),
-          const SizedBox(height: 16),
+          SizedBox(height: responsive.hp(12)),
+          commonlyUserLogo(
+            maxSize: responsive.authLogoSize,
+            minSize: responsive.adaptive(mobile: 100.0, tablet: 120.0),
+          ),
+          SizedBox(height: responsive.hp(2)),
           Text("Get Started".translate(context), style: heading1(context)),
           Text(
             "Create an account to continue.".translate(context),
             style:
                 regular2(context).copyWith(color: notifires.getGrey3whiteColor),
           ),
-          const SizedBox(height: 20),
+          SizedBox(height: responsive.hp(2.5)),
           _buildNameField(),
-          const SizedBox(height: 20),
+          SizedBox(height: responsive.hp(2.5)),
           _buildPhoneField(),
-          const SizedBox(height: 20),
+          SizedBox(height: responsive.hp(2.5)),
           _buildEmailField(),
-          const SizedBox(height: 20),
+          SizedBox(height: responsive.hp(2.5)),
           _buildTermsCheckbox(),
-          const SizedBox(height: 50),
+          SizedBox(height: responsive.hp(6)),
           _buildSignUpButton(),
-          const SizedBox(height: 40),
+          SizedBox(height: responsive.hp(5)),
           _buildDivider(),
-          const SizedBox(height: 20),
+          SizedBox(height: responsive.hp(2.5)),
           _buildSocialLoginButtons(),
-          const SizedBox(height: 50),
+          SizedBox(height: responsive.hp(6)),
           _buildSignInRow(),
-          const SizedBox(height: 250),
+          SizedBox(height: responsive.hp(30)),
         ],
       ),
     );
@@ -299,24 +305,26 @@ class _SignUpFormWidgetState extends State<SignUpFormWidget> with FormMixin {
   }
 
   Widget _buildDivider() {
+    final responsive = Responsive.of(context);
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Container(
           height: 2,
-          width: MediaQuery.of(context).size.width * 0.08,
+          width: responsive.wp(8),
           color: notifires.getGrey4whiteColor,
         ),
-        const SizedBox(width: 10),
+        SizedBox(width: responsive.wp(2.5)),
         Text(
           "or Sign up with".translate(context),
           style: regular3(context),
         ),
-        const SizedBox(width: 10),
+        SizedBox(width: responsive.wp(2.5)),
         Container(
           height: 1.5,
-          width: MediaQuery.of(context).size.width * 0.08,
+          width: responsive.wp(8),
           color: notifires.getGrey4whiteColor,
         ),
       ],
@@ -324,6 +332,8 @@ class _SignUpFormWidgetState extends State<SignUpFormWidget> with FormMixin {
   }
 
   Widget _buildSocialLoginButtons() {
+    final responsive = Responsive.of(context);
+
     return Align(
       alignment: Alignment.center,
       child: Row(
@@ -335,7 +345,7 @@ class _SignUpFormWidgetState extends State<SignUpFormWidget> with FormMixin {
               context.read<GoogleLoginCubit>().googleLogin();
             },
           ),
-          if (Platform.isIOS) const SizedBox(width: 25),
+          if (Platform.isIOS) SizedBox(width: responsive.wp(6)),
           if (Platform.isIOS)
             loginWithOtherButton(
               icon: SvgPicture.asset("assets/images/apple_icon.svg"),

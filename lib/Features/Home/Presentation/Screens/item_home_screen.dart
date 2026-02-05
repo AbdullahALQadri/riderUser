@@ -642,7 +642,7 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
                 crossAxisSpacing: 10,
                 mainAxisSpacing: 10,
                 childAspectRatio: 1,
-                mainAxisExtent: 80),
+                mainAxisExtent: 90),
             itemBuilder: (_, index) {
               if (isLoading) return ShimmerLoader();
               final item = items[index];
@@ -677,16 +677,22 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Image.network(
                         item.image ?? "",
-                        width: 50,
-                        height: 50,
-                        errorBuilder: (_, __, ___) => const Icon(Icons.image),
+                        width: 45,
+                        height: 45,
+                        errorBuilder: (_, __, ___) => const Icon(Icons.image, size: 45),
                       ),
-                      Text(item.name ?? "",
-                          style: heading3(context)
-                              .copyWith(color: blackColor, fontSize: 12)),
+                      const SizedBox(height: 4),
+                      Text(
+                        item.name ?? "",
+                        style: heading3(context).copyWith(color: blackColor, fontSize: 11),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                      ),
                     ],
                   ),
                 ),

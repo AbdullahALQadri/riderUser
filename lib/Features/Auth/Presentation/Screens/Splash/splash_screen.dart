@@ -3,6 +3,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:ride_on/Config/Themes/app_theme.dart';
 import 'package:ride_on/Core/Extensions/workspace.dart';
 import 'package:ride_on/Core/Utils/common_widget.dart';
+import 'package:ride_on/Core/Utils/responsive.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -56,8 +57,15 @@ class _SplashScreenState extends State<SplashScreen>
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     splashLogo(),
-                    const SizedBox(height: 16),
-                    Text("Raiden",style: heading1(context).copyWith(color: Colors.black,fontSize: 28, letterSpacing: 2),)
+                    SizedBox(height: Responsive.of(context).hp(2)),
+                    Text(
+                      "Raiden",
+                      style: heading1(context).copyWith(
+                        color: Colors.black,
+                        fontSize: Responsive.of(context).sp(28),
+                        letterSpacing: 2,
+                      ),
+                    )
                   ],
                 ),
               ),
