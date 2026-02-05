@@ -74,37 +74,54 @@ class _LoginFormWidgetState extends State<LoginFormWidget> with FormMixin {
   @override
   Widget build(BuildContext context) {
     final responsive = Responsive.of(context);
+    final isKeyboardVisible = context.isKeyboardVisible;
 
     return Form(
       key: _formKey,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          const Spacer(flex: 2),
-          commonlyUserLogo(
-            maxSize: responsive.authLogoSize,
-            minSize: responsive.adaptive(mobile: 100.0, tablet: 120.0),
-          ),
-          SizedBox(height: responsive.hp(2)),
-          Text("Sign in".translate(context), style: heading1(context)),
-          SizedBox(height: responsive.hp(0.5)),
-          Text(
-            "Welcome Back".translate(context),
-            style: regular2(context).copyWith(color: notifires.getGrey3whiteColor),
-          ),
-          SizedBox(height: responsive.hp(4)),
-          _buildPhoneField(),
-          SizedBox(height: responsive.hp(3)),
-          _buildSignInButton(),
-          SizedBox(height: responsive.hp(4)),
-          _buildDivider(),
-          SizedBox(height: responsive.hp(3)),
-          _buildSocialLoginButtons(),
-          const Spacer(flex: 1),
-          _buildSignUpRow(),
-          SizedBox(height: responsive.hp(3)),
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          return SingleChildScrollView(
+            physics: isKeyboardVisible
+                ? const ClampingScrollPhysics()
+                : const NeverScrollableScrollPhysics(),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: constraints.maxHeight,
+              ),
+              child: IntrinsicHeight(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    const Spacer(flex: 2),
+                    commonlyUserLogo(
+                      maxSize: responsive.authLogoSize,
+                      minSize: responsive.adaptive(mobile: 100.0, tablet: 120.0),
+                    ),
+                    SizedBox(height: responsive.hp(2)),
+                    Text("Sign in".translate(context), style: heading1(context)),
+                    SizedBox(height: responsive.hp(0.5)),
+                    Text(
+                      "Welcome Back".translate(context),
+                      style: regular2(context).copyWith(color: notifires.getGrey3whiteColor),
+                    ),
+                    SizedBox(height: responsive.hp(4)),
+                    _buildPhoneField(),
+                    SizedBox(height: responsive.hp(3)),
+                    _buildSignInButton(),
+                    SizedBox(height: responsive.hp(4)),
+                    _buildDivider(),
+                    SizedBox(height: responsive.hp(3)),
+                    _buildSocialLoginButtons(),
+                    const Spacer(flex: 1),
+                    _buildSignUpRow(),
+                    SizedBox(height: responsive.hp(3)),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
       ),
     );
   }

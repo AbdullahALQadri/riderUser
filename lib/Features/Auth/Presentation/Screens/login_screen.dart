@@ -64,7 +64,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   },
                 )
               : null,
-          resizeToAvoidBottomInset: false,
+          resizeToAvoidBottomInset: true,
           backgroundColor: notifires.getbgcolor,
           body: MultiBlocListener(
               listeners: [
