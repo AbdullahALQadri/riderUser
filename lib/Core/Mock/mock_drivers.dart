@@ -21,9 +21,6 @@ class MockDrivers {
       'vehicleNumber': 'ABC-123',
       'vehicleColor': 'White',
       'rating': '4.8',
-      'totalRides': '1250',
-      'yearsExperience': '5',
-      'driverPhoto': 'https://randomuser.me/api/portraits/men/32.jpg',
     },
     {
       'driverName': 'Muhammad Ali',
@@ -34,9 +31,6 @@ class MockDrivers {
       'vehicleNumber': 'XYZ-789',
       'vehicleColor': 'Silver',
       'rating': '4.9',
-      'totalRides': '2100',
-      'yearsExperience': '7',
-      'driverPhoto': 'https://randomuser.me/api/portraits/men/45.jpg',
     },
     {
       'driverName': 'Hassan Raza',
@@ -47,9 +41,6 @@ class MockDrivers {
       'vehicleNumber': 'DEF-456',
       'vehicleColor': 'Red',
       'rating': '4.7',
-      'totalRides': '890',
-      'yearsExperience': '3',
-      'driverPhoto': 'https://randomuser.me/api/portraits/men/67.jpg',
     },
     {
       'driverName': 'Bilal Ahmed',
@@ -60,9 +51,6 @@ class MockDrivers {
       'vehicleNumber': 'GHI-321',
       'vehicleColor': 'Black',
       'rating': '4.6',
-      'totalRides': '650',
-      'yearsExperience': '2',
-      'driverPhoto': 'https://randomuser.me/api/portraits/men/22.jpg',
     },
     {
       'driverName': 'Usman Sheikh',
@@ -73,9 +61,6 @@ class MockDrivers {
       'vehicleNumber': 'JKL-654',
       'vehicleColor': 'Blue',
       'rating': '4.9',
-      'totalRides': '3200',
-      'yearsExperience': '8',
-      'driverPhoto': 'https://randomuser.me/api/portraits/men/55.jpg',
     },
     {
       'driverName': 'Farhan Malik',
@@ -86,9 +71,6 @@ class MockDrivers {
       'vehicleNumber': 'MNO-987',
       'vehicleColor': 'Grey',
       'rating': '4.5',
-      'totalRides': '420',
-      'yearsExperience': '1',
-      'driverPhoto': 'https://randomuser.me/api/portraits/men/78.jpg',
     },
     {
       'driverName': 'Kamran Tariq',
@@ -99,9 +81,6 @@ class MockDrivers {
       'vehicleNumber': 'PQR-147',
       'vehicleColor': 'White',
       'rating': '4.8',
-      'totalRides': '1800',
-      'yearsExperience': '6',
-      'driverPhoto': 'https://randomuser.me/api/portraits/men/36.jpg',
     },
     {
       'driverName': 'Imran Abbas',
@@ -112,9 +91,6 @@ class MockDrivers {
       'vehicleNumber': 'STU-258',
       'vehicleColor': 'Black',
       'rating': '4.7',
-      'totalRides': '1500',
-      'yearsExperience': '4',
-      'driverPhoto': 'https://randomuser.me/api/portraits/men/41.jpg',
     },
     {
       'driverName': 'Zain Ul Abideen',
@@ -125,9 +101,6 @@ class MockDrivers {
       'vehicleNumber': 'VWX-369',
       'vehicleColor': 'Yellow',
       'rating': '4.4',
-      'totalRides': '320',
-      'yearsExperience': '1',
-      'driverPhoto': 'https://randomuser.me/api/portraits/men/19.jpg',
     },
     {
       'driverName': 'Asad Mehmood',
@@ -138,9 +111,6 @@ class MockDrivers {
       'vehicleNumber': 'YZA-741',
       'vehicleColor': 'Brown',
       'rating': '4.6',
-      'totalRides': '980',
-      'yearsExperience': '3',
-      'driverPhoto': 'https://randomuser.me/api/portraits/men/62.jpg',
     },
   ];
 
@@ -251,12 +221,7 @@ class MockDrivers {
       'id': driverId,
       'driverName': template['driverName'],
       'driverNumber': template['driverNumber'],
-      'driverPhone': '${template['phoneCountry']}${template['driverNumber']}',
       'driverPhoneCountryCode': template['phoneCountry'],
-      'driverPhoto': template['driverPhoto'],
-      'driverRating': template['rating'],
-      'totalRides': template['totalRides'],
-      'yearsExperience': template['yearsExperience'],
       'vehicleMake': template['vehicleMake'],
       'vehicleModel': template['vehicleModel'],
       'vehicleNumber': template['vehicleNumber'],
@@ -269,18 +234,6 @@ class MockDrivers {
       'rideStatus': 'available',
       'docApprovedStatus': 'approved',
     };
-  }
-
-  /// Get a random driver template (for history records)
-  static Map<String, dynamic> getRandomDriverTemplate() {
-    final template = _driverTemplates[_random.nextInt(_driverTemplates.length)];
-    return Map<String, dynamic>.from(template);
-  }
-
-  /// Get driver template by index
-  static Map<String, dynamic> getDriverTemplateByIndex(int index) {
-    return Map<String, dynamic>.from(
-        _driverTemplates[index % _driverTemplates.length]);
   }
 
   /// Simulate driver moving towards a destination
