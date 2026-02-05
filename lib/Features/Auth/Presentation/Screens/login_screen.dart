@@ -142,22 +142,17 @@ class _LoginScreenState extends State<LoginScreen> {
                       child: SvgPicture.asset(
                         "assets/images/EllipseTop.svg",
                       )),
-                  SingleChildScrollView(
-                    physics: const BouncingScrollPhysics(),
-                    child: Align(
-                      alignment: Alignment.center,
-                      child: SizedBox(
-                        width: Dimensions.containerWidth,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: Dimensions.paddingSizeLarge,
-                          ),
-                          child: loginForm(
-                              formKey: _formKey,
-                              context: context,
-                              phoneNumber:
-                                  textEditingLoginControllerPhoneNumber),
+                  SafeArea(
+                    child: SizedBox.expand(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: Dimensions.paddingSizeLarge,
                         ),
+                        child: loginForm(
+                            formKey: _formKey,
+                            context: context,
+                            phoneNumber:
+                                textEditingLoginControllerPhoneNumber),
                       ),
                     ),
                   ),
