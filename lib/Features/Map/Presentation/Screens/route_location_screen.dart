@@ -14,8 +14,8 @@ import 'package:ride_on/Config/Themes/app_theme.dart';
 
 import 'loading_nearby_search_screen.dart';
 
-import 'package:geocoding/geocoding.dart';
 import 'package:ride_on/Core/Services/location_service.dart';
+import 'package:ride_on/Core/Services/mapbox_service.dart';
 
 class UserSearchLocation extends StatefulWidget {
   final String? currentAddress;
@@ -114,30 +114,15 @@ class _UserSearchLocationState extends State<UserSearchLocation> {
       final lat = position.latitude;
       final lng = position.longitude;
 
-      List<Placemark> placemarks = await placemarkFromCoordinates(lat, lng);
-      Placemark place = placemarks.first;
+      // Use Mapbox geocoding instead of Google for better international coverage (especially Iraq)
+      final fullAddress = await MapboxService().reverseGeocode(
+        latitude: lat,
+        longitude: lng,
+      );
 
-      String fullAddress = [
-        if (place.subThoroughfare != null &&
-            place.subThoroughfare!.trim().isNotEmpty)
-          place.subThoroughfare,
-        if (place.thoroughfare != null && place.thoroughfare!.trim().isNotEmpty)
-          place.thoroughfare,
-        if (place.subLocality != null && place.subLocality!.trim().isNotEmpty)
-          place.subLocality,
-        if (place.locality != null && place.locality!.trim().isNotEmpty)
-          place.locality,
-        if (place.subAdministrativeArea != null &&
-            place.subAdministrativeArea!.trim().isNotEmpty)
-          place.subAdministrativeArea,
-        if (place.administrativeArea != null &&
-            place.administrativeArea!.trim().isNotEmpty)
-          place.administrativeArea,
-        if (place.postalCode != null && place.postalCode!.trim().isNotEmpty)
-          place.postalCode,
-        if (place.country != null && place.country!.trim().isNotEmpty)
-          place.country,
-      ].join(", ");
+      if (fullAddress == null || fullAddress.isEmpty) {
+        return;
+      }
 
       // ignore: use_build_context_synchronously
       final selectedCubit = context.read<SelectedAddressCubit>();
