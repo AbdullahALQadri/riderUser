@@ -60,6 +60,13 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
     });
   }
 
+  @override
+  void dispose() {
+    _debounceTimer?.cancel();
+    _selectedLocation.dispose();
+    super.dispose();
+  }
+
   List<Map<String, String>> recentDropLocations = [];
   void _loadRecentDropLocations() {
     final storedList = sl<StorageService>().get('recent_drop_locations') ?? [];
@@ -67,7 +74,7 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
       recentDropLocations =
           storedList.map((e) => Map<String, String>.from(e)).toList();
     }
-    setState(() {});
+    if (mounted) setState(() {});
   }
 
   String _currentAddress = "";
@@ -84,26 +91,26 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
 
   Future<void> _loadInitialLocation() async {
     if (_isInitialLocationLoaded || _isLoadingLocation) return;
-    setState(() => _isLoadingLocation = true);
+    if (mounted) setState(() => _isLoadingLocation = true);
     final cachedLocation = await _loadCachedLocation();
     if (cachedLocation != null) {
       _selectedLocation.value = cachedLocation;
-      setState(() => _isInitialLocationLoaded = true);
+      if (mounted) setState(() => _isInitialLocationLoaded = true);
     }
     try {
       await startLiveLocationTracking(isInitialLoad: true).timeout(
         const Duration(seconds: 10),
         onTimeout: () {
           _selectedLocation.value = _defaultLocation;
-          setState(() => _isInitialLocationLoaded = true);
+          if (mounted) setState(() => _isInitialLocationLoaded = true);
         },
       );
     } catch (e) {
       showErrorToastMessage('Error getting location: $e');
       _selectedLocation.value = _defaultLocation;
-      setState(() => _isInitialLocationLoaded = true);
+      if (mounted) setState(() => _isInitialLocationLoaded = true);
     } finally {
-      setState(() => _isLoadingLocation = false);
+      if (mounted) setState(() => _isLoadingLocation = false);
     }
   }
 
@@ -147,6 +154,7 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
   void updateUserLocation(Position position) {
     _debounceTimer?.cancel();
     _debounceTimer = Timer(const Duration(seconds: 1), () {
+      if (!mounted) return;
       context.read<UpdateCurrentAddressCubit>().getAddressFromLatLng(
             latitude: position.latitude,
             longitude: position.longitude,
