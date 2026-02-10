@@ -29,10 +29,14 @@ import 'package:riden_user_app/Features/Auth/Presentation/Screens/Splash/initial
 import 'package:riden_user_app/Features/Auth/Presentation/Screens/login_screen.dart';
 import 'package:riden_user_app/Features/Onboarding/Presentation/Cubit/localizations_cubit.dart';
 import 'package:riden_user_app/injection_container.dart';
+import 'firebase_options.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
 
   // Initialize Hive with encrypted appBox
   await Hive.initFlutter();
