@@ -1,22 +1,22 @@
-import 'package:ride_on/Config/Routes/app_routes.dart';
+import 'package:riden_user_app/Config/Routes/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
-import 'package:ride_on/injection_container.dart';
-import 'package:ride_on/Core/Utils/translate.dart';
-import 'package:ride_on/Core/Widgets/thanku_widget.dart';
-import 'package:ride_on/Features/Booking/Domain/Repositories/i_booking_repository.dart';
-import 'package:ride_on/Features/Booking/Presentation/Cubit/book_ride_cubit.dart';
-import 'package:ride_on/Features/Home/Presentation/Cubit/get_nearby_drivers_cubit.dart';
-import 'package:ride_on/Features/Home/Presentation/Screens/item_home_screen.dart';
-import 'package:ride_on/Features/Map/Presentation/Cubit/set_marker_cubit.dart';
-import 'package:ride_on/Features/Booking/Presentation/Cubit/get_ride_request_status_cubit.dart';
-import 'package:ride_on/Features/Booking/Presentation/Cubit/ride_request_cubit.dart';
-import 'package:ride_on/Features/Review/Presentation/Cubit/review_cubit.dart';
-import 'package:ride_on/Core/Utils/common_widget.dart';
-import 'package:ride_on/Config/Themes/app_colors.dart';
-import 'package:ride_on/Config/Themes/app_theme.dart';
-import 'package:ride_on/Core/Widgets/custom_text_form_field.dart';
+import 'package:riden_user_app/injection_container.dart';
+import 'package:riden_user_app/Core/Utils/translate.dart';
+import 'package:riden_user_app/Core/Widgets/thanku_widget.dart';
+import 'package:riden_user_app/Features/Booking/Domain/Repositories/i_booking_repository.dart';
+import 'package:riden_user_app/Features/Booking/Presentation/Cubit/book_ride_cubit.dart';
+import 'package:riden_user_app/Features/Home/Presentation/Cubit/get_nearby_drivers_cubit.dart';
+import 'package:riden_user_app/Features/Home/Presentation/Screens/item_home_screen.dart';
+import 'package:riden_user_app/Features/Map/Presentation/Cubit/set_marker_cubit.dart';
+import 'package:riden_user_app/Features/Booking/Presentation/Cubit/get_ride_request_status_cubit.dart';
+import 'package:riden_user_app/Features/Booking/Presentation/Cubit/ride_request_cubit.dart';
+import 'package:riden_user_app/Features/Review/Presentation/Cubit/review_cubit.dart';
+import 'package:riden_user_app/Core/Utils/common_widget.dart';
+import 'package:riden_user_app/Config/Themes/app_colors.dart';
+import 'package:riden_user_app/Config/Themes/app_theme.dart';
+import 'package:riden_user_app/Core/Widgets/custom_text_form_field.dart';
 
 class CustomReviewWidget extends StatefulWidget {
   final String? bookingId;

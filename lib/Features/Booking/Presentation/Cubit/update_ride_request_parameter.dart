@@ -1,5 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:ride_on/Features/Booking/Domain/Repositories/i_booking_repository.dart';
+import 'package:riden_user_app/Features/Booking/Domain/Repositories/i_booking_repository.dart';
 
 class UpdateRideRequestParameterCubit extends Cubit<String> {
   final IBookingRepository _repository;

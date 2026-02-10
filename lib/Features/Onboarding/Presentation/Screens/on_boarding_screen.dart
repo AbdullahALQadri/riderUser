@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
-import 'package:ride_on/Core/Utils/common_widget.dart';
-import 'package:ride_on/Config/Themes/app_colors.dart';
-import 'package:ride_on/Features/Auth/Presentation/Cubit/apple_login_cubit.dart';
-import 'package:ride_on/Features/Auth/Presentation/Cubit/google_login_cubit.dart';
-import 'package:ride_on/Features/Auth/Presentation/Screens/google_update_screen.dart';
-import 'package:ride_on/Features/Auth/Presentation/Screens/signup_screen.dart';
-import 'package:ride_on/Features/Home/Presentation/Screens/item_home_screen.dart';
-import 'package:ride_on/Features/Onboarding/Presentation/Screens/language_select_screen.dart';
+import 'package:riden_user_app/Core/Utils/common_widget.dart';
+import 'package:riden_user_app/Config/Themes/app_colors.dart';
+import 'package:riden_user_app/Features/Auth/Presentation/Cubit/apple_login_cubit.dart';
+import 'package:riden_user_app/Features/Auth/Presentation/Cubit/google_login_cubit.dart';
+import 'package:riden_user_app/Features/Auth/Presentation/Screens/google_update_screen.dart';
+import 'package:riden_user_app/Features/Auth/Presentation/Screens/signup_screen.dart';
+import 'package:riden_user_app/Features/Home/Presentation/Screens/item_home_screen.dart';
+import 'package:riden_user_app/Features/Onboarding/Presentation/Screens/language_select_screen.dart';
 import '../widgets/onboarding_hero_section.dart';
 import '../widgets/social_login_buttons.dart';
 

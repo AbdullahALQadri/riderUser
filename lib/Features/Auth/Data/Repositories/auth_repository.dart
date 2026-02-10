@@ -1,11 +1,11 @@
-import 'package:ride_on/Core/Network/api_response_mixin.dart';
-import 'package:ride_on/Core/Types/result.dart';
-import 'package:ride_on/Features/Auth/Data/Datasources/auth_remote_data_source.dart';
-import 'package:ride_on/Features/Auth/Domain/Entities/auth_response.dart';
-import 'package:ride_on/Features/Auth/Domain/Entities/check_email.dart';
-import 'package:ride_on/Features/Auth/Domain/Entities/check_mobile.dart';
-import 'package:ride_on/Features/Auth/Domain/Entities/login_data.dart';
-import 'package:ride_on/Features/Auth/Domain/Repositories/i_auth_repository.dart';
+import 'package:riden_user_app/Core/Network/api_response_mixin.dart';
+import 'package:riden_user_app/Core/Types/result.dart';
+import 'package:riden_user_app/Features/Auth/Data/Datasources/auth_remote_data_source.dart';
+import 'package:riden_user_app/Features/Auth/Domain/Entities/auth_response.dart';
+import 'package:riden_user_app/Features/Auth/Domain/Entities/check_email.dart';
+import 'package:riden_user_app/Features/Auth/Domain/Entities/check_mobile.dart';
+import 'package:riden_user_app/Features/Auth/Domain/Entities/login_data.dart';
+import 'package:riden_user_app/Features/Auth/Domain/Repositories/i_auth_repository.dart';
 
 /// Concrete implementation of [IAuthRepository].
 ///
@@ -191,5 +191,4 @@ class AuthRepository with ApiResponseMixin implements IAuthRepository {
       Failure(:final exception) => Failure(exception),
     };
   }
-
 }

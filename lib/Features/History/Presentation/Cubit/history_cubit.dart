@@ -1,8 +1,8 @@
-import 'package:ride_on/Features/History/Domain/Entities/history_data.dart';
-import 'package:ride_on/Features/History/Domain/Usecases/get_history_use_case.dart';
+import 'package:riden_user_app/Features/History/Domain/Entities/history_data.dart';
+import 'package:riden_user_app/Features/History/Domain/Usecases/get_history_use_case.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:ride_on/Core/Types/result.dart';
+import 'package:riden_user_app/Core/Types/result.dart';
 
 abstract class HistoryState extends Equatable {
   @override

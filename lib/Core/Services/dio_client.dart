@@ -3,9 +3,9 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
 import 'package:flutter/foundation.dart';
-import 'package:ride_on/Core/Security/pinned_certificates.dart';
+import 'package:riden_user_app/Core/Security/pinned_certificates.dart';
 
-import 'package:ride_on/Config/Constants/app_config.dart';
+import 'package:riden_user_app/Config/Constants/app_config.dart';
 import 'interceptors/auth_interceptor.dart';
 import 'interceptors/token_refresh_interceptor.dart';
 import 'interceptors/session_expiry_interceptor.dart';
@@ -80,4 +80,3 @@ class _HttpsEnforcementInterceptor extends Interceptor {
     handler.next(options);
   }
 }
-

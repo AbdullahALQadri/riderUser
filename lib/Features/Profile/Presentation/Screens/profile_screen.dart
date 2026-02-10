@@ -1,26 +1,26 @@
 import 'dart:convert';
 import 'dart:io';
-import 'package:ride_on/Core/Utils/translate.dart';
-import 'package:ride_on/Features/Auth/Domain/Entities/login_data.dart'
+import 'package:riden_user_app/Core/Utils/translate.dart';
+import 'package:riden_user_app/Features/Auth/Domain/Entities/login_data.dart'
     as logmod;
 
-import 'package:ride_on/Core/Extensions/workspace.dart';
+import 'package:riden_user_app/Core/Extensions/workspace.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:ride_on/Features/Auth/Presentation/Cubit/email_otp_cubit.dart';
-import 'package:ride_on/Features/Auth/Presentation/Cubit/user_authenticate_cubit.dart';
-import 'package:ride_on/Features/Auth/Presentation/Screens/phone_update_screen.dart';
-import 'package:ride_on/Features/Auth/Presentation/Screens/email_update_screen.dart';
-import 'package:ride_on/Features/Booking/Presentation/Cubit/book_ride_cubit.dart';
-import 'package:ride_on/Features/Profile/Presentation/Cubit/edit_profile_cubit.dart';
-import 'package:ride_on/injection_container.dart';
-import 'package:ride_on/Core/Storage/storage_service.dart';
+import 'package:riden_user_app/Features/Auth/Presentation/Cubit/email_otp_cubit.dart';
+import 'package:riden_user_app/Features/Auth/Presentation/Cubit/user_authenticate_cubit.dart';
+import 'package:riden_user_app/Features/Auth/Presentation/Screens/phone_update_screen.dart';
+import 'package:riden_user_app/Features/Auth/Presentation/Screens/email_update_screen.dart';
+import 'package:riden_user_app/Features/Booking/Presentation/Cubit/book_ride_cubit.dart';
+import 'package:riden_user_app/Features/Profile/Presentation/Cubit/edit_profile_cubit.dart';
+import 'package:riden_user_app/injection_container.dart';
+import 'package:riden_user_app/Core/Storage/storage_service.dart';
 
-import 'package:ride_on/Core/Utils/common_widget.dart';
-import 'package:ride_on/Config/Themes/app_colors.dart';
-import 'package:ride_on/Core/Mixins/form_mixin.dart';
-import 'package:ride_on/Features/Booking/Presentation/Cubit/update_ride_request_parameter.dart';
+import 'package:riden_user_app/Core/Utils/common_widget.dart';
+import 'package:riden_user_app/Config/Themes/app_colors.dart';
+import 'package:riden_user_app/Core/Mixins/form_mixin.dart';
+import 'package:riden_user_app/Features/Booking/Presentation/Cubit/update_ride_request_parameter.dart';
 import '../Widgets/profile_avatar_section.dart';
 import '../Widgets/editable_text_field.dart';
 
@@ -105,7 +105,8 @@ class _EditProfileState extends State<EditProfile> with FormMixin {
           loginModel = logmod.LoginModel(
               data: logmod.Data.fromJson(state.loginModel.data!.toJson()));
           loginModel = loginModel;
-          sl<StorageService>().put("UserData", jsonEncode(loginModel!.toJson()));
+          sl<StorageService>()
+              .put("UserData", jsonEncode(loginModel!.toJson()));
           context.read<UpdateProfileCubit>().clear();
           context
               .read<NameCubit>()
@@ -131,7 +132,8 @@ class _EditProfileState extends State<EditProfile> with FormMixin {
                   userParameter: {"userImageUrl": state.imageUrl});
 
           context.read<MyImageCubit>().updateMyImage(myImage);
-          sl<StorageService>().put("UserData", jsonEncode(loginModel!.toJson()));
+          sl<StorageService>()
+              .put("UserData", jsonEncode(loginModel!.toJson()));
         } else if (state is UpdateProfileFailed) {
           Widgets.hideLoder(context);
 
@@ -190,13 +192,10 @@ class _EditProfileState extends State<EditProfile> with FormMixin {
                       hint: "Enter Your Mobile".translate(context),
                       controller: textEditingEditProfileNumberController,
                       onEditTap: () {
-                        context
-                            .read<SetCountryCubit>()
-                            .setCountry(
-                                dialCode:
-                                    loginModel?.data?.phoneCountry ?? "+91",
-                                countryCode:
-                                    loginModel?.data?.defaultCountry ?? "IN");
+                        context.read<SetCountryCubit>().setCountry(
+                            dialCode: loginModel?.data?.phoneCountry ?? "+91",
+                            countryCode:
+                                loginModel?.data?.defaultCountry ?? "IN");
                         goTo(PhoneUpdateScreen(
                             phone:
                                 textEditingEditProfileNumberController.text));

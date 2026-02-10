@@ -1,8 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:ride_on/Core/Types/result.dart';
-import 'package:ride_on/Features/Auth/Domain/Entities/check_email.dart';
-import 'package:ride_on/Features/Auth/Domain/Usecases/change_email_use_case.dart';
+import 'package:riden_user_app/Core/Types/result.dart';
+import 'package:riden_user_app/Features/Auth/Domain/Entities/check_email.dart';
+import 'package:riden_user_app/Features/Auth/Domain/Usecases/change_email_use_case.dart';
 
 abstract class ChangeEmailState extends Equatable {
   @override
@@ -35,8 +35,7 @@ class ChangeEmailCubits extends Cubit<ChangeEmailState> {
   Future<void> changeEmail(String email) async {
     try {
       emit(ChangeEmailLoading());
-      final result =
-          await _changeEmailUseCase(ChangeEmailParams(email: email));
+      final result = await _changeEmailUseCase(ChangeEmailParams(email: email));
 
       switch (result) {
         case Success(:final data):

@@ -4,17 +4,17 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import 'package:ride_on/Config/Localization/app_localizations.dart';
-import 'package:ride_on/Config/Routes/app_routes.dart';
-import 'package:ride_on/Core/Extensions/workspace.dart';
-import 'package:ride_on/Core/Security/device_security_service.dart';
-import 'package:ride_on/Core/Session/session_manager.dart';
-import 'package:ride_on/Core/Utils/common_widget.dart';
-import 'package:ride_on/Core/Widgets/security_warning_dialog.dart';
-import 'package:ride_on/Features/Auth/Presentation/Screens/login_screen.dart';
-import 'package:ride_on/Features/Auth/Presentation/Screens/Splash/initial_screen.dart';
-import 'package:ride_on/Features/Onboarding/Presentation/Cubit/localizations_cubit.dart';
-import 'package:ride_on/injection_container.dart';
+import 'package:riden_user_app/Config/Localization/app_localizations.dart';
+import 'package:riden_user_app/Config/Routes/app_routes.dart';
+import 'package:riden_user_app/Core/Extensions/workspace.dart';
+import 'package:riden_user_app/Core/Security/device_security_service.dart';
+import 'package:riden_user_app/Core/Session/session_manager.dart';
+import 'package:riden_user_app/Core/Utils/common_widget.dart';
+import 'package:riden_user_app/Core/Widgets/security_warning_dialog.dart';
+import 'package:riden_user_app/Features/Auth/Presentation/Screens/login_screen.dart';
+import 'package:riden_user_app/Features/Auth/Presentation/Screens/Splash/initial_screen.dart';
+import 'package:riden_user_app/Features/Onboarding/Presentation/Cubit/localizations_cubit.dart';
+import 'package:riden_user_app/injection_container.dart';
 
 /// The root widget of the application.
 class App extends StatelessWidget {

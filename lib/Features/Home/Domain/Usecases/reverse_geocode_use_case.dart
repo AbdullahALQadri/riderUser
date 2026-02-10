@@ -1,4 +1,4 @@
-import 'package:ride_on/Features/Home/Domain/Repositories/i_home_repository.dart';
+import 'package:riden_user_app/Features/Home/Domain/Repositories/i_home_repository.dart';
 
 class ReverseGeocodeParams {
   final double latitude;

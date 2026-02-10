@@ -1,12 +1,12 @@
 import 'dart:math';
 
-import 'package:ride_on/Config/Constants/app_config.dart';
-import 'package:ride_on/Core/Error/app_exception.dart';
-import 'package:ride_on/Core/Mock/mock_config.dart';
-import 'package:ride_on/Core/Mock/mock_data.dart';
-import 'package:ride_on/Core/Network/api_client.dart';
-import 'package:ride_on/Core/Network/i_api_client.dart';
-import 'package:ride_on/Core/Types/result.dart';
+import 'package:riden_user_app/Config/Constants/app_config.dart';
+import 'package:riden_user_app/Core/Error/app_exception.dart';
+import 'package:riden_user_app/Core/Mock/mock_config.dart';
+import 'package:riden_user_app/Core/Mock/mock_data.dart';
+import 'package:riden_user_app/Core/Network/api_client.dart';
+import 'package:riden_user_app/Core/Network/i_api_client.dart';
+import 'package:riden_user_app/Core/Types/result.dart';
 
 /// A wrapper around [ApiClient] that provides partial mocking capabilities.
 ///

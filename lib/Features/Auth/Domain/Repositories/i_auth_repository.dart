@@ -1,8 +1,8 @@
-import 'package:ride_on/Core/Types/result.dart';
-import 'package:ride_on/Features/Auth/Domain/Entities/auth_response.dart';
-import 'package:ride_on/Features/Auth/Domain/Entities/login_data.dart';
-import 'package:ride_on/Features/Auth/Domain/Entities/check_email.dart';
-import 'package:ride_on/Features/Auth/Domain/Entities/check_mobile.dart';
+import 'package:riden_user_app/Core/Types/result.dart';
+import 'package:riden_user_app/Features/Auth/Domain/Entities/auth_response.dart';
+import 'package:riden_user_app/Features/Auth/Domain/Entities/login_data.dart';
+import 'package:riden_user_app/Features/Auth/Domain/Entities/check_email.dart';
+import 'package:riden_user_app/Features/Auth/Domain/Entities/check_mobile.dart';
 
 /// Abstract contract for authentication data operations.
 ///

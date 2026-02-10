@@ -1,15 +1,15 @@
 import 'dart:convert';
-import 'package:ride_on/Core/Utils/translate.dart';
-import 'package:ride_on/Features/History/Domain/Entities/history_data.dart';
+import 'package:riden_user_app/Core/Utils/translate.dart';
+import 'package:riden_user_app/Features/History/Domain/Entities/history_data.dart';
 import 'package:flutter/material.dart';
-import 'package:ride_on/Features/History/Presentation/Widgets/build_bill_details_section.dart';
-import 'package:ride_on/Features/History/Presentation/Widgets/build_driver_info.dart';
-import 'package:ride_on/Features/History/Presentation/Widgets/build_location_section.dart';
-import 'package:ride_on/Features/History/Presentation/Widgets/build_map_section.dart';
-import 'package:ride_on/Features/History/Presentation/Widgets/build_ride_info.dart';
+import 'package:riden_user_app/Features/History/Presentation/Widgets/build_bill_details_section.dart';
+import 'package:riden_user_app/Features/History/Presentation/Widgets/build_driver_info.dart';
+import 'package:riden_user_app/Features/History/Presentation/Widgets/build_location_section.dart';
+import 'package:riden_user_app/Features/History/Presentation/Widgets/build_map_section.dart';
+import 'package:riden_user_app/Features/History/Presentation/Widgets/build_ride_info.dart';
 
-import 'package:ride_on/Config/Themes/app_colors.dart';
-import 'package:ride_on/Config/Themes/app_theme.dart';
+import 'package:riden_user_app/Config/Themes/app_colors.dart';
+import 'package:riden_user_app/Config/Themes/app_theme.dart';
 
 class HistoryDetailScreen extends StatefulWidget {
   final Bookings? rideData;

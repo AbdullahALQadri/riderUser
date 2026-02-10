@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:ride_on/Config/Themes/app_colors.dart';
-import 'package:ride_on/Config/Themes/app_theme.dart';
-import 'package:ride_on/Core/Utils/translate.dart';
+import 'package:riden_user_app/Config/Themes/app_colors.dart';
+import 'package:riden_user_app/Config/Themes/app_theme.dart';
+import 'package:riden_user_app/Core/Utils/translate.dart';
 
 class OnboardingHeroSection extends StatelessWidget {
   const OnboardingHeroSection({super.key});

@@ -1,4 +1,4 @@
-import 'package:ride_on/Features/Booking/Domain/Repositories/i_booking_repository.dart';
+import 'package:riden_user_app/Features/Booking/Domain/Repositories/i_booking_repository.dart';
 
 class WatchRideStatusUseCase {
   final IBookingRepository _repository;

@@ -1,7 +1,7 @@
-import 'package:ride_on/Core/Error/app_exception.dart';
-import 'package:ride_on/Core/Types/result.dart';
-import 'package:ride_on/Features/Booking/Domain/Datasources/i_booking_firebase_data_source.dart';
-import 'package:ride_on/Features/Booking/Domain/Repositories/i_booking_repository.dart';
+import 'package:riden_user_app/Core/Error/app_exception.dart';
+import 'package:riden_user_app/Core/Types/result.dart';
+import 'package:riden_user_app/Features/Booking/Domain/Datasources/i_booking_firebase_data_source.dart';
+import 'package:riden_user_app/Features/Booking/Domain/Repositories/i_booking_repository.dart';
 
 class BookingRepository implements IBookingRepository {
   final IBookingFirebaseDataSource _firebaseDataSource;

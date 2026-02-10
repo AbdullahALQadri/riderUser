@@ -1,6 +1,6 @@
-import 'package:ride_on/Core/Types/result.dart';
-import 'package:ride_on/Core/Types/use_case.dart';
-import 'package:ride_on/Features/Vehicle/Domain/Repositories/i_vehicle_repository.dart';
+import 'package:riden_user_app/Core/Types/result.dart';
+import 'package:riden_user_app/Core/Types/use_case.dart';
+import 'package:riden_user_app/Features/Vehicle/Domain/Repositories/i_vehicle_repository.dart';
 
 class GetCategoriesUseCase extends UseCase<Map<String, dynamic>, NoParams> {
   final IVehicleRepository _repository;

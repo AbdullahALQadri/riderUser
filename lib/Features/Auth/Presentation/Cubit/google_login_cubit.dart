@@ -2,14 +2,14 @@ import 'package:equatable/equatable.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-import 'package:ride_on/Core/Extensions/Helper/push_notifications.dart';
-import 'package:ride_on/Core/Session/session_manager.dart';
-import 'package:ride_on/Core/Storage/storage_service.dart';
-import 'package:ride_on/Core/Types/result.dart';
-import 'package:ride_on/Features/Auth/Domain/Entities/check_mobile.dart';
-import 'package:ride_on/Features/Auth/Domain/Entities/login_data.dart';
-import 'package:ride_on/Features/Auth/Domain/Usecases/change_phone_use_case.dart';
-import 'package:ride_on/Features/Auth/Domain/Usecases/social_login_use_case.dart';
+import 'package:riden_user_app/Core/Extensions/Helper/push_notifications.dart';
+import 'package:riden_user_app/Core/Session/session_manager.dart';
+import 'package:riden_user_app/Core/Storage/storage_service.dart';
+import 'package:riden_user_app/Core/Types/result.dart';
+import 'package:riden_user_app/Features/Auth/Domain/Entities/check_mobile.dart';
+import 'package:riden_user_app/Features/Auth/Domain/Entities/login_data.dart';
+import 'package:riden_user_app/Features/Auth/Domain/Usecases/change_phone_use_case.dart';
+import 'package:riden_user_app/Features/Auth/Domain/Usecases/social_login_use_case.dart';
 
 abstract class GoogleLoginState extends Equatable {
   @override

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:ride_on/Core/Extensions/workspace.dart';
-import 'package:ride_on/Config/Themes/app_colors.dart';
+import 'package:riden_user_app/Core/Extensions/workspace.dart';
+import 'package:riden_user_app/Config/Themes/app_colors.dart';
 
 class RideVehicleDetails extends StatelessWidget {
   final Map<String, dynamic> selectedVehicleData;

@@ -1,8 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:ride_on/Core/Types/result.dart';
-import 'package:ride_on/Core/Types/use_case.dart';
-import 'package:ride_on/Features/Profile/Domain/Usecases/delete_account_use_case.dart';
+import 'package:riden_user_app/Core/Types/result.dart';
+import 'package:riden_user_app/Core/Types/use_case.dart';
+import 'package:riden_user_app/Features/Profile/Domain/Usecases/delete_account_use_case.dart';
 
 abstract class DeleteAccountState extends Equatable {
   @override

@@ -5,15 +5,15 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:ride_on/Core/Services/location_service.dart';
-import 'package:ride_on/injection_container.dart';
-import 'package:ride_on/Core/Utils/translate.dart';
-import 'package:ride_on/Features/Booking/Presentation/Cubit/book_ride_cubit.dart';
-import 'package:ride_on/Features/Home/Domain/Repositories/i_home_repository.dart';
-import 'package:ride_on/Features/Home/Presentation/Cubit/user_current_location_cubit.dart';
-import 'package:ride_on/Core/Utils/common_widget.dart';
-import 'package:ride_on/Config/Themes/app_colors.dart';
-import 'package:ride_on/Config/Themes/app_theme.dart';
+import 'package:riden_user_app/Core/Services/location_service.dart';
+import 'package:riden_user_app/injection_container.dart';
+import 'package:riden_user_app/Core/Utils/translate.dart';
+import 'package:riden_user_app/Features/Booking/Presentation/Cubit/book_ride_cubit.dart';
+import 'package:riden_user_app/Features/Home/Domain/Repositories/i_home_repository.dart';
+import 'package:riden_user_app/Features/Home/Presentation/Cubit/user_current_location_cubit.dart';
+import 'package:riden_user_app/Core/Utils/common_widget.dart';
+import 'package:riden_user_app/Config/Themes/app_colors.dart';
+import 'package:riden_user_app/Config/Themes/app_theme.dart';
 
 class SearchMapScreen extends StatefulWidget {
   final String? selectedAddressTitle;
@@ -211,8 +211,7 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
         selectedMapLat = position.latitude;
         selectedMapLng = position.longitude;
         _flyToLocation(lat: position.latitude, lng: position.longitude);
-        _placeMarkerAndGeocode(
-            lat: position.latitude, lng: position.longitude);
+        _placeMarkerAndGeocode(lat: position.latitude, lng: position.longitude);
       }
     } catch (e) {
       debugPrint('Error getting current location: $e');
@@ -271,13 +270,11 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
   }
 
   void _onSearchChanged(String query) {
-
     _searchDebounce?.cancel();
     _searchDebounce = Timer(const Duration(milliseconds: 400), () async {
       if (query.isEmpty) {
         setState(() {
           _suggestions = [];
-
         });
         return;
       }
@@ -335,8 +332,7 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
     }
 
     if (_testMode) {
-      debugPrint(
-          'TEST MODE — Set Address: "${_addressController.text}" '
+      debugPrint('TEST MODE — Set Address: "${_addressController.text}" '
           'lat=$selectedMapLat, lng=$selectedMapLng');
       Navigator.of(context).pop();
       return;
@@ -465,7 +461,6 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
                                         _addressController.clear();
                                         setState(() {
                                           _suggestions = [];
-
                                         });
                                       },
                                     )

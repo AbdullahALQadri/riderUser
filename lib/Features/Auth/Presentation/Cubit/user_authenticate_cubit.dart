@@ -2,12 +2,12 @@ import 'dart:convert';
 
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:ride_on/Core/Extensions/workspace.dart';
-import 'package:ride_on/Core/Session/session_manager.dart';
-import 'package:ride_on/Core/Storage/storage_service.dart';
-import 'package:ride_on/Core/Types/result.dart';
-import 'package:ride_on/Features/Auth/Domain/Entities/login_data.dart';
-import 'package:ride_on/Features/Auth/Domain/Usecases/user_authenticate_use_case.dart';
+import 'package:riden_user_app/Core/Extensions/workspace.dart';
+import 'package:riden_user_app/Core/Session/session_manager.dart';
+import 'package:riden_user_app/Core/Storage/storage_service.dart';
+import 'package:riden_user_app/Core/Types/result.dart';
+import 'package:riden_user_app/Features/Auth/Domain/Entities/login_data.dart';
+import 'package:riden_user_app/Features/Auth/Domain/Usecases/user_authenticate_use_case.dart';
 
 abstract class AuthUserAuthenticateState extends Equatable {
   @override
@@ -68,8 +68,7 @@ class AuthUserAuthenticateCubit extends Cubit<AuthUserAuthenticateState> {
           );
 
           // Persist user data for offline access
-          await _storage.putString(
-              'UserData', jsonEncode(data.toJson()));
+          await _storage.putString('UserData', jsonEncode(data.toJson()));
 
           emit(UserSucesss(data));
         case Failure(:final exception):

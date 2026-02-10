@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:ride_on/Core/Types/result.dart';
-import 'package:ride_on/Features/Booking/Domain/Repositories/i_booking_repository.dart';
+import 'package:riden_user_app/Core/Types/result.dart';
+import 'package:riden_user_app/Features/Booking/Domain/Repositories/i_booking_repository.dart';
 
 class CheckRideStatusState extends Equatable {
   @override
@@ -50,8 +50,7 @@ class CheckStatusCubit extends Cubit<CheckRideStatusState> {
       switch (result) {
         case Success(:final data):
           final String status = data["status"]?.toString() ?? "";
-          final String paymentStatus =
-              data["paymentStatus"]?.toString() ?? "";
+          final String paymentStatus = data["paymentStatus"]?.toString() ?? "";
           emit(CheckRideSuccess(status, paymentStatus));
         case Failure(:final exception):
           emit(CheckRideFailed(exception.message));

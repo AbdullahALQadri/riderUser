@@ -1,4 +1,4 @@
-import 'package:ride_on/Config/Localization/app_localizations.dart';
+import 'package:riden_user_app/Config/Localization/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 extension TranslateString on String {

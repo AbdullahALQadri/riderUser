@@ -1,12 +1,12 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:ride_on/Core/Session/session_manager.dart';
-import 'package:ride_on/Core/Storage/storage_service.dart';
-import 'package:ride_on/Core/Types/result.dart';
-import 'package:ride_on/Core/Types/use_case.dart';
-import 'package:ride_on/Features/Home/Domain/Entities/general_data.dart';
-import 'package:ride_on/Features/Profile/Domain/Usecases/get_general_settings_use_case.dart';
+import 'package:riden_user_app/Core/Session/session_manager.dart';
+import 'package:riden_user_app/Core/Storage/storage_service.dart';
+import 'package:riden_user_app/Core/Types/result.dart';
+import 'package:riden_user_app/Core/Types/use_case.dart';
+import 'package:riden_user_app/Features/Home/Domain/Entities/general_data.dart';
+import 'package:riden_user_app/Features/Profile/Domain/Usecases/get_general_settings_use_case.dart';
 
 abstract class GeneralState extends Equatable {
   @override
@@ -51,17 +51,18 @@ class GeneralCubit extends Cubit<GeneralState> {
       switch (result) {
         case Success(:final data):
           final metaData = data.data?.metaData;
-          _sessionManager.setCurrency(
-              metaData?.generalDefaultCurrency ?? '');
+          _sessionManager.setCurrency(metaData?.generalDefaultCurrency ?? '');
           _storage.put('currency', _sessionManager.currency);
 
           context
               .read<FirebaseUpdateIntervalCubit>()
               .update(metaData?.firebaseUpdateInterval ?? '');
-          context.read<LocationAccuracyThresholdCubit>().update(
-              metaData?.locationAccuracyThreshold ?? '3');
-          context.read<BackgroundLocationIntervalCubit>().update(
-              metaData?.backgroundLocationInterval ?? '');
+          context
+              .read<LocationAccuracyThresholdCubit>()
+              .update(metaData?.locationAccuracyThreshold ?? '3');
+          context
+              .read<BackgroundLocationIntervalCubit>()
+              .update(metaData?.backgroundLocationInterval ?? '');
           context
               .read<UseGoogleBeforePickupCubit>()
               .update(metaData?.useGoogleBeforePickup ?? '');
@@ -71,14 +72,13 @@ class GeneralCubit extends Cubit<GeneralState> {
           context
               .read<UseGoogleAfterPickupCubit>()
               .update(metaData?.useGoogleAfterPickup ?? '');
-          context.read<UseGoogleSourceDestination>().update(
-              metaData?.useGoogleSourceDestination ?? '');
+          context
+              .read<UseGoogleSourceDestination>()
+              .update(metaData?.useGoogleSourceDestination ?? '');
           context
               .read<MinimumHitsTimeToUpdateTime>()
               .update(metaData?.minimumHitsTime ?? '');
-          context
-              .read<LastActiveApp>()
-              .update(metaData?.lastActiveApp ?? '');
+          context.read<LastActiveApp>().update(metaData?.lastActiveApp ?? '');
 
           _storage.put('backgroundUpdatedLocation',
               context.read<BackgroundLocationIntervalCubit>().state.value);

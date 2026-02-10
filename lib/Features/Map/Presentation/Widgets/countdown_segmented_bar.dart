@@ -1,17 +1,17 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:ride_on/Core/Extensions/workspace.dart';
-import 'package:ride_on/Core/Utils/common_widget.dart';
-import 'package:ride_on/Config/Themes/app_colors.dart';
-import 'package:ride_on/Config/Themes/app_theme.dart';
-import 'package:ride_on/Core/Utils/translate.dart';
-import 'package:ride_on/Features/Booking/Presentation/Cubit/book_ride_cubit.dart';
-import 'package:ride_on/Features/Home/Presentation/Cubit/get_nearby_drivers_cubit.dart';
-import 'package:ride_on/injection_container.dart';
-import 'package:ride_on/Core/Storage/storage_service.dart';
-import 'package:ride_on/Features/Vehicle/Presentation/Cubit/general_cubit.dart';
-import 'package:ride_on/Features/Vehicle/Presentation/Cubit/get_vehicle_category_cubit.dart';
+import 'package:riden_user_app/Core/Extensions/workspace.dart';
+import 'package:riden_user_app/Core/Utils/common_widget.dart';
+import 'package:riden_user_app/Config/Themes/app_colors.dart';
+import 'package:riden_user_app/Config/Themes/app_theme.dart';
+import 'package:riden_user_app/Core/Utils/translate.dart';
+import 'package:riden_user_app/Features/Booking/Presentation/Cubit/book_ride_cubit.dart';
+import 'package:riden_user_app/Features/Home/Presentation/Cubit/get_nearby_drivers_cubit.dart';
+import 'package:riden_user_app/injection_container.dart';
+import 'package:riden_user_app/Core/Storage/storage_service.dart';
+import 'package:riden_user_app/Features/Vehicle/Presentation/Cubit/general_cubit.dart';
+import 'package:riden_user_app/Features/Vehicle/Presentation/Cubit/get_vehicle_category_cubit.dart';
 
 class CountdownSegmentedBar extends StatefulWidget {
   const CountdownSegmentedBar({super.key});

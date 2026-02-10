@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:ride_on/Config/Themes/app_colors.dart';
-import 'package:ride_on/Config/Themes/app_theme.dart';
-import 'package:ride_on/Core/Utils/translate.dart';
-import 'package:ride_on/Features/Payment/Presentation/Cubit/payment_cubit.dart';
-import 'package:ride_on/Features/Booking/Presentation/Cubit/update_ride_request_parameter.dart';
+import 'package:riden_user_app/Config/Themes/app_colors.dart';
+import 'package:riden_user_app/Config/Themes/app_theme.dart';
+import 'package:riden_user_app/Core/Utils/translate.dart';
+import 'package:riden_user_app/Features/Payment/Presentation/Cubit/payment_cubit.dart';
+import 'package:riden_user_app/Features/Booking/Presentation/Cubit/update_ride_request_parameter.dart';
 
 class PaymentMethodSection extends StatelessWidget {
   final PaymentMethod? selectedMethod;

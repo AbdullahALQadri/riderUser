@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:ride_on/Config/Themes/app_colors.dart';
-import 'package:ride_on/Config/Themes/app_theme.dart';
-import 'package:ride_on/Core/Utils/translate.dart';
+import 'package:riden_user_app/Config/Themes/app_colors.dart';
+import 'package:riden_user_app/Config/Themes/app_theme.dart';
+import 'package:riden_user_app/Core/Utils/translate.dart';
 
 class LocationService {
   static final LocationService _instance = LocationService._internal();
@@ -106,8 +106,7 @@ class LocationService {
               .translate(context),
           style: regular2(context),
         ),
-        actionsPadding:
-            const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        actionsPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
@@ -127,8 +126,7 @@ class LocationService {
                 borderRadius: BorderRadius.circular(8),
               ),
             ),
-            icon:
-                const Icon(Icons.location_on, size: 18, color: Colors.white),
+            icon: const Icon(Icons.location_on, size: 18, color: Colors.white),
             label: Text(
               "Enable Location".translate(context),
               style: const TextStyle(color: Colors.white),
@@ -140,8 +138,7 @@ class LocationService {
   }
 
   /// Dialog shown when permission is permanently denied.
-  Future<void> _showPermissionDeniedForeverDialog(
-      BuildContext context) async {
+  Future<void> _showPermissionDeniedForeverDialog(BuildContext context) async {
     await showDialog(
       context: context,
       barrierDismissible: false,
@@ -177,8 +174,7 @@ class LocationService {
             _buildStep(context, "Allow Location Access for this app"),
           ],
         ),
-        actionsPadding:
-            const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        actionsPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),

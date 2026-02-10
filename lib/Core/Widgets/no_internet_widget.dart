@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:ride_on/Features/Connectivity/Presentation/Cubit/connectivity_cubit.dart';
+import 'package:riden_user_app/Features/Connectivity/Presentation/Cubit/connectivity_cubit.dart';
 
 /// A reusable banner that appears at the top of the screen when offline.
 /// Wrap any screen body with this widget to get automatic offline indicators.

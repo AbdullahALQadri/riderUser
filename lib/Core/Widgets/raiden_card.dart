@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:ride_on/Config/Themes/app_colors.dart';
-import 'package:ride_on/Config/Themes/app_theme.dart';
+import 'package:riden_user_app/Config/Themes/app_colors.dart';
+import 'package:riden_user_app/Config/Themes/app_theme.dart';
 
 // ============================================================================
 // RAIDEN DESIGN SYSTEM - Card Components
@@ -51,9 +51,8 @@ class RaidenCard extends StatelessWidget {
             : (backgroundColor ?? notifier.getCardBackground),
         borderRadius: BorderRadius.circular(borderRadius),
         border: Border.all(
-          color: isSelected
-              ? raidenGold
-              : (borderColor ?? notifier.getCardBorder),
+          color:
+              isSelected ? raidenGold : (borderColor ?? notifier.getCardBorder),
           width: isSelected ? 2.0 : 1.0,
         ),
         boxShadow: showShadow
@@ -68,8 +67,7 @@ class RaidenCard extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(borderRadius),
           child: Padding(
-            padding: padding ??
-                const EdgeInsets.all(RaidenSpacing.lg),
+            padding: padding ?? const EdgeInsets.all(RaidenSpacing.lg),
             child: child,
           ),
         ),

@@ -1,6 +1,6 @@
 import 'package:flutter/cupertino.dart';
 
-import 'package:ride_on/Core/Extensions/workspace.dart';
+import 'package:riden_user_app/Core/Extensions/workspace.dart';
 
 void navigateToScreen(BuildContext context, Widget Function() screenBuilder,
     {RouteTransitionsBuilder? transitionsBuilder,
@@ -34,6 +34,7 @@ void goToWithReplacement(Widget screen) {
     ),
   );
 }
+
 void goTo(Widget screen) {
   navigatorKey.currentState!.push(
     PageRouteBuilder(
@@ -47,6 +48,7 @@ void goTo(Widget screen) {
     ),
   );
 }
+
 void goToWithClear(Widget screen) {
   navigatorKey.currentState!.pushAndRemoveUntil(
     PageRouteBuilder(
@@ -57,7 +59,7 @@ void goToWithClear(Widget screen) {
         const curve = Curves.easeInOut;
 
         var tween =
-        Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
+            Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
         var offsetAnimation = animation.drive(tween);
 
         return SlideTransition(
@@ -67,6 +69,6 @@ void goToWithClear(Widget screen) {
       },
       transitionDuration: const Duration(milliseconds: 400),
     ),
-        (route) => false, // Clear all previous routes
+    (route) => false, // Clear all previous routes
   );
 }

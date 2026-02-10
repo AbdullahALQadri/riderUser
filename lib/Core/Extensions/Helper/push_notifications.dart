@@ -6,11 +6,11 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:onesignal_flutter/onesignal_flutter.dart';
-import 'package:ride_on/Config/Constants/app_config.dart';
-import 'package:ride_on/injection_container.dart';
-import 'package:ride_on/Core/Network/api_client.dart';
-import 'package:ride_on/Core/Utils/common_widget.dart';
-import 'package:ride_on/Core/Extensions/workspace.dart';
+import 'package:riden_user_app/Config/Constants/app_config.dart';
+import 'package:riden_user_app/injection_container.dart';
+import 'package:riden_user_app/Core/Network/api_client.dart';
+import 'package:riden_user_app/Core/Utils/common_widget.dart';
+import 'package:riden_user_app/Core/Extensions/workspace.dart';
 
 late AndroidNotificationChannel channel;
 bool isFlutterLocalNotificationsInitialized = false;
@@ -134,7 +134,7 @@ Future<void> getFCMToken() async {
   try {
     var fcmToken = await FirebaseMessaging.instance.getToken();
     if (fcmToken != null) {
-  await sl<ApiClient>().post(
+      await sl<ApiClient>().post(
         Config.fcmUpdate,
         {"fcm": fcmToken, "player_id": oneSignalPlayerId ?? ""},
       );
@@ -192,7 +192,6 @@ void handleNotificationClick(String? route, var data) {
     return;
   }
   if (route != null) {
-
     // userEnd notification routing================
   }
 }

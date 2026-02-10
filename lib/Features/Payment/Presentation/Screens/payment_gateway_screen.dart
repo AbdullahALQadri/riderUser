@@ -1,8 +1,8 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
-import 'package:ride_on/Config/Themes/app_colors.dart';
-import 'package:ride_on/Features/Payment/Presentation/screens/payment_success_page.dart';
+import 'package:riden_user_app/Config/Themes/app_colors.dart';
+import 'package:riden_user_app/Features/Payment/Presentation/screens/payment_success_page.dart';
 
 class PaymentsScreen extends StatefulWidget {
   final String? url;

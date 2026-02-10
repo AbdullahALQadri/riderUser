@@ -1,8 +1,8 @@
-import 'package:ride_on/Core/Network/api_response_mixin.dart';
-import 'package:ride_on/Core/Types/result.dart';
-import 'package:ride_on/Features/History/Data/Datasources/history_remote_data_source.dart';
-import 'package:ride_on/Features/History/Domain/Entities/history_data.dart';
-import 'package:ride_on/Features/History/Domain/Repositories/i_history_repository.dart';
+import 'package:riden_user_app/Core/Network/api_response_mixin.dart';
+import 'package:riden_user_app/Core/Types/result.dart';
+import 'package:riden_user_app/Features/History/Data/Datasources/history_remote_data_source.dart';
+import 'package:riden_user_app/Features/History/Domain/Entities/history_data.dart';
+import 'package:riden_user_app/Features/History/Domain/Repositories/i_history_repository.dart';
 
 class HistoryRepository with ApiResponseMixin implements IHistoryRepository {
   final HistoryRemoteDataSource _dataSource;

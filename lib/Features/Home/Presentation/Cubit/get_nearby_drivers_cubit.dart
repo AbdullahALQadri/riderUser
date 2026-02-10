@@ -2,11 +2,11 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:ride_on/Core/Models/map_data.dart';
+import 'package:riden_user_app/Core/Models/map_data.dart';
 import 'dart:ui' as ui;
-import 'package:ride_on/Core/Storage/storage_service.dart';
-import 'package:ride_on/Features/Home/Domain/Repositories/i_home_repository.dart';
-import 'package:ride_on/Features/Vehicle/Presentation/Cubit/general_cubit.dart';
+import 'package:riden_user_app/Core/Storage/storage_service.dart';
+import 'package:riden_user_app/Features/Home/Domain/Repositories/i_home_repository.dart';
+import 'package:riden_user_app/Features/Vehicle/Presentation/Cubit/general_cubit.dart';
 
 abstract class DriverNearByState extends Equatable {
   @override
@@ -69,9 +69,7 @@ class DriverNearByCubit extends Cubit<DriverNearByState> {
         rideId: rideId,
       );
 
-      final nearestDrivers = drivers
-          .map((driver) => driver.toJson())
-          .toList();
+      final nearestDrivers = drivers.map((driver) => driver.toJson()).toList();
 
       final context = WidgetsBinding.instance.rootElement;
       final useMatrixFiltering = context != null &&
@@ -99,8 +97,7 @@ class DriverNearByCubit extends Cubit<DriverNearByState> {
 
           List<Map<String, dynamic>> filtered = [];
           for (int i = 0; i < chunk.length && i < results.length; i++) {
-            final distanceKm =
-                (results[i]['distanceMeters'] ?? 0.0) / 1000;
+            final distanceKm = (results[i]['distanceMeters'] ?? 0.0) / 1000;
             if (distanceKm <= (distance ?? 15.0)) {
               filtered.add(chunk[i]);
             }

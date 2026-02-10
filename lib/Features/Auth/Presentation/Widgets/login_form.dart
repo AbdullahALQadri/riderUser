@@ -3,20 +3,20 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:ride_on/Core/Extensions/workspace.dart';
-import 'package:ride_on/Core/Mixins/form_mixin.dart';
-import 'package:ride_on/Core/Utils/common_widget.dart';
-import 'package:ride_on/Core/Utils/responsive.dart';
-import 'package:ride_on/Config/Themes/app_colors.dart';
-import 'package:ride_on/Config/Themes/app_theme.dart';
-import 'package:ride_on/Core/Utils/translate.dart';
-import 'package:ride_on/Core/Widgets/custom_text_form_field.dart';
-import 'package:ride_on/Features/Auth/Presentation/Cubit/apple_login_cubit.dart';
-import 'package:ride_on/Features/Auth/Presentation/Cubit/google_login_cubit.dart';
-import 'package:ride_on/Features/Auth/Presentation/Cubit/login_cubit.dart';
-import 'package:ride_on/Features/Auth/Presentation/Cubit/user_authenticate_cubit.dart';
-import 'package:ride_on/Features/Auth/Presentation/Screens/signup_screen.dart';
-import 'package:ride_on/Features/Auth/Presentation/Widgets/login_with_other_button.dart';
+import 'package:riden_user_app/Core/Extensions/workspace.dart';
+import 'package:riden_user_app/Core/Mixins/form_mixin.dart';
+import 'package:riden_user_app/Core/Utils/common_widget.dart';
+import 'package:riden_user_app/Core/Utils/responsive.dart';
+import 'package:riden_user_app/Config/Themes/app_colors.dart';
+import 'package:riden_user_app/Config/Themes/app_theme.dart';
+import 'package:riden_user_app/Core/Utils/translate.dart';
+import 'package:riden_user_app/Core/Widgets/custom_text_form_field.dart';
+import 'package:riden_user_app/Features/Auth/Presentation/Cubit/apple_login_cubit.dart';
+import 'package:riden_user_app/Features/Auth/Presentation/Cubit/google_login_cubit.dart';
+import 'package:riden_user_app/Features/Auth/Presentation/Cubit/login_cubit.dart';
+import 'package:riden_user_app/Features/Auth/Presentation/Cubit/user_authenticate_cubit.dart';
+import 'package:riden_user_app/Features/Auth/Presentation/Screens/signup_screen.dart';
+import 'package:riden_user_app/Features/Auth/Presentation/Widgets/login_with_other_button.dart';
 
 /// A StatefulWidget that renders the login form with proper focus management.
 ///
@@ -96,14 +96,17 @@ class _LoginFormWidgetState extends State<LoginFormWidget> with FormMixin {
                     const Spacer(flex: 2),
                     commonlyUserLogo(
                       maxSize: responsive.authLogoSize,
-                      minSize: responsive.adaptive(mobile: 100.0, tablet: 120.0),
+                      minSize:
+                          responsive.adaptive(mobile: 100.0, tablet: 120.0),
                     ),
                     SizedBox(height: responsive.hp(2)),
-                    Text("Sign in".translate(context), style: heading1(context)),
+                    Text("Sign in".translate(context),
+                        style: heading1(context)),
                     SizedBox(height: responsive.hp(0.5)),
                     Text(
                       "Welcome Back".translate(context),
-                      style: regular2(context).copyWith(color: notifires.getGrey3whiteColor),
+                      style: regular2(context)
+                          .copyWith(color: notifires.getGrey3whiteColor),
                     ),
                     SizedBox(height: responsive.hp(4)),
                     _buildPhoneField(),
@@ -253,7 +256,8 @@ class _LoginFormWidgetState extends State<LoginFormWidget> with FormMixin {
       children: [
         Text(
           "Don't have an account?".translate(context),
-          style: regular3(context).copyWith(color: notifires.getGrey2whiteColor),
+          style:
+              regular3(context).copyWith(color: notifires.getGrey2whiteColor),
         ),
         const SizedBox(width: 5),
         InkWell(

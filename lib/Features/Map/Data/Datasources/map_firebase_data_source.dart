@@ -1,6 +1,6 @@
 import 'package:firebase_database/firebase_database.dart';
-import 'package:ride_on/Features/Map/Domain/Datasources/i_map_firebase_data_source.dart';
-import 'package:ride_on/Features/Map/Domain/Entities/driver_data.dart';
+import 'package:riden_user_app/Features/Map/Domain/Datasources/i_map_firebase_data_source.dart';
+import 'package:riden_user_app/Features/Map/Domain/Entities/driver_data.dart';
 
 /// Encapsulates Firebase Realtime Database operations for the map feature.
 class MapFirebaseDataSource implements IMapFirebaseDataSource {
@@ -12,10 +12,7 @@ class MapFirebaseDataSource implements IMapFirebaseDataSource {
   /// Streams real-time location updates for a specific driver.
   @override
   Stream<Driver?> watchDriverLocation(String driverId) {
-    return _realtimeDb
-        .ref('drivers/$driverId')
-        .onValue
-        .map((event) {
+    return _realtimeDb.ref('drivers/$driverId').onValue.map((event) {
       final snapshot = event.snapshot;
       if (!snapshot.exists || snapshot.value == null) return null;
       final data = Map<String, dynamic>.from(snapshot.value as Map);

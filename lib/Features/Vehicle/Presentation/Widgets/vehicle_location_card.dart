@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:ride_on/Core/Utils/common_widget.dart';
-import 'package:ride_on/Config/Themes/app_colors.dart';
-import 'package:ride_on/Features/Booking/Presentation/Cubit/book_ride_cubit.dart';
+import 'package:riden_user_app/Core/Utils/common_widget.dart';
+import 'package:riden_user_app/Config/Themes/app_colors.dart';
+import 'package:riden_user_app/Features/Booking/Presentation/Cubit/book_ride_cubit.dart';
 
 class VehicleLocationCard extends StatelessWidget {
   const VehicleLocationCard({super.key});

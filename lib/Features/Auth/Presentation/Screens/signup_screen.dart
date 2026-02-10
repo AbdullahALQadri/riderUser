@@ -4,19 +4,19 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:provider/provider.dart';
 
-import 'package:ride_on/Core/Widgets/custom_text_form_field.dart';
-import 'package:ride_on/Core/Utils/responsive.dart';
-import 'package:ride_on/Features/Auth/Presentation/Cubit/apple_login_cubit.dart';
-import 'package:ride_on/Features/Auth/Presentation/Cubit/google_login_cubit.dart';
-import 'package:ride_on/Features/Auth/Presentation/Cubit/signup_cubit.dart';
-import 'package:ride_on/Features/Auth/Presentation/Cubit/user_authenticate_cubit.dart';
-import 'package:ride_on/Features/Auth/Presentation/Widgets/signup_form.dart';
-import 'package:ride_on/Features/Home/Presentation/Screens/item_home_screen.dart';
-import 'package:ride_on/Features/Onboarding/Presentation/Screens/language_select_screen.dart';
+import 'package:riden_user_app/Core/Widgets/custom_text_form_field.dart';
+import 'package:riden_user_app/Core/Utils/responsive.dart';
+import 'package:riden_user_app/Features/Auth/Presentation/Cubit/apple_login_cubit.dart';
+import 'package:riden_user_app/Features/Auth/Presentation/Cubit/google_login_cubit.dart';
+import 'package:riden_user_app/Features/Auth/Presentation/Cubit/signup_cubit.dart';
+import 'package:riden_user_app/Features/Auth/Presentation/Cubit/user_authenticate_cubit.dart';
+import 'package:riden_user_app/Features/Auth/Presentation/Widgets/signup_form.dart';
+import 'package:riden_user_app/Features/Home/Presentation/Screens/item_home_screen.dart';
+import 'package:riden_user_app/Features/Onboarding/Presentation/Screens/language_select_screen.dart';
 
-import 'package:ride_on/Core/Extensions/workspace.dart';
-import 'package:ride_on/Core/Utils/common_widget.dart';
-import 'package:ride_on/Config/Themes/app_colors.dart';
+import 'package:riden_user_app/Core/Extensions/workspace.dart';
+import 'package:riden_user_app/Core/Utils/common_widget.dart';
+import 'package:riden_user_app/Config/Themes/app_colors.dart';
 
 import 'google_update_screen.dart';
 import 'otp_screen.dart';
@@ -193,7 +193,8 @@ class _SignUpState extends State<SignUp> {
                       Center(
                         child: Padding(
                           padding: EdgeInsets.symmetric(
-                            horizontal: Responsive.of(context).horizontalPadding,
+                            horizontal:
+                                Responsive.of(context).horizontalPadding,
                           ),
                           child: signUpForm(
                             formKey: _formKey,
@@ -201,8 +202,7 @@ class _SignUpState extends State<SignUp> {
                             isChecked: isChecked,
                             isNumeric: isNumeric,
                             firstNmae: textEditingSignUpControllerFirstName,
-                            phoneNumber:
-                                textEditingSingUpControllerPhoneNumber,
+                            phoneNumber: textEditingSingUpControllerPhoneNumber,
                             email: textEditingSignUpControllerEmail,
                           ),
                         ),

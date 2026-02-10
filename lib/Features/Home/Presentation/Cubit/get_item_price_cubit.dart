@@ -1,13 +1,13 @@
 // ignore_for_file: depend_on_referenced_packages
 
-import 'package:ride_on/Core/Types/result.dart';
-import 'package:ride_on/Features/Home/Domain/Repositories/i_home_repository.dart';
-import 'package:ride_on/Features/Vehicle/Domain/Usecases/get_item_price_use_case.dart';
-import 'package:ride_on/Features/Booking/Domain/Entities/get_item_price.dart';
+import 'package:riden_user_app/Core/Types/result.dart';
+import 'package:riden_user_app/Features/Home/Domain/Repositories/i_home_repository.dart';
+import 'package:riden_user_app/Features/Vehicle/Domain/Usecases/get_item_price_use_case.dart';
+import 'package:riden_user_app/Features/Booking/Domain/Entities/get_item_price.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:ride_on/Features/Home/Presentation/Cubit/user_current_location_cubit.dart';
+import 'package:riden_user_app/Features/Home/Presentation/Cubit/user_current_location_cubit.dart';
 
 abstract class GetItemPriceState extends Equatable {
   @override
@@ -215,8 +215,10 @@ class GetDistanceRouteCubit extends Cubit<GetDistanceRouteState> {
       );
 
       if (result.isNotEmpty) {
-        final distanceMeters = (result['distanceMeters'] as num?)?.toDouble() ?? 0;
-        final durationSeconds = (result['durationSeconds'] as num?)?.toDouble() ?? 0;
+        final distanceMeters =
+            (result['distanceMeters'] as num?)?.toDouble() ?? 0;
+        final durationSeconds =
+            (result['durationSeconds'] as num?)?.toDouble() ?? 0;
         final distanceInKm = distanceMeters / 1000;
         final mins = (durationSeconds / 60).round();
         final durationText =

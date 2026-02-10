@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:ride_on/Core/Mock/mock_config.dart';
-import 'package:ride_on/Core/Mock/mock_drivers.dart';
-import 'package:ride_on/Features/Map/Domain/Datasources/i_map_firebase_data_source.dart';
-import 'package:ride_on/Features/Map/Domain/Entities/driver_data.dart';
+import 'package:riden_user_app/Core/Mock/mock_config.dart';
+import 'package:riden_user_app/Core/Mock/mock_drivers.dart';
+import 'package:riden_user_app/Features/Map/Domain/Datasources/i_map_firebase_data_source.dart';
+import 'package:riden_user_app/Features/Map/Domain/Entities/driver_data.dart';
 
 /// Mock implementation of [IMapFirebaseDataSource] for offline testing.
 ///
@@ -23,7 +23,8 @@ class MockMapFirebaseDataSource implements IMapFirebaseDataSource {
   Stream<Driver?> watchDriverLocation(String driverId) {
     // Get or create a stream controller for this driver
     if (!_driverLocationControllers.containsKey(driverId)) {
-      _driverLocationControllers[driverId] = StreamController<Driver?>.broadcast();
+      _driverLocationControllers[driverId] =
+          StreamController<Driver?>.broadcast();
 
       // Start simulating driver movement
       _simulateDriverMovement(driverId);

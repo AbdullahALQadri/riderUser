@@ -1,7 +1,7 @@
-import 'package:ride_on/Core/Network/api_response_mixin.dart';
-import 'package:ride_on/Core/Types/result.dart';
-import 'package:ride_on/Features/Review/Data/Datasources/review_remote_data_source.dart';
-import 'package:ride_on/Features/Review/Domain/Repositories/i_review_repository.dart';
+import 'package:riden_user_app/Core/Network/api_response_mixin.dart';
+import 'package:riden_user_app/Core/Types/result.dart';
+import 'package:riden_user_app/Features/Review/Data/Datasources/review_remote_data_source.dart';
+import 'package:riden_user_app/Features/Review/Domain/Repositories/i_review_repository.dart';
 
 class ReviewRepository with ApiResponseMixin implements IReviewRepository {
   final ReviewRemoteDataSource _dataSource;

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:ride_on/Config/Routes/app_routes.dart';
-import 'package:ride_on/Core/Utils/translate.dart';
-import 'package:ride_on/Features/Review/Presentation/Screens/review_screen.dart';
-import 'package:ride_on/Features/Home/Presentation/Screens/item_home_screen.dart';
-import 'package:ride_on/Core/Utils/common_widget.dart';
-import 'package:ride_on/Config/Themes/app_colors.dart';
-import 'package:ride_on/Config/Themes/app_theme.dart';
+import 'package:riden_user_app/Config/Routes/app_routes.dart';
+import 'package:riden_user_app/Core/Utils/translate.dart';
+import 'package:riden_user_app/Features/Review/Presentation/Screens/review_screen.dart';
+import 'package:riden_user_app/Features/Home/Presentation/Screens/item_home_screen.dart';
+import 'package:riden_user_app/Core/Utils/common_widget.dart';
+import 'package:riden_user_app/Config/Themes/app_colors.dart';
+import 'package:riden_user_app/Config/Themes/app_theme.dart';
 
 class ThankuScreen extends StatefulWidget {
   final int rating;

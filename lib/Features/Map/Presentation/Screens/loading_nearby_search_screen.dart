@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:ride_on/Core/Models/map_data.dart';
-import 'package:ride_on/Core/Utils/translate.dart';
-import 'package:ride_on/Features/Booking/Presentation/Cubit/book_ride_cubit.dart';
-import 'package:ride_on/Features/Home/Presentation/Cubit/get_item_price_cubit.dart';
-import 'package:ride_on/Features/Home/Presentation/Cubit/get_nearby_drivers_cubit.dart';
-import 'package:ride_on/Features/Vehicle/Presentation/Screens/selection_vehicle_screen.dart';
-import 'package:ride_on/Config/Routes/app_routes.dart';
-import 'package:ride_on/Core/Utils/common_widget.dart';
-import 'package:ride_on/Config/Themes/app_colors.dart';
-import 'package:ride_on/Config/Themes/app_theme.dart';
+import 'package:riden_user_app/Core/Models/map_data.dart';
+import 'package:riden_user_app/Core/Utils/translate.dart';
+import 'package:riden_user_app/Features/Booking/Presentation/Cubit/book_ride_cubit.dart';
+import 'package:riden_user_app/Features/Home/Presentation/Cubit/get_item_price_cubit.dart';
+import 'package:riden_user_app/Features/Home/Presentation/Cubit/get_nearby_drivers_cubit.dart';
+import 'package:riden_user_app/Features/Vehicle/Presentation/Screens/selection_vehicle_screen.dart';
+import 'package:riden_user_app/Config/Routes/app_routes.dart';
+import 'package:riden_user_app/Core/Utils/common_widget.dart';
+import 'package:riden_user_app/Config/Themes/app_colors.dart';
+import 'package:riden_user_app/Config/Themes/app_theme.dart';
 
 class LoadingNearbySearchScreen extends StatefulWidget {
   const LoadingNearbySearchScreen({super.key});

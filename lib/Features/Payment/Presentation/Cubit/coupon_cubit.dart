@@ -1,8 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:ride_on/Core/Types/result.dart';
-import 'package:ride_on/Features/Booking/Domain/Entities/get_item_price.dart';
-import 'package:ride_on/Features/Payment/Domain/Usecases/apply_coupon_use_case.dart';
+import 'package:riden_user_app/Core/Types/result.dart';
+import 'package:riden_user_app/Features/Booking/Domain/Entities/get_item_price.dart';
+import 'package:riden_user_app/Features/Payment/Domain/Usecases/apply_coupon_use_case.dart';
 
 abstract class PaymentCouponState extends Equatable {
   @override

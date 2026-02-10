@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:ride_on/Config/Routes/app_routes.dart';
-import 'package:ride_on/Core/Utils/common_widget.dart';
-import 'package:ride_on/Core/Utils/translate.dart';
-import 'package:ride_on/Config/Themes/app_colors.dart';
-import 'package:ride_on/Features/Onboarding/Presentation/Cubit/localizations_cubit.dart';
-import 'package:ride_on/Features/Onboarding/Presentation/Screens/on_boarding_screen.dart';
-import 'package:ride_on/injection_container.dart';
-import 'package:ride_on/Core/Storage/storage_service.dart';
+import 'package:riden_user_app/Config/Routes/app_routes.dart';
+import 'package:riden_user_app/Core/Utils/common_widget.dart';
+import 'package:riden_user_app/Core/Utils/translate.dart';
+import 'package:riden_user_app/Config/Themes/app_colors.dart';
+import 'package:riden_user_app/Features/Onboarding/Presentation/Cubit/localizations_cubit.dart';
+import 'package:riden_user_app/Features/Onboarding/Presentation/Screens/on_boarding_screen.dart';
+import 'package:riden_user_app/injection_container.dart';
+import 'package:riden_user_app/Core/Storage/storage_service.dart';
 
 class SelectLanguageScreen extends StatefulWidget {
   final bool isBack;
@@ -131,8 +131,10 @@ class _SelectLanguageScreenState extends State<SelectLanguageScreen>
                                   .read<LanguageCubit>()
                                   .changeLanguage(localeList[index]["locale"]);
 
-                              sl<StorageService>().putLanguage('lCode', localeList[index]['locale']);
-                              sl<StorageService>().putLanguage("lanValue", index);
+                              sl<StorageService>().putLanguage(
+                                  'lCode', localeList[index]['locale']);
+                              sl<StorageService>()
+                                  .putLanguage("lanValue", index);
                               setState(() {
                                 _selectedValue = index;
                               });

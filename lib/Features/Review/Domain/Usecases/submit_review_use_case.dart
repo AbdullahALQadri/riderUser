@@ -1,9 +1,10 @@
 import 'package:equatable/equatable.dart';
-import 'package:ride_on/Core/Types/result.dart';
-import 'package:ride_on/Core/Types/use_case.dart';
-import 'package:ride_on/Features/Review/Domain/Repositories/i_review_repository.dart';
+import 'package:riden_user_app/Core/Types/result.dart';
+import 'package:riden_user_app/Core/Types/use_case.dart';
+import 'package:riden_user_app/Features/Review/Domain/Repositories/i_review_repository.dart';
 
-class SubmitReviewUseCase extends UseCase<Map<String, dynamic>, SubmitReviewParams> {
+class SubmitReviewUseCase
+    extends UseCase<Map<String, dynamic>, SubmitReviewParams> {
   final IReviewRepository _repository;
 
   SubmitReviewUseCase(this._repository);

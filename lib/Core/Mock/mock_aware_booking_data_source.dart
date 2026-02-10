@@ -1,7 +1,7 @@
-import 'package:ride_on/Core/Mock/mock_booking_firebase_data_source.dart';
-import 'package:ride_on/Core/Mock/mock_config.dart';
-import 'package:ride_on/Features/Booking/Data/Datasources/booking_firebase_data_source.dart';
-import 'package:ride_on/Features/Booking/Domain/Datasources/i_booking_firebase_data_source.dart';
+import 'package:riden_user_app/Core/Mock/mock_booking_firebase_data_source.dart';
+import 'package:riden_user_app/Core/Mock/mock_config.dart';
+import 'package:riden_user_app/Features/Booking/Data/Datasources/booking_firebase_data_source.dart';
+import 'package:riden_user_app/Features/Booking/Domain/Datasources/i_booking_firebase_data_source.dart';
 
 /// A wrapper that delegates to either the real or mock BookingFirebaseDataSource
 /// based on MockConfig settings.
@@ -72,9 +72,11 @@ class MockAwareBookingDataSource implements IBookingFirebaseDataSource {
     required Map<String, dynamic> rideData,
   }) {
     if (_config.isFirebaseMockEnabled) {
-      return _mockDataSource.createRideRequest(rideId: rideId, rideData: rideData);
+      return _mockDataSource.createRideRequest(
+          rideId: rideId, rideData: rideData);
     }
-    return _realDataSource.createRideRequest(rideId: rideId, rideData: rideData);
+    return _realDataSource.createRideRequest(
+        rideId: rideId, rideData: rideData);
   }
 
   @override
@@ -127,7 +129,8 @@ class MockAwareBookingDataSource implements IBookingFirebaseDataSource {
   }
 
   @override
-  Future<void> updateDriverFields(String driverId, Map<String, dynamic> fields) {
+  Future<void> updateDriverFields(
+      String driverId, Map<String, dynamic> fields) {
     if (_config.isFirebaseMockEnabled) {
       return _mockDataSource.updateDriverFields(driverId, fields);
     }

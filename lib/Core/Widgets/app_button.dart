@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:ride_on/Config/Themes/app_colors.dart';
-import 'package:ride_on/Config/Themes/app_theme.dart';
-import 'package:ride_on/Core/Utils/translate.dart';
+import 'package:riden_user_app/Config/Themes/app_colors.dart';
+import 'package:riden_user_app/Config/Themes/app_theme.dart';
+import 'package:riden_user_app/Core/Utils/translate.dart';
 
 // ============================================================================
 // RAIDEN DESIGN SYSTEM - Button Components
@@ -62,9 +62,11 @@ class AppButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final notifier = Provider.of<ColorNotifires>(context);
-    final effectiveBackgroundColor = backgroundColor ?? notifier.getPrimaryButtonColor;
+    final effectiveBackgroundColor =
+        backgroundColor ?? notifier.getPrimaryButtonColor;
     final effectiveTextColor = textColor ?? notifier.getPrimaryButtonTextColor;
-    final effectiveDisabledColor = disabledColor ?? notifier.getDisabledButtonColor;
+    final effectiveDisabledColor =
+        disabledColor ?? notifier.getDisabledButtonColor;
     final effectiveDisabledTextColor = notifier.getDisabledButtonTextColor;
 
     final isDisabled = !isEnabled || isLoading;
@@ -79,8 +81,10 @@ class AppButton extends StatelessWidget {
       child: ElevatedButton(
         onPressed: isDisabled ? null : onPressed,
         style: ElevatedButton.styleFrom(
-          padding: padding ?? const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          backgroundColor: isDisabled ? effectiveDisabledColor : effectiveBackgroundColor,
+          padding: padding ??
+              const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          backgroundColor:
+              isDisabled ? effectiveDisabledColor : effectiveBackgroundColor,
           disabledBackgroundColor: effectiveDisabledColor,
           foregroundColor: effectiveTextColor,
           disabledForegroundColor: effectiveDisabledTextColor,
@@ -106,7 +110,9 @@ class AppButton extends StatelessWidget {
                   if (icon != null) ...[
                     Icon(
                       icon,
-                      color: isDisabled ? effectiveDisabledTextColor : effectiveTextColor,
+                      color: isDisabled
+                          ? effectiveDisabledTextColor
+                          : effectiveTextColor,
                       size: 20,
                     ),
                     const SizedBox(width: 8),
@@ -120,7 +126,9 @@ class AppButton extends StatelessWidget {
                         fontFamily: RaidenTypography.fontFamilyFallback,
                         fontSize: RaidenTypography.labelLarge,
                         fontWeight: FontWeight.w600,
-                        color: isDisabled ? effectiveDisabledTextColor : effectiveTextColor,
+                        color: isDisabled
+                            ? effectiveDisabledTextColor
+                            : effectiveTextColor,
                       ),
                     ),
                   ),
@@ -168,7 +176,8 @@ class AppOutlinedButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final notifier = Provider.of<ColorNotifires>(context);
-    final effectiveBorderColor = borderColor ?? notifier.getSecondaryButtonBorder;
+    final effectiveBorderColor =
+        borderColor ?? notifier.getSecondaryButtonBorder;
     final effectiveTextColor = textColor ?? notifier.getSecondaryButtonText;
 
     final isDisabled = !isEnabled || isLoading;
@@ -181,7 +190,9 @@ class AppOutlinedButton extends StatelessWidget {
         style: OutlinedButton.styleFrom(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
           side: BorderSide(
-            color: isDisabled ? notifier.getDisabledButtonColor : effectiveBorderColor,
+            color: isDisabled
+                ? notifier.getDisabledButtonColor
+                : effectiveBorderColor,
             width: borderWidth,
           ),
           shape: RoundedRectangleBorder(
@@ -204,7 +215,9 @@ class AppOutlinedButton extends StatelessWidget {
                   if (icon != null) ...[
                     Icon(
                       icon,
-                      color: isDisabled ? notifier.getDisabledButtonTextColor : effectiveTextColor,
+                      color: isDisabled
+                          ? notifier.getDisabledButtonTextColor
+                          : effectiveTextColor,
                       size: 20,
                     ),
                     const SizedBox(width: 8),
@@ -218,7 +231,9 @@ class AppOutlinedButton extends StatelessWidget {
                         fontFamily: RaidenTypography.fontFamilyFallback,
                         fontSize: RaidenTypography.labelLarge,
                         fontWeight: FontWeight.w500,
-                        color: isDisabled ? notifier.getDisabledButtonTextColor : effectiveTextColor,
+                        color: isDisabled
+                            ? notifier.getDisabledButtonTextColor
+                            : effectiveTextColor,
                       ),
                     ),
                   ),
@@ -296,7 +311,9 @@ class AppOutlinedGoldButton extends StatelessWidget {
                   if (icon != null) ...[
                     Icon(
                       icon,
-                      color: isDisabled ? notifier.getDisabledButtonTextColor : raidenGold,
+                      color: isDisabled
+                          ? notifier.getDisabledButtonTextColor
+                          : raidenGold,
                       size: 20,
                     ),
                     const SizedBox(width: 8),
@@ -310,7 +327,9 @@ class AppOutlinedGoldButton extends StatelessWidget {
                         fontFamily: RaidenTypography.fontFamilyFallback,
                         fontSize: RaidenTypography.labelLarge,
                         fontWeight: FontWeight.w500,
-                        color: isDisabled ? notifier.getDisabledButtonTextColor : raidenGold,
+                        color: isDisabled
+                            ? notifier.getDisabledButtonTextColor
+                            : raidenGold,
                       ),
                     ),
                   ),
@@ -429,7 +448,8 @@ class AppIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final notifier = Provider.of<ColorNotifires>(context);
-    final effectiveBackgroundColor = backgroundColor ?? notifier.getCardBackground;
+    final effectiveBackgroundColor =
+        backgroundColor ?? notifier.getCardBackground;
     final effectiveIconColor = iconColor ?? notifier.getwhiteblackColor;
     final effectiveBorderColor = borderColor ?? notifier.getCardBorder;
     final effectiveRadius = isCircular ? size / 2 : borderRadius;
@@ -456,7 +476,9 @@ class AppIconButton extends StatelessWidget {
           ),
           child: Icon(
             icon,
-            color: isEnabled ? effectiveIconColor : notifier.getDisabledButtonTextColor,
+            color: isEnabled
+                ? effectiveIconColor
+                : notifier.getDisabledButtonTextColor,
             size: iconSize,
           ),
         ),
@@ -560,7 +582,9 @@ class RaidenFAB extends StatelessWidget {
             child: Center(
               child: Icon(
                 icon,
-                color: isEnabled ? raidenBlack : notifier.getDisabledButtonTextColor,
+                color: isEnabled
+                    ? raidenBlack
+                    : notifier.getDisabledButtonTextColor,
                 size: iconSize,
               ),
             ),

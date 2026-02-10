@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:geoflutterfire_plus/geoflutterfire_plus.dart';
-import 'package:ride_on/Features/Home/Domain/Datasources/i_home_firebase_data_source.dart';
-import 'package:ride_on/Features/Map/Domain/Entities/driver_data.dart';
+import 'package:riden_user_app/Features/Home/Domain/Datasources/i_home_firebase_data_source.dart';
+import 'package:riden_user_app/Features/Map/Domain/Entities/driver_data.dart';
 
 /// Encapsulates Firestore geospatial queries for the home feature.
 class HomeFirebaseDataSource implements IHomeFirebaseDataSource {
@@ -28,17 +28,17 @@ class HomeFirebaseDataSource implements IHomeFirebaseDataSource {
     final snapshots =
         await GeoCollectionReference<Map<String, dynamic>>(collectionRef)
             .fetchWithin(
-              center: center,
-              radiusInKm: radiusKm,
-              field: 'geo',
-              geopointFrom: (data) =>
-                  (data['geo'] as Map<String, dynamic>)['geopoint'] as GeoPoint,
-              queryBuilder: (query) => query
-                  .where('driverStatus', isEqualTo: 'active')
-                  .where('docApprovedStatus', isEqualTo: 'approved')
-                  .where('itemTypeId', isEqualTo: itemTypeId)
-                  .where('rideStatus', isEqualTo: 'available'),
-            );
+      center: center,
+      radiusInKm: radiusKm,
+      field: 'geo',
+      geopointFrom: (data) =>
+          (data['geo'] as Map<String, dynamic>)['geopoint'] as GeoPoint,
+      queryBuilder: (query) => query
+          .where('driverStatus', isEqualTo: 'active')
+          .where('docApprovedStatus', isEqualTo: 'approved')
+          .where('itemTypeId', isEqualTo: itemTypeId)
+          .where('rideStatus', isEqualTo: 'available'),
+    );
 
     final now = DateTime.now().millisecondsSinceEpoch;
     const twentyMinutes = 20 * 60 * 1000;
@@ -68,22 +68,20 @@ class HomeFirebaseDataSource implements IHomeFirebaseDataSource {
         latitude: geopoint?.latitude,
         longitude: geopoint?.longitude,
         status: data['driverStatus']?.toString() ?? '',
-        timestamp: rawTimestamp?.toString() ??
-            DateTime.now().toIso8601String(),
+        timestamp: rawTimestamp?.toString() ?? DateTime.now().toIso8601String(),
         driverVehicleTypeId: data['itemTypeId']?.toString() ?? '',
         driverName: data['driverName']?.toString(),
         driverNumber: data['driverNumber']?.toString(),
-        driverPhoneCountryCode:
-            data['driverPhoneCountryCode']?.toString(),
+        driverPhoneCountryCode: data['driverPhoneCountryCode']?.toString(),
       ));
     }
 
     // Sort by distance (closest first) and limit to 20
     drivers.sort((a, b) {
-      final distA = _distanceSq(
-          latitude, longitude, a.latitude ?? 0, a.longitude ?? 0);
-      final distB = _distanceSq(
-          latitude, longitude, b.latitude ?? 0, b.longitude ?? 0);
+      final distA =
+          _distanceSq(latitude, longitude, a.latitude ?? 0, a.longitude ?? 0);
+      final distB =
+          _distanceSq(latitude, longitude, b.latitude ?? 0, b.longitude ?? 0);
       return distA.compareTo(distB);
     });
 

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:ride_on/Config/Themes/app_colors.dart';
-import 'package:ride_on/Config/Themes/app_theme.dart';
-import 'package:ride_on/Core/Utils/translate.dart';
-import 'package:ride_on/Features/Connectivity/Presentation/Cubit/connectivity_cubit.dart';
+import 'package:riden_user_app/Config/Themes/app_colors.dart';
+import 'package:riden_user_app/Config/Themes/app_theme.dart';
+import 'package:riden_user_app/Core/Utils/translate.dart';
+import 'package:riden_user_app/Features/Connectivity/Presentation/Cubit/connectivity_cubit.dart';
 
 /// A widget that wraps content with connectivity awareness.
 ///
@@ -59,7 +59,9 @@ class ConnectivityWrapper extends StatelessWidget {
               AnimatedContainer(
                 duration: const Duration(milliseconds: 300),
                 height: isOffline ? null : 0,
-                child: isOffline ? const _OfflineBanner() : const SizedBox.shrink(),
+                child: isOffline
+                    ? const _OfflineBanner()
+                    : const SizedBox.shrink(),
               ),
               Expanded(child: child),
             ],
@@ -147,7 +149,8 @@ class NoInternetScreen extends StatelessWidget {
               ),
               SizedBox(height: 12.h),
               Text(
-                'Please check your connection and try again.'.translate(context),
+                'Please check your connection and try again.'
+                    .translate(context),
                 style: regular2(context).copyWith(
                   color: grey2,
                 ),

@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
-import 'package:ride_on/injection_container.dart';
-import 'package:ride_on/Core/Network/session_expiry_handler.dart';
+import 'package:riden_user_app/injection_container.dart';
+import 'package:riden_user_app/Core/Network/session_expiry_handler.dart';
 
 /// Intercepts 419 session-expired responses and delegates handling
 /// to [SessionExpiryHandler], which is implemented in the UI layer.

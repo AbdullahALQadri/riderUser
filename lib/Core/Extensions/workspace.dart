@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:ride_on/injection_container.dart';
-import 'package:ride_on/Core/Services/location_service.dart';
-import 'package:ride_on/Core/Session/session_manager.dart';
-import 'package:ride_on/Features/Auth/Domain/Entities/login_data.dart';
-import 'package:ride_on/Features/Booking/Presentation/Cubit/book_ride_cubit.dart';
+import 'package:riden_user_app/injection_container.dart';
+import 'package:riden_user_app/Core/Services/location_service.dart';
+import 'package:riden_user_app/Core/Session/session_manager.dart';
+import 'package:riden_user_app/Features/Auth/Domain/Entities/login_data.dart';
+import 'package:riden_user_app/Features/Booking/Presentation/Cubit/book_ride_cubit.dart';
 
 /// Locale options available in the app.
 final List locale = [

@@ -1,6 +1,6 @@
-import 'package:ride_on/Core/Network/i_api_client.dart';
-import 'package:ride_on/Config/Constants/app_config.dart';
-import 'package:ride_on/Core/Types/result.dart';
+import 'package:riden_user_app/Core/Network/i_api_client.dart';
+import 'package:riden_user_app/Config/Constants/app_config.dart';
+import 'package:riden_user_app/Core/Types/result.dart';
 
 class HistoryRemoteDataSource {
   final IApiClient _apiClient;

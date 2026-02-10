@@ -5,24 +5,24 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
-import 'package:ride_on/Core/Extensions/workspace.dart';
-import 'package:ride_on/Core/Utils/responsive.dart';
+import 'package:riden_user_app/Core/Extensions/workspace.dart';
+import 'package:riden_user_app/Core/Utils/responsive.dart';
 import 'package:bot_toast/bot_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:provider/provider.dart';
-import 'package:ride_on/Features/Auth/Presentation/Screens/login_screen.dart';
-import 'package:ride_on/injection_container.dart';
-import 'package:ride_on/Core/Storage/storage_service.dart';
+import 'package:riden_user_app/Features/Auth/Presentation/Screens/login_screen.dart';
+import 'package:riden_user_app/injection_container.dart';
+import 'package:riden_user_app/Core/Storage/storage_service.dart';
 import 'package:shimmer/shimmer.dart';
-import 'package:ride_on/Config/Themes/app_colors.dart';
-import 'package:ride_on/Config/Themes/app_theme.dart';
-import 'package:ride_on/Core/Utils/translate.dart';
+import 'package:riden_user_app/Config/Themes/app_colors.dart';
+import 'package:riden_user_app/Config/Themes/app_theme.dart';
+import 'package:riden_user_app/Core/Utils/translate.dart';
 
-import 'package:ride_on/Features/Onboarding/Presentation/Cubit/localizations_cubit.dart';
-import 'package:ride_on/Features/Profile/Presentation/Cubit/delete_account_cubit.dart';
+import 'package:riden_user_app/Features/Onboarding/Presentation/Cubit/localizations_cubit.dart';
+import 'package:riden_user_app/Features/Profile/Presentation/Cubit/delete_account_cubit.dart';
 
 /// Responsive app logo widget.
 ///
@@ -32,16 +32,18 @@ import 'package:ride_on/Features/Profile/Presentation/Cubit/delete_account_cubit
 /// [size] - Optional fixed size. If null, uses responsive sizing.
 /// [maxSize] - Maximum size limit (default: 180px)
 /// [minSize] - Minimum size limit (default: 100px)
-Widget commonlyUserLogo({double? size, double maxSize = 180, double minSize = 100}) {
+Widget commonlyUserLogo(
+    {double? size, double maxSize = 180, double minSize = 100}) {
   return Builder(
     builder: (context) {
       final responsive = Responsive.of(context);
       // Calculate responsive size using percentage-based sizing
-      final responsiveSize = size ?? responsive.logoSize(
-        percentage: 35,
-        min: minSize,
-        max: maxSize,
-      );
+      final responsiveSize = size ??
+          responsive.logoSize(
+            percentage: 35,
+            min: minSize,
+            max: maxSize,
+          );
 
       return Image.asset(
         'assets/images/appIcon.png',
@@ -120,11 +122,12 @@ class AppLogo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final responsive = Responsive.of(context);
-    final responsiveSize = size ?? responsive.logoSize(
-      percentage: screenWidthPercentage,
-      min: minSize,
-      max: maxSize,
-    );
+    final responsiveSize = size ??
+        responsive.logoSize(
+          percentage: screenWidthPercentage,
+          min: minSize,
+          max: maxSize,
+        );
 
     return Image.asset(
       'assets/images/appIcon.png',
@@ -1423,9 +1426,7 @@ class DeleteConfirmationDialogs extends StatelessWidget {
                   Expanded(
                     child: ElevatedButton(
                       onPressed: () {
-                        context
-                            .read<DeleteAccountCubit>()
-                            .deleteAccount();
+                        context.read<DeleteAccountCubit>().deleteAccount();
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: themeColor,

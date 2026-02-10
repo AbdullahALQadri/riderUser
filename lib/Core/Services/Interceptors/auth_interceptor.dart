@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
-import 'package:ride_on/injection_container.dart';
-import 'package:ride_on/Core/Session/session_manager.dart';
+import 'package:riden_user_app/injection_container.dart';
+import 'package:riden_user_app/Core/Session/session_manager.dart';
 
 /// Injects authentication headers and common parameters into every request.
 ///

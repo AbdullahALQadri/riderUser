@@ -1,9 +1,9 @@
-import 'package:ride_on/injection_container.dart';
-import 'package:ride_on/Core/Network/api_response_mixin.dart';
-import 'package:ride_on/Core/Session/session_manager.dart';
-import 'package:ride_on/Core/Types/result.dart';
-import 'package:ride_on/Features/Vehicle/Data/Datasources/vehicle_remote_data_source.dart';
-import 'package:ride_on/Features/Vehicle/Domain/Repositories/i_vehicle_repository.dart';
+import 'package:riden_user_app/injection_container.dart';
+import 'package:riden_user_app/Core/Network/api_response_mixin.dart';
+import 'package:riden_user_app/Core/Session/session_manager.dart';
+import 'package:riden_user_app/Core/Types/result.dart';
+import 'package:riden_user_app/Features/Vehicle/Data/Datasources/vehicle_remote_data_source.dart';
+import 'package:riden_user_app/Features/Vehicle/Domain/Repositories/i_vehicle_repository.dart';
 
 class VehicleRepository with ApiResponseMixin implements IVehicleRepository {
   final VehicleRemoteDataSource _dataSource;

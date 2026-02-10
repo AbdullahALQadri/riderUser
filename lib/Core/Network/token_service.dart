@@ -7,8 +7,8 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart';
 
-import 'package:ride_on/Config/Constants/app_config.dart';
-import 'package:ride_on/Core/Storage/storage_service.dart';
+import 'package:riden_user_app/Config/Constants/app_config.dart';
+import 'package:riden_user_app/Core/Storage/storage_service.dart';
 
 /// Consolidated service for generating and refreshing bearer tokens.
 ///
@@ -67,7 +67,8 @@ class TokenService {
         completer.complete(newToken);
       } else {
         if (kDebugMode) {
-          debugPrint('TokenService: generation failed — ${response.statusCode}');
+          debugPrint(
+              'TokenService: generation failed — ${response.statusCode}');
         }
         completer.complete(null);
       }

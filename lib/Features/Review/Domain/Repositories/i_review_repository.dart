@@ -1,4 +1,4 @@
-import 'package:ride_on/Core/Types/result.dart';
+import 'package:riden_user_app/Core/Types/result.dart';
 
 abstract class IReviewRepository {
   Future<Result<Map<String, dynamic>>> submitReview({

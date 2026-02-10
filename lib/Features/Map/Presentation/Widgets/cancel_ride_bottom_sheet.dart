@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:ride_on/Core/Extensions/workspace.dart';
-import 'package:ride_on/Core/Utils/common_widget.dart';
-import 'package:ride_on/Config/Themes/app_colors.dart';
-import 'package:ride_on/Config/Themes/app_theme.dart';
-import 'package:ride_on/Core/Utils/translate.dart';
-import 'package:ride_on/Features/Booking/Presentation/Cubit/book_ride_cubit.dart';
-import 'package:ride_on/Features/Booking/Presentation/Cubit/ride_request_cubit.dart';
-import 'package:ride_on/Features/Booking/Presentation/Cubit/get_ride_request_status_cubit.dart';
-import 'package:ride_on/Features/Home/Presentation/Screens/item_home_screen.dart';
-import 'package:ride_on/injection_container.dart';
-import 'package:ride_on/Core/Storage/storage_service.dart';
+import 'package:riden_user_app/Core/Extensions/workspace.dart';
+import 'package:riden_user_app/Core/Utils/common_widget.dart';
+import 'package:riden_user_app/Config/Themes/app_colors.dart';
+import 'package:riden_user_app/Config/Themes/app_theme.dart';
+import 'package:riden_user_app/Core/Utils/translate.dart';
+import 'package:riden_user_app/Features/Booking/Presentation/Cubit/book_ride_cubit.dart';
+import 'package:riden_user_app/Features/Booking/Presentation/Cubit/ride_request_cubit.dart';
+import 'package:riden_user_app/Features/Booking/Presentation/Cubit/get_ride_request_status_cubit.dart';
+import 'package:riden_user_app/Features/Home/Presentation/Screens/item_home_screen.dart';
+import 'package:riden_user_app/injection_container.dart';
+import 'package:riden_user_app/Core/Storage/storage_service.dart';
 
 void showRideCancelBottomSheet({
   required BuildContext context,
@@ -63,8 +63,7 @@ void showRideCancelBottomSheet({
                     }
 
                     cancelRideRequest(
-                        rideId:
-                            context.read<RideRequestCubit>().state.rideId);
+                        rideId: context.read<RideRequestCubit>().state.rideId);
 
                     if (statusOfRide.isEmpty) {
                       Navigator.pop(context);
@@ -82,8 +81,8 @@ void showRideCancelBottomSheet({
                   child: Container(
                     alignment: Alignment.center,
                     height: 50,
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 20, vertical: 5),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
                     decoration: BoxDecoration(
                       color: themeColor,
                       borderRadius: BorderRadius.circular(40),
@@ -101,16 +100,16 @@ void showRideCancelBottomSheet({
                   child: Container(
                     alignment: Alignment.center,
                     height: 50,
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 20, vertical: 5),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
                     decoration: BoxDecoration(
                       color: notifires.getBoxColor,
                       borderRadius: BorderRadius.circular(40),
                     ),
                     child: Text(
                       "Keep Ride".translate(context),
-                      style: regular2(context).copyWith(
-                          color: grey1, fontWeight: FontWeight.bold),
+                      style: regular2(context)
+                          .copyWith(color: grey1, fontWeight: FontWeight.bold),
                     ),
                   ),
                 ),

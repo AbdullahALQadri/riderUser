@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:ride_on/Config/Themes/app_colors.dart';
+import 'package:riden_user_app/Config/Themes/app_colors.dart';
 
 // ============================================================================
 // RAIDEN DESIGN SYSTEM - Theme Configuration
@@ -79,7 +79,8 @@ class RaidenRadius {
   static const BorderRadius mdBorder = BorderRadius.all(Radius.circular(md));
   static const BorderRadius lgBorder = BorderRadius.all(Radius.circular(lg));
   static const BorderRadius xlBorder = BorderRadius.all(Radius.circular(xl));
-  static const BorderRadius fullBorder = BorderRadius.all(Radius.circular(full));
+  static const BorderRadius fullBorder =
+      BorderRadius.all(Radius.circular(full));
 
   // Top only radius for bottom sheets
   static const BorderRadius topLg = BorderRadius.only(
@@ -560,7 +561,8 @@ TextStyle displayLarge(BuildContext context, {Color? color}) {
     fontSize: RaidenTypography.displayLarge,
     fontWeight: FontWeight.w700,
     fontFamily: RaidenTypography.fontFamilyFallback,
-    height: RaidenTypography.lineHeightDisplayLarge / RaidenTypography.displayLarge,
+    height:
+        RaidenTypography.lineHeightDisplayLarge / RaidenTypography.displayLarge,
     color: color ?? notifires.getwhiteblackColor,
     letterSpacing: -0.5,
   );
@@ -573,7 +575,8 @@ TextStyle displayMedium(BuildContext context, {Color? color}) {
     fontSize: RaidenTypography.displayMedium,
     fontWeight: FontWeight.w700,
     fontFamily: RaidenTypography.fontFamilyFallback,
-    height: RaidenTypography.lineHeightDisplayMedium / RaidenTypography.displayMedium,
+    height: RaidenTypography.lineHeightDisplayMedium /
+        RaidenTypography.displayMedium,
     color: color ?? notifires.getwhiteblackColor,
     letterSpacing: -0.25,
   );
@@ -586,7 +589,8 @@ TextStyle headlineLarge(BuildContext context, {Color? color}) {
     fontSize: RaidenTypography.headlineLarge,
     fontWeight: FontWeight.w600,
     fontFamily: RaidenTypography.fontFamilyFallback,
-    height: RaidenTypography.lineHeightHeadlineLarge / RaidenTypography.headlineLarge,
+    height: RaidenTypography.lineHeightHeadlineLarge /
+        RaidenTypography.headlineLarge,
     color: color ?? notifires.getwhiteblackColor,
   );
 }
@@ -598,7 +602,8 @@ TextStyle headlineMedium(BuildContext context, {Color? color}) {
     fontSize: RaidenTypography.headlineMedium,
     fontWeight: FontWeight.w600,
     fontFamily: RaidenTypography.fontFamilyFallback,
-    height: RaidenTypography.lineHeightHeadlineMedium / RaidenTypography.headlineMedium,
+    height: RaidenTypography.lineHeightHeadlineMedium /
+        RaidenTypography.headlineMedium,
     color: color ?? notifires.getwhiteblackColor,
   );
 }
@@ -622,7 +627,8 @@ TextStyle titleMedium(BuildContext context, {Color? color}) {
     fontSize: RaidenTypography.titleMedium,
     fontWeight: FontWeight.w500,
     fontFamily: RaidenTypography.fontFamilyFallback,
-    height: RaidenTypography.lineHeightTitleMedium / RaidenTypography.titleMedium,
+    height:
+        RaidenTypography.lineHeightTitleMedium / RaidenTypography.titleMedium,
     color: color ?? notifires.getwhiteblackColor,
   );
 }
@@ -670,7 +676,8 @@ TextStyle labelMedium(BuildContext context, {Color? color}) {
     fontSize: RaidenTypography.labelMedium,
     fontWeight: FontWeight.w500,
     fontFamily: RaidenTypography.fontFamilyFallback,
-    height: RaidenTypography.lineHeightLabelMedium / RaidenTypography.labelMedium,
+    height:
+        RaidenTypography.lineHeightLabelMedium / RaidenTypography.labelMedium,
     color: color ?? notifires.getTextSecondary,
   );
 }

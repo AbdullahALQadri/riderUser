@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:ride_on/Config/Themes/app_colors.dart';
-import 'package:ride_on/Config/Themes/app_theme.dart';
+import 'package:riden_user_app/Config/Themes/app_colors.dart';
+import 'package:riden_user_app/Config/Themes/app_theme.dart';
 
-Widget otpTextField({required BuildContext context,required TextEditingController otp, Function()? onTap }) {
+Widget otpTextField(
+    {required BuildContext context,
+    required TextEditingController otp,
+    Function()? onTap}) {
   return TextFormField(
     onTap: onTap,
     style: regular3(context)

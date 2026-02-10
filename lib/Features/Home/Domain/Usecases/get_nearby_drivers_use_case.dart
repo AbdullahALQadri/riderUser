@@ -1,5 +1,5 @@
-import 'package:ride_on/Features/Home/Domain/Repositories/i_home_repository.dart';
-import 'package:ride_on/Features/Map/Domain/Entities/driver_data.dart';
+import 'package:riden_user_app/Features/Home/Domain/Repositories/i_home_repository.dart';
+import 'package:riden_user_app/Features/Map/Domain/Entities/driver_data.dart';
 
 class GetNearbyDriversParams {
   final double latitude;

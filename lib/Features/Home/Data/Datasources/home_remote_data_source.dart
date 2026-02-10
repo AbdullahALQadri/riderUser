@@ -1,4 +1,4 @@
-import 'package:ride_on/Core/Services/google_maps_service.dart';
+import 'package:riden_user_app/Core/Services/google_maps_service.dart';
 
 /// Wraps GoogleMapsService calls for the home feature data layer.
 class HomeRemoteDataSource {
@@ -43,8 +43,7 @@ class HomeRemoteDataSource {
   }
 
   Future<List<Map<String, dynamic>>> searchAutocomplete(String query) async {
-    final suggestions =
-        await _mapsService.searchAutocomplete(query: query);
+    final suggestions = await _mapsService.searchAutocomplete(query: query);
     return suggestions
         .map((s) => {
               'description': s.description,

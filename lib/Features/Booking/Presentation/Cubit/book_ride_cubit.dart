@@ -1,10 +1,10 @@
-import 'package:ride_on/Features/Booking/Domain/Entities/booking_success.dart';
+import 'package:riden_user_app/Features/Booking/Domain/Entities/booking_success.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:ride_on/Core/Storage/storage_service.dart';
-import 'package:ride_on/Core/Types/result.dart';
-import 'package:ride_on/Features/Vehicle/Domain/Usecases/book_ride_use_case.dart';
-import 'package:ride_on/Features/Vehicle/Domain/Usecases/update_ride_status_use_case.dart';
+import 'package:riden_user_app/Core/Storage/storage_service.dart';
+import 'package:riden_user_app/Core/Types/result.dart';
+import 'package:riden_user_app/Features/Vehicle/Domain/Usecases/book_ride_use_case.dart';
+import 'package:riden_user_app/Features/Vehicle/Domain/Usecases/update_ride_status_use_case.dart';
 
 class BookRideState extends Equatable {
   final String rideId;

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:ride_on/Config/Themes/app_colors.dart';
-import 'package:ride_on/Config/Themes/app_theme.dart';
+import 'package:riden_user_app/Config/Themes/app_colors.dart';
+import 'package:riden_user_app/Config/Themes/app_theme.dart';
 
 class SettingsTile extends StatelessWidget {
   final IconData icon;

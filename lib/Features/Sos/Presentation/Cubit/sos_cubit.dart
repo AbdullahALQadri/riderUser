@@ -1,9 +1,9 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:ride_on/Core/Types/result.dart';
-import 'package:ride_on/Core/Types/use_case.dart';
-import 'package:ride_on/Features/Sos/Domain/Usecases/get_sos_use_case.dart';
-import 'package:ride_on/Features/Sos/Domain/Entities/sos_data.dart';
+import 'package:riden_user_app/Core/Types/result.dart';
+import 'package:riden_user_app/Core/Types/use_case.dart';
+import 'package:riden_user_app/Features/Sos/Domain/Usecases/get_sos_use_case.dart';
+import 'package:riden_user_app/Features/Sos/Domain/Entities/sos_data.dart';
 
 abstract class SosState extends Equatable {
   @override

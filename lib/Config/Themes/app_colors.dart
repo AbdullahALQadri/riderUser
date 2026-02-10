@@ -1,8 +1,8 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
-import 'package:ride_on/injection_container.dart';
-import 'package:ride_on/Core/Storage/storage_service.dart';
+import 'package:riden_user_app/injection_container.dart';
+import 'package:riden_user_app/Core/Storage/storage_service.dart';
 
 // ============================================================================
 // RAIDEN DESIGN SYSTEM - Color Palette
@@ -310,7 +310,8 @@ class ColorNotifires with ChangeNotifier {
   Color get getcardcolor => isDark ? slate : surfaceLight;
   Color get getfevAndSearch => isDark ? backgroundDark : grey10;
   Color get getSurfaceColor => isDark ? surfaceDark : surfaceLight;
-  Color get getElevatedSurface => isDark ? elevatedSurfaceDark : elevatedSurfaceLight;
+  Color get getElevatedSurface =>
+      isDark ? elevatedSurfaceDark : elevatedSurfaceLight;
 
   // ---------------------------------------------------------------------------
   // Text Colors
@@ -378,7 +379,8 @@ class ColorNotifires with ChangeNotifier {
   // ---------------------------------------------------------------------------
 
   Color get getBaseColor => isDark ? shimmerBaseDark : shimmerBase;
-  Color get getHighlightColor => isDark ? shimmerHighlightDark : shimmerHighlight;
+  Color get getHighlightColor =>
+      isDark ? shimmerHighlightDark : shimmerHighlight;
 
   // ---------------------------------------------------------------------------
   // Shadow Colors

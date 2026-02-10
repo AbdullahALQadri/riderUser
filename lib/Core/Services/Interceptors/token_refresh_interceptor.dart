@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
-import 'package:ride_on/injection_container.dart';
-import 'package:ride_on/Core/Network/token_service.dart';
-import 'package:ride_on/Core/Session/session_manager.dart';
+import 'package:riden_user_app/injection_container.dart';
+import 'package:riden_user_app/Core/Network/token_service.dart';
+import 'package:riden_user_app/Core/Session/session_manager.dart';
 
 /// Handles 498 status codes by regenerating the bearer token and retrying.
 /// Uses [QueuedInterceptorsWrapper] to prevent concurrent refresh attempts.

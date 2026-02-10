@@ -5,10 +5,10 @@ import 'dart:ui' as ui;
 import 'package:equatable/equatable.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:ride_on/Core/Models/map_data.dart';
-import 'package:ride_on/Core/Utils/common_widget.dart';
-import 'package:ride_on/Features/Map/Domain/Entities/driver_data.dart';
-import 'package:ride_on/Features/Map/Domain/Repositories/i_map_repository.dart';
+import 'package:riden_user_app/Core/Models/map_data.dart';
+import 'package:riden_user_app/Core/Utils/common_widget.dart';
+import 'package:riden_user_app/Features/Map/Domain/Entities/driver_data.dart';
+import 'package:riden_user_app/Features/Map/Domain/Repositories/i_map_repository.dart';
 
 abstract class MarkerState extends Equatable {
   @override

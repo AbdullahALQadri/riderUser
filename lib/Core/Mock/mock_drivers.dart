@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:ride_on/Features/Map/Domain/Entities/driver_data.dart';
+import 'package:riden_user_app/Features/Map/Domain/Entities/driver_data.dart';
 
 /// Mock driver data generator for offline testing.
 ///
@@ -118,15 +118,18 @@ class MockDrivers {
   static final Map<String, Map<String, String>> _categoryInfo = {
     '1': {
       'itemTypeName': 'Economy',
-      'vehicleImage': 'https://via.placeholder.com/150/0066cc/ffffff?text=Economy',
+      'vehicleImage':
+          'https://via.placeholder.com/150/0066cc/ffffff?text=Economy',
     },
     '2': {
       'itemTypeName': 'Comfort',
-      'vehicleImage': 'https://via.placeholder.com/150/009933/ffffff?text=Comfort',
+      'vehicleImage':
+          'https://via.placeholder.com/150/009933/ffffff?text=Comfort',
     },
     '3': {
       'itemTypeName': 'Premium',
-      'vehicleImage': 'https://via.placeholder.com/150/cc0000/ffffff?text=Premium',
+      'vehicleImage':
+          'https://via.placeholder.com/150/cc0000/ffffff?text=Premium',
     },
     '4': {
       'itemTypeName': 'XL',

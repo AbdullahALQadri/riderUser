@@ -3,22 +3,22 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:ride_on/Core/Extensions/workspace.dart';
-import 'package:ride_on/Core/Mixins/form_mixin.dart';
-import 'package:ride_on/Core/Utils/common_widget.dart';
-import 'package:ride_on/Core/Utils/responsive.dart';
-import 'package:ride_on/Config/Themes/app_colors.dart';
-import 'package:ride_on/Config/Themes/app_theme.dart';
-import 'package:ride_on/Core/Utils/translate.dart';
-import 'package:ride_on/Core/Widgets/custom_text_form_field.dart';
-import 'package:ride_on/Core/Widgets/form_validations.dart';
-import 'package:ride_on/Features/Auth/Presentation/Cubit/apple_login_cubit.dart';
-import 'package:ride_on/Features/Auth/Presentation/Cubit/google_login_cubit.dart';
-import 'package:ride_on/Features/Auth/Presentation/Cubit/signup_cubit.dart';
-import 'package:ride_on/Features/Auth/Presentation/Cubit/user_authenticate_cubit.dart';
-import 'package:ride_on/Features/Auth/Presentation/Screens/login_screen.dart';
-import 'package:ride_on/Features/Auth/Presentation/Widgets/login_with_other_button.dart';
-import 'package:ride_on/Features/Profile/Presentation/Screens/static_screen.dart';
+import 'package:riden_user_app/Core/Extensions/workspace.dart';
+import 'package:riden_user_app/Core/Mixins/form_mixin.dart';
+import 'package:riden_user_app/Core/Utils/common_widget.dart';
+import 'package:riden_user_app/Core/Utils/responsive.dart';
+import 'package:riden_user_app/Config/Themes/app_colors.dart';
+import 'package:riden_user_app/Config/Themes/app_theme.dart';
+import 'package:riden_user_app/Core/Utils/translate.dart';
+import 'package:riden_user_app/Core/Widgets/custom_text_form_field.dart';
+import 'package:riden_user_app/Core/Widgets/form_validations.dart';
+import 'package:riden_user_app/Features/Auth/Presentation/Cubit/apple_login_cubit.dart';
+import 'package:riden_user_app/Features/Auth/Presentation/Cubit/google_login_cubit.dart';
+import 'package:riden_user_app/Features/Auth/Presentation/Cubit/signup_cubit.dart';
+import 'package:riden_user_app/Features/Auth/Presentation/Cubit/user_authenticate_cubit.dart';
+import 'package:riden_user_app/Features/Auth/Presentation/Screens/login_screen.dart';
+import 'package:riden_user_app/Features/Auth/Presentation/Widgets/login_with_other_button.dart';
+import 'package:riden_user_app/Features/Profile/Presentation/Screens/static_screen.dart';
 
 /// A StatefulWidget that renders the signup form with proper focus management.
 ///
@@ -190,8 +190,7 @@ class _SignUpFormWidgetState extends State<SignUpFormWidget> with FormMixin {
             if (phoneNumber == null || phoneNumber.number.isEmpty) {
               return "Please enter your phone number".translate(context);
             }
-            int expectedLength =
-                phoneLengths[phoneNumber.countryISOCode] ?? 10;
+            int expectedLength = phoneLengths[phoneNumber.countryISOCode] ?? 10;
             if (phoneNumber.number.length != expectedLength) {
               return "${"Phone number must be".translate(context)} $expectedLength ${"digits".translate(context)}";
             }
@@ -364,7 +363,8 @@ class _SignUpFormWidgetState extends State<SignUpFormWidget> with FormMixin {
       children: [
         Text(
           "Already have an account?".translate(context),
-          style: regular3(context).copyWith(color: notifires.getGrey2whiteColor),
+          style:
+              regular3(context).copyWith(color: notifires.getGrey2whiteColor),
         ),
         const SizedBox(width: 5),
         InkWell(

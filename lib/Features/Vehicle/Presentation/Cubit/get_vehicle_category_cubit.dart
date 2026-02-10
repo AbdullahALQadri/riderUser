@@ -1,9 +1,9 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:ride_on/Core/Types/result.dart';
-import 'package:ride_on/Core/Types/use_case.dart';
-import 'package:ride_on/Features/Home/Domain/Entities/category.dart';
-import 'package:ride_on/Features/Vehicle/Domain/Usecases/get_categories_use_case.dart';
+import 'package:riden_user_app/Core/Types/result.dart';
+import 'package:riden_user_app/Core/Types/use_case.dart';
+import 'package:riden_user_app/Features/Home/Domain/Entities/category.dart';
+import 'package:riden_user_app/Features/Vehicle/Domain/Usecases/get_categories_use_case.dart';
 
 abstract class GetVehicleDataState extends Equatable {
   @override

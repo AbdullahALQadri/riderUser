@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_database/firebase_database.dart';
-import 'package:ride_on/Features/Booking/Domain/Datasources/i_booking_firebase_data_source.dart';
+import 'package:riden_user_app/Features/Booking/Domain/Datasources/i_booking_firebase_data_source.dart';
 
 /// Encapsulates all Firebase Firestore and Realtime Database operations
 /// for the booking feature.
@@ -120,8 +120,7 @@ class BookingFirebaseDataSource implements IBookingFirebaseDataSource {
   /// Fetches driver details from Firestore by driver document ID.
   @override
   Future<Map<String, dynamic>?> getDriverDetails(String driverId) async {
-    final snapshot =
-        await _firestore.collection('drivers').doc(driverId).get();
+    final snapshot = await _firestore.collection('drivers').doc(driverId).get();
     if (snapshot.exists) {
       return snapshot.data();
     }

@@ -1,21 +1,21 @@
 import 'dart:async';
 import 'dart:convert';
-import 'package:ride_on/Config/Routes/app_routes.dart';
-import 'package:ride_on/Features/Booking/Domain/Entities/ride_request.dart';
+import 'package:riden_user_app/Config/Routes/app_routes.dart';
+import 'package:riden_user_app/Features/Booking/Domain/Entities/ride_request.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:ride_on/injection_container.dart';
-import 'package:ride_on/Core/Storage/storage_service.dart';
-import 'package:ride_on/Features/Auth/Presentation/Screens/Splash/splash_screen.dart';
-import 'package:ride_on/Features/Booking/Presentation/Cubit/book_ride_cubit.dart';
-import 'package:ride_on/Features/Home/Presentation/Screens/item_home_screen.dart';
-import 'package:ride_on/Features/Map/Presentation/Screens/send_ride_request_screen.dart';
-import 'package:ride_on/Features/Onboarding/Presentation/Screens/on_boarding_screen.dart';
-import 'package:ride_on/Features/Payment/Presentation/Screens/rider_payment_screen.dart';
-import 'package:ride_on/Config/Themes/app_colors.dart';
-import 'package:ride_on/Features/Booking/Presentation/Cubit/check_ride_request_cubit.dart';
-import 'package:ride_on/Features/Booking/Presentation/Cubit/ride_request_cubit.dart';
+import 'package:riden_user_app/injection_container.dart';
+import 'package:riden_user_app/Core/Storage/storage_service.dart';
+import 'package:riden_user_app/Features/Auth/Presentation/Screens/Splash/splash_screen.dart';
+import 'package:riden_user_app/Features/Booking/Presentation/Cubit/book_ride_cubit.dart';
+import 'package:riden_user_app/Features/Home/Presentation/Screens/item_home_screen.dart';
+import 'package:riden_user_app/Features/Map/Presentation/Screens/send_ride_request_screen.dart';
+import 'package:riden_user_app/Features/Onboarding/Presentation/Screens/on_boarding_screen.dart';
+import 'package:riden_user_app/Features/Payment/Presentation/Screens/rider_payment_screen.dart';
+import 'package:riden_user_app/Config/Themes/app_colors.dart';
+import 'package:riden_user_app/Features/Booking/Presentation/Cubit/check_ride_request_cubit.dart';
+import 'package:riden_user_app/Features/Booking/Presentation/Cubit/ride_request_cubit.dart';
 
 class InitialScreen extends StatefulWidget {
   const InitialScreen({super.key});
@@ -118,11 +118,11 @@ class _InitialScreenState extends State<InitialScreen> {
               } else if (state.status == "completed" &&
                   state.paymentStatus == "") {
                 goToWithReplacement(RiderPaymentScreen(
-                      bookingId: _storage.get("bookingId").toString(),
-                      rideId: data["rideId"],
-                      fare: vehicle["fare"],
-                      paymentUrl: _storage.get("payment_url"),
-                    ));
+                  bookingId: _storage.get("bookingId").toString(),
+                  rideId: data["rideId"],
+                  fare: vehicle["fare"],
+                  paymentUrl: _storage.get("payment_url"),
+                ));
               } else if (state.status == "rejected") {
                 _storage.remove("ride_data");
                 _storage.remove("payment_url");

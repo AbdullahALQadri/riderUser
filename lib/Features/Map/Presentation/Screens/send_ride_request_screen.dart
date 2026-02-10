@@ -2,29 +2,29 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:ui' as ui;
 import 'package:geolocator/geolocator.dart';
-import 'package:ride_on/injection_container.dart';
-import 'package:ride_on/Core/Extensions/workspace.dart';
+import 'package:riden_user_app/injection_container.dart';
+import 'package:riden_user_app/Core/Extensions/workspace.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
-import 'package:ride_on/Core/Storage/storage_service.dart';
-import 'package:ride_on/Core/Utils/translate.dart';
-import 'package:ride_on/Features/Booking/Domain/Repositories/i_booking_repository.dart';
-import 'package:ride_on/Features/Home/Domain/Repositories/i_home_repository.dart';
-import 'package:ride_on/Features/Sos/Presentation/Screens/sos_screen.dart';
-import 'package:ride_on/Features/Booking/Presentation/Cubit/book_ride_cubit.dart';
-import 'package:ride_on/Features/Home/Presentation/Cubit/get_item_price_cubit.dart';
-import 'package:ride_on/Features/Home/Presentation/Cubit/get_nearby_drivers_cubit.dart';
-import 'package:ride_on/Features/Map/Presentation/Cubit/set_marker_cubit.dart';
-import 'package:ride_on/Features/Payment/Presentation/Screens/rider_payment_screen.dart';
-import 'package:ride_on/Core/Utils/common_widget.dart';
-import 'package:ride_on/Config/Themes/app_colors.dart';
-import 'package:ride_on/Config/Themes/app_theme.dart';
-import 'package:ride_on/Features/Vehicle/Presentation/Cubit/general_cubit.dart';
-import 'package:ride_on/Features/Booking/Presentation/Cubit/get_ride_request_status_cubit.dart';
-import 'package:ride_on/Features/Booking/Presentation/Cubit/ride_request_cubit.dart';
-import 'package:ride_on/Features/Vehicle/Presentation/Cubit/get_vehicle_category_cubit.dart';
+import 'package:riden_user_app/Core/Storage/storage_service.dart';
+import 'package:riden_user_app/Core/Utils/translate.dart';
+import 'package:riden_user_app/Features/Booking/Domain/Repositories/i_booking_repository.dart';
+import 'package:riden_user_app/Features/Home/Domain/Repositories/i_home_repository.dart';
+import 'package:riden_user_app/Features/Sos/Presentation/Screens/sos_screen.dart';
+import 'package:riden_user_app/Features/Booking/Presentation/Cubit/book_ride_cubit.dart';
+import 'package:riden_user_app/Features/Home/Presentation/Cubit/get_item_price_cubit.dart';
+import 'package:riden_user_app/Features/Home/Presentation/Cubit/get_nearby_drivers_cubit.dart';
+import 'package:riden_user_app/Features/Map/Presentation/Cubit/set_marker_cubit.dart';
+import 'package:riden_user_app/Features/Payment/Presentation/Screens/rider_payment_screen.dart';
+import 'package:riden_user_app/Core/Utils/common_widget.dart';
+import 'package:riden_user_app/Config/Themes/app_colors.dart';
+import 'package:riden_user_app/Config/Themes/app_theme.dart';
+import 'package:riden_user_app/Features/Vehicle/Presentation/Cubit/general_cubit.dart';
+import 'package:riden_user_app/Features/Booking/Presentation/Cubit/get_ride_request_status_cubit.dart';
+import 'package:riden_user_app/Features/Booking/Presentation/Cubit/ride_request_cubit.dart';
+import 'package:riden_user_app/Features/Vehicle/Presentation/Cubit/get_vehicle_category_cubit.dart';
 import '../widgets/pulsing_circle.dart';
 import '../widgets/persistent_google_map.dart';
 import '../widgets/screen_tracker.dart';
@@ -241,7 +241,8 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
           ],
         );
 
-        if (results.isNotEmpty && (results.first['distanceMeters'] ?? -1) >= 0) {
+        if (results.isNotEmpty &&
+            (results.first['distanceMeters'] ?? -1) >= 0) {
           final result = results.first;
           final pretty = _formatDistanceAndEta(result['distanceMeters']!,
               durationSeconds: result['durationSeconds']);
@@ -715,8 +716,7 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
 
       if (newLat == driverLat && newLng == driverLng) return;
 
-      _animateMarkerToNextPosition(
-          driverLat, driverLng, newLat, newLng);
+      _animateMarkerToNextPosition(driverLat, driverLng, newLat, newLng);
       // ignore: empty_catches
     } catch (e) {}
   }
@@ -1043,4 +1043,3 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
     );
   }
 }
-

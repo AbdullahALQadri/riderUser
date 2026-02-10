@@ -1,14 +1,14 @@
-import 'package:ride_on/Core/Extensions/workspace.dart';
+import 'package:riden_user_app/Core/Extensions/workspace.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:ride_on/Core/Utils/translate.dart';
-import 'package:ride_on/injection_container.dart';
-import 'package:ride_on/Core/Storage/storage_service.dart';
+import 'package:riden_user_app/Core/Utils/translate.dart';
+import 'package:riden_user_app/injection_container.dart';
+import 'package:riden_user_app/Core/Storage/storage_service.dart';
 
-import 'package:ride_on/Features/Onboarding/Presentation/Cubit/localizations_cubit.dart';
-import 'package:ride_on/Core/Utils/common_widget.dart';
-import 'package:ride_on/Config/Themes/app_colors.dart';
-import 'package:ride_on/Config/Themes/app_theme.dart';
+import 'package:riden_user_app/Features/Onboarding/Presentation/Cubit/localizations_cubit.dart';
+import 'package:riden_user_app/Core/Utils/common_widget.dart';
+import 'package:riden_user_app/Config/Themes/app_colors.dart';
+import 'package:riden_user_app/Config/Themes/app_theme.dart';
 
 class ChangeLanguage extends StatefulWidget {
   const ChangeLanguage({super.key});
@@ -54,7 +54,8 @@ class _ChangeLanguageState extends State<ChangeLanguage> {
                               .read<LanguageCubit>()
                               .changeLanguage(locale[index]["locale"]);
 
-                          sl<StorageService>().putLanguage('lCode', locale[index]['locale']);
+                          sl<StorageService>()
+                              .putLanguage('lCode', locale[index]['locale']);
 
                           setState(() {
                             _value = index;
@@ -66,17 +67,21 @@ class _ChangeLanguageState extends State<ChangeLanguage> {
                           value: index,
                           radio: Radio(
                             value: index,
-                            groupValue: sl<StorageService>().getLanguage("lanValue") ?? _value,
+                            groupValue:
+                                sl<StorageService>().getLanguage("lanValue") ??
+                                    _value,
                             hoverColor: blueColor,
                             onChanged: (value4) {
                               context
                                   .read<LanguageCubit>()
                                   .changeLanguage(locale[index]['locale']);
-                              sl<StorageService>().putLanguage('lCode', locale[index]['locale']);
+                              sl<StorageService>().putLanguage(
+                                  'lCode', locale[index]['locale']);
                               // Navigator.pop(context);
                               setState(() {
                                 _value = index;
-                                sl<StorageService>().putLanguage("lanValue", _value);
+                                sl<StorageService>()
+                                    .putLanguage("lanValue", _value);
                               });
                             },
                           ),

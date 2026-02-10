@@ -1,4 +1,4 @@
-import 'package:ride_on/Core/Types/result.dart';
+import 'package:riden_user_app/Core/Types/result.dart';
 
 /// Abstraction for booking-related data operations.
 ///
@@ -61,8 +61,7 @@ abstract class IBookingRepository {
   Future<Map<String, dynamic>?> getDriverDetails(String driverId);
 
   /// Update arbitrary fields on a driver document.
-  Future<void> updateDriverFields(
-      String driverId, Map<String, dynamic> fields);
+  Future<void> updateDriverFields(String driverId, Map<String, dynamic> fields);
 
   /// Stream full driver document snapshot.
   Stream<Map<String, dynamic>?> watchDriverSnapshot(String driverId);

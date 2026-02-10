@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:ride_on/Core/Mock/mock_config.dart';
-import 'package:ride_on/Core/Mock/mock_drivers.dart';
-import 'package:ride_on/Features/Booking/Domain/Datasources/i_booking_firebase_data_source.dart';
+import 'package:riden_user_app/Core/Mock/mock_config.dart';
+import 'package:riden_user_app/Core/Mock/mock_drivers.dart';
+import 'package:riden_user_app/Features/Booking/Domain/Datasources/i_booking_firebase_data_source.dart';
 
 /// Mock implementation of [IBookingFirebaseDataSource] for offline testing.
 ///
@@ -22,13 +22,15 @@ class MockBookingFirebaseDataSource implements IBookingFirebaseDataSource {
   final Map<String, StreamController<String>> _rideStatusControllers = {};
 
   /// Stream controllers for payment status updates
-  final Map<String, StreamController<Map<String, String>>> _paymentStatusControllers = {};
+  final Map<String, StreamController<Map<String, String>>>
+      _paymentStatusControllers = {};
 
   /// Stream controllers for driver response updates
   final Map<String, StreamController<String?>> _driverResponseControllers = {};
 
   /// Stream controllers for driver snapshot updates
-  final Map<String, StreamController<Map<String, dynamic>?>> _driverSnapshotControllers = {};
+  final Map<String, StreamController<Map<String, dynamic>?>>
+      _driverSnapshotControllers = {};
 
   MockBookingFirebaseDataSource() : _config = MockConfig.instance;
 
@@ -49,7 +51,8 @@ class MockBookingFirebaseDataSource implements IBookingFirebaseDataSource {
   @override
   Stream<Map<String, String>> watchPaymentStatus(String rideId) {
     if (!_paymentStatusControllers.containsKey(rideId)) {
-      _paymentStatusControllers[rideId] = StreamController<Map<String, String>>.broadcast();
+      _paymentStatusControllers[rideId] =
+          StreamController<Map<String, String>>.broadcast();
     }
     return _paymentStatusControllers[rideId]!.stream;
   }
@@ -72,10 +75,13 @@ class MockBookingFirebaseDataSource implements IBookingFirebaseDataSource {
     }
 
     // Notify payment listeners if payment info changed
-    if (parameters.containsKey('paymentStatus') || parameters.containsKey('paymentMethod')) {
+    if (parameters.containsKey('paymentStatus') ||
+        parameters.containsKey('paymentMethod')) {
       _paymentStatusControllers[rideId]?.add({
-        'paymentStatus': _mockRideRequests[rideId]?['paymentStatus']?.toString() ?? '',
-        'paymentMethod': _mockRideRequests[rideId]?['paymentMethod']?.toString() ?? '',
+        'paymentStatus':
+            _mockRideRequests[rideId]?['paymentStatus']?.toString() ?? '',
+        'paymentMethod':
+            _mockRideRequests[rideId]?['paymentMethod']?.toString() ?? '',
       });
     }
   }
@@ -121,7 +127,8 @@ class MockBookingFirebaseDataSource implements IBookingFirebaseDataSource {
     _simulateDriverAcceptance(driverId, rideData);
   }
 
-  void _simulateDriverAcceptance(String driverId, Map<String, dynamic> rideData) {
+  void _simulateDriverAcceptance(
+      String driverId, Map<String, dynamic> rideData) {
     // Simulate driver response after 2-5 seconds
     final delay = Duration(seconds: 2 + _random.nextInt(3));
 
@@ -171,7 +178,8 @@ class MockBookingFirebaseDataSource implements IBookingFirebaseDataSource {
   @override
   Stream<String?> watchDriverResponse(String driverId) {
     if (!_driverResponseControllers.containsKey(driverId)) {
-      _driverResponseControllers[driverId] = StreamController<String?>.broadcast();
+      _driverResponseControllers[driverId] =
+          StreamController<String?>.broadcast();
     }
     return _driverResponseControllers[driverId]!.stream;
   }
@@ -194,7 +202,8 @@ class MockBookingFirebaseDataSource implements IBookingFirebaseDataSource {
   }
 
   @override
-  Future<void> updateDriverFields(String driverId, Map<String, dynamic> fields) async {
+  Future<void> updateDriverFields(
+      String driverId, Map<String, dynamic> fields) async {
     await Future.delayed(_config.getRandomDelay());
     _mockDriverData[driverId] = {
       ...(_mockDriverData[driverId] ?? {}),
@@ -207,7 +216,8 @@ class MockBookingFirebaseDataSource implements IBookingFirebaseDataSource {
   @override
   Stream<Map<String, dynamic>?> watchDriverSnapshot(String driverId) {
     if (!_driverSnapshotControllers.containsKey(driverId)) {
-      _driverSnapshotControllers[driverId] = StreamController<Map<String, dynamic>?>.broadcast();
+      _driverSnapshotControllers[driverId] =
+          StreamController<Map<String, dynamic>?>.broadcast();
     }
     return _driverSnapshotControllers[driverId]!.stream;
   }

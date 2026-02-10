@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 
-import 'package:ride_on/Core/Error/app_exception.dart';
-import 'package:ride_on/Core/Network/i_api_client.dart';
-import 'package:ride_on/Core/Services/dio_client.dart';
-import 'package:ride_on/Core/Session/session_manager.dart';
-import 'package:ride_on/Core/Types/result.dart';
-import 'package:ride_on/Core/Network/token_service.dart';
+import 'package:riden_user_app/Core/Error/app_exception.dart';
+import 'package:riden_user_app/Core/Network/i_api_client.dart';
+import 'package:riden_user_app/Core/Services/dio_client.dart';
+import 'package:riden_user_app/Core/Session/session_manager.dart';
+import 'package:riden_user_app/Core/Types/result.dart';
+import 'package:riden_user_app/Core/Network/token_service.dart';
 
 /// Central HTTP client that replaces the global `httpPost` / `httpGet`
 /// functions. No [BuildContext] dependency — suitable for injection into
@@ -107,9 +107,8 @@ class ApiClient implements IApiClient {
 
       String message = 'Something went wrong.';
       if (data is Map<String, dynamic>) {
-        message = data['error']?.toString() ??
-            data['message']?.toString() ??
-            message;
+        message =
+            data['error']?.toString() ?? data['message']?.toString() ?? message;
       }
       return ServerException(
         message,

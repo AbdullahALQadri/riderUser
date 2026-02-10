@@ -1,8 +1,8 @@
 import 'package:equatable/equatable.dart';
-import 'package:ride_on/Core/Types/result.dart';
-import 'package:ride_on/Core/Types/use_case.dart';
-import 'package:ride_on/Features/Auth/Domain/Entities/login_data.dart';
-import 'package:ride_on/Features/Auth/Domain/Repositories/i_auth_repository.dart';
+import 'package:riden_user_app/Core/Types/result.dart';
+import 'package:riden_user_app/Core/Types/use_case.dart';
+import 'package:riden_user_app/Features/Auth/Domain/Entities/login_data.dart';
+import 'package:riden_user_app/Features/Auth/Domain/Repositories/i_auth_repository.dart';
 
 /// Handles social login (Google / Apple).
 class SocialLoginUseCase extends UseCase<LoginModel, SocialLoginParams> {
@@ -44,6 +44,13 @@ class SocialLoginParams extends Equatable {
   });
 
   @override
-  List<Object?> get props =>
-      [displayName, email, id, profileImage, loginType, identityToken, authorizationCode];
+  List<Object?> get props => [
+        displayName,
+        email,
+        id,
+        profileImage,
+        loginType,
+        identityToken,
+        authorizationCode
+      ];
 }

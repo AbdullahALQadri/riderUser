@@ -1,7 +1,7 @@
-import 'package:ride_on/Features/Home/Data/Datasources/home_remote_data_source.dart';
-import 'package:ride_on/Features/Home/Domain/Datasources/i_home_firebase_data_source.dart';
-import 'package:ride_on/Features/Home/Domain/Repositories/i_home_repository.dart';
-import 'package:ride_on/Features/Map/Domain/Entities/driver_data.dart';
+import 'package:riden_user_app/Features/Home/Data/Datasources/home_remote_data_source.dart';
+import 'package:riden_user_app/Features/Home/Domain/Datasources/i_home_firebase_data_source.dart';
+import 'package:riden_user_app/Features/Home/Domain/Repositories/i_home_repository.dart';
+import 'package:riden_user_app/Features/Map/Domain/Entities/driver_data.dart';
 
 class HomeRepository implements IHomeRepository {
   final IHomeFirebaseDataSource _firebaseDataSource;

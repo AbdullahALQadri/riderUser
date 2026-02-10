@@ -1,9 +1,10 @@
 import 'package:equatable/equatable.dart';
-import 'package:ride_on/Core/Types/result.dart';
-import 'package:ride_on/Core/Types/use_case.dart';
-import 'package:ride_on/Features/Vehicle/Domain/Repositories/i_vehicle_repository.dart';
+import 'package:riden_user_app/Core/Types/result.dart';
+import 'package:riden_user_app/Core/Types/use_case.dart';
+import 'package:riden_user_app/Features/Vehicle/Domain/Repositories/i_vehicle_repository.dart';
 
-class GetItemPriceUseCase extends UseCase<Map<String, dynamic>, GetItemPriceParams> {
+class GetItemPriceUseCase
+    extends UseCase<Map<String, dynamic>, GetItemPriceParams> {
   final IVehicleRepository _repository;
 
   GetItemPriceUseCase(this._repository);

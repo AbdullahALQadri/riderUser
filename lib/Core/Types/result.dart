@@ -1,4 +1,4 @@
-import 'package:ride_on/Core/Error/app_exception.dart';
+import 'package:riden_user_app/Core/Error/app_exception.dart';
 
 /// A discriminated union representing either a successful value or a failure.
 ///

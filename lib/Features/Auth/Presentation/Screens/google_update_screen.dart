@@ -1,15 +1,15 @@
-import 'package:ride_on/Core/Extensions/workspace.dart';
+import 'package:riden_user_app/Core/Extensions/workspace.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
-import 'package:ride_on/Core/Utils/translate.dart';
-import 'package:ride_on/Core/Widgets/custom_text_form_field.dart';
-import 'package:ride_on/Features/Auth/Presentation/Cubit/google_login_cubit.dart';
-import 'package:ride_on/Features/Auth/Presentation/Cubit/user_authenticate_cubit.dart';
+import 'package:riden_user_app/Core/Utils/translate.dart';
+import 'package:riden_user_app/Core/Widgets/custom_text_form_field.dart';
+import 'package:riden_user_app/Features/Auth/Presentation/Cubit/google_login_cubit.dart';
+import 'package:riden_user_app/Features/Auth/Presentation/Cubit/user_authenticate_cubit.dart';
 
-import 'package:ride_on/Core/Utils/common_widget.dart';
-import 'package:ride_on/Config/Themes/app_colors.dart';
-import 'package:ride_on/Config/Themes/app_theme.dart';
+import 'package:riden_user_app/Core/Utils/common_widget.dart';
+import 'package:riden_user_app/Config/Themes/app_colors.dart';
+import 'package:riden_user_app/Config/Themes/app_theme.dart';
 import 'login_screen.dart';
 import 'otp_screen.dart';
 

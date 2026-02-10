@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:ride_on/Core/Extensions/workspace.dart';
+import 'package:riden_user_app/Core/Extensions/workspace.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:ride_on/Core/Storage/storage_service.dart';
-import 'package:ride_on/Features/Booking/Domain/Repositories/i_booking_repository.dart';
+import 'package:riden_user_app/Core/Storage/storage_service.dart';
+import 'package:riden_user_app/Features/Booking/Domain/Repositories/i_booking_repository.dart';
 
 class RideRequestState extends Equatable {
   final bool isSubmitting;

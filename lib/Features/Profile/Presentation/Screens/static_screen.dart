@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_html/flutter_html.dart' as flutter_html;
-import 'package:ride_on/Core/Utils/translate.dart';
-import 'package:ride_on/Features/Profile/Presentation/Cubit/static_page_cubit.dart';
+import 'package:riden_user_app/Core/Utils/translate.dart';
+import 'package:riden_user_app/Features/Profile/Presentation/Cubit/static_page_cubit.dart';
 import '../../../../../../core/utils/common_widget.dart';
 import '../../../../../../Config/Themes/app_colors.dart';
 import '../../../../../../Config/Themes/app_theme.dart';

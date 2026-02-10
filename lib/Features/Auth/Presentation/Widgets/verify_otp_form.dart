@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:ride_on/Core/Utils/common_widget.dart';
-import 'package:ride_on/Config/Themes/app_colors.dart';
-import 'package:ride_on/Config/Themes/app_theme.dart';
-import 'package:ride_on/Core/Utils/translate.dart';
-import 'package:ride_on/Features/Auth/Presentation/Widgets/otp_text_field.dart';
+import 'package:riden_user_app/Core/Utils/common_widget.dart';
+import 'package:riden_user_app/Config/Themes/app_colors.dart';
+import 'package:riden_user_app/Config/Themes/app_theme.dart';
+import 'package:riden_user_app/Core/Utils/translate.dart';
+import 'package:riden_user_app/Features/Auth/Presentation/Widgets/otp_text_field.dart';
 
 Widget verifyOtpForm(
     {required BuildContext context,
@@ -15,8 +15,7 @@ Widget verifyOtpForm(
     required Function startResendTimer,
     required String whereOtpSend,
     required Function() verifyOtp,
-    required Function()? resendOtp
-    }) {
+    required Function()? resendOtp}) {
   return Form(
     key: formKey,
     child: Column(
@@ -59,7 +58,7 @@ Widget verifyOtpForm(
                             .copyWith(color: notifires.getGrey2whiteColor)),
                     const SizedBox(width: 5),
                     InkWell(
-                      onTap:resendOtp,
+                      onTap: resendOtp,
                       child: Text("Resend Code".translate(context),
                           style: regular2(context)
                               .copyWith(color: Colors.black, fontSize: 16)),

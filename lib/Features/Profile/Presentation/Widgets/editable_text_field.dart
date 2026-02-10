@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:ride_on/Config/Themes/app_colors.dart';
-import 'package:ride_on/Core/Widgets/custom_text_form_field.dart';
+import 'package:riden_user_app/Config/Themes/app_colors.dart';
+import 'package:riden_user_app/Core/Widgets/custom_text_form_field.dart';
 
 class EditableTextField extends StatelessWidget {
   final Icon icons;

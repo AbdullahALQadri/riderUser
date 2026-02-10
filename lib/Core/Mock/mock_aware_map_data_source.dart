@@ -1,8 +1,8 @@
-import 'package:ride_on/Core/Mock/mock_config.dart';
-import 'package:ride_on/Core/Mock/mock_map_firebase_data_source.dart';
-import 'package:ride_on/Features/Map/Data/Datasources/map_firebase_data_source.dart';
-import 'package:ride_on/Features/Map/Domain/Datasources/i_map_firebase_data_source.dart';
-import 'package:ride_on/Features/Map/Domain/Entities/driver_data.dart';
+import 'package:riden_user_app/Core/Mock/mock_config.dart';
+import 'package:riden_user_app/Core/Mock/mock_map_firebase_data_source.dart';
+import 'package:riden_user_app/Features/Map/Data/Datasources/map_firebase_data_source.dart';
+import 'package:riden_user_app/Features/Map/Domain/Datasources/i_map_firebase_data_source.dart';
+import 'package:riden_user_app/Features/Map/Domain/Entities/driver_data.dart';
 
 /// A wrapper that delegates to either the real or mock MapFirebaseDataSource
 /// based on MockConfig settings.

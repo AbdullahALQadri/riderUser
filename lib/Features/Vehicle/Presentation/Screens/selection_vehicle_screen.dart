@@ -2,20 +2,20 @@ import 'dart:async';
 import 'dart:math';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
-import 'package:ride_on/injection_container.dart';
-import 'package:ride_on/Features/Booking/Domain/Repositories/i_booking_repository.dart';
+import 'package:riden_user_app/injection_container.dart';
+import 'package:riden_user_app/Features/Booking/Domain/Repositories/i_booking_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:ride_on/Core/Models/map_data.dart';
-import 'package:ride_on/Core/Utils/translate.dart';
-import 'package:ride_on/Features/Booking/Presentation/Cubit/book_ride_cubit.dart';
-import 'package:ride_on/Features/Home/Presentation/Cubit/get_item_price_cubit.dart';
-import 'package:ride_on/Features/Home/Presentation/Cubit/get_nearby_drivers_cubit.dart';
-import 'package:ride_on/Features/Map/Presentation/Screens/send_ride_request_screen.dart';
-import 'package:ride_on/Core/Storage/storage_service.dart';
-import 'package:ride_on/Core/Utils/common_widget.dart';
-import 'package:ride_on/Config/Themes/app_colors.dart';
-import 'package:ride_on/Features/Booking/Presentation/Cubit/ride_request_cubit.dart';
+import 'package:riden_user_app/Core/Models/map_data.dart';
+import 'package:riden_user_app/Core/Utils/translate.dart';
+import 'package:riden_user_app/Features/Booking/Presentation/Cubit/book_ride_cubit.dart';
+import 'package:riden_user_app/Features/Home/Presentation/Cubit/get_item_price_cubit.dart';
+import 'package:riden_user_app/Features/Home/Presentation/Cubit/get_nearby_drivers_cubit.dart';
+import 'package:riden_user_app/Features/Map/Presentation/Screens/send_ride_request_screen.dart';
+import 'package:riden_user_app/Core/Storage/storage_service.dart';
+import 'package:riden_user_app/Core/Utils/common_widget.dart';
+import 'package:riden_user_app/Config/Themes/app_colors.dart';
+import 'package:riden_user_app/Features/Booking/Presentation/Cubit/ride_request_cubit.dart';
 import '../Cubit/get_vehicle_category_cubit.dart';
 import '../widgets/vehicle_list_item.dart';
 import '../widgets/vehicle_location_card.dart';
@@ -95,9 +95,7 @@ class _SelectionVehicleScreenState extends State<SelectionVehicleScreen> {
     final Set<Polyline> polylines = {};
     for (final polyline in _polylines) {
       if (polyline.points.isEmpty) continue;
-      final points = polyline.points
-          .map((p) => LatLng(p[0], p[1]))
-          .toList();
+      final points = polyline.points.map((p) => LatLng(p[0], p[1])).toList();
       polylines.add(Polyline(
         polylineId: PolylineId(polyline.id),
         points: points,

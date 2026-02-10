@@ -1,11 +1,11 @@
 import 'dart:async';
-import 'package:ride_on/Features/Home/Domain/Entities/category.dart';
-import 'package:ride_on/Features/Home/Domain/Repositories/i_home_repository.dart';
+import 'package:riden_user_app/Features/Home/Domain/Entities/category.dart';
+import 'package:riden_user_app/Features/Home/Domain/Repositories/i_home_repository.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:ride_on/Core/Services/location_service.dart';
+import 'package:riden_user_app/Core/Services/location_service.dart';
 
 abstract class LocationState extends Equatable {
   @override
@@ -113,7 +113,8 @@ class UpdateCurrentAddresSuccess extends UpdateCurrentAddressState {
 
 class UpdateCurrentAddressCubit extends Cubit<UpdateCurrentAddressState> {
   final IHomeRepository _repository;
-  UpdateCurrentAddressCubit(this._repository) : super(UpdateCurrentAddresInitial());
+  UpdateCurrentAddressCubit(this._repository)
+      : super(UpdateCurrentAddresInitial());
 
   Future<void> getAddressFromLatLng(
       {double? latitude, double? longitude}) async {
@@ -159,7 +160,8 @@ class UpdateSearchMapAddresSuccess extends UpdateSearchMapAddressState {
 
 class UpdateSearchMapAddressCubit extends Cubit<UpdateSearchMapAddressState> {
   final IHomeRepository _repository;
-  UpdateSearchMapAddressCubit(this._repository) : super(UpdateSearchMapAddresInitial());
+  UpdateSearchMapAddressCubit(this._repository)
+      : super(UpdateSearchMapAddresInitial());
 
   Future<void> getAddressFromLatLng(
       {double? latitude, double? longitude}) async {
@@ -208,7 +210,8 @@ class GetSuggestionAddressSuccess extends GetSuggestionAddressState {
 
 class GetSuggestionAddressCubit extends Cubit<GetSuggestionAddressState> {
   final IHomeRepository _repository;
-  GetSuggestionAddressCubit(this._repository) : super(GetSuggestionAddressState());
+  GetSuggestionAddressCubit(this._repository)
+      : super(GetSuggestionAddressState());
 
   Future<void> getSuggestions(String query) async {
     if (query.isEmpty) {

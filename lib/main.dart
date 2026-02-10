@@ -12,23 +12,23 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:provider/provider.dart';
 
-import 'package:ride_on/Config/Constants/app_config.dart';
-import 'package:ride_on/Config/Localization/app_localizations.dart';
-import 'package:ride_on/Config/Routes/app_routes.dart';
-import 'package:ride_on/Config/Themes/app_colors.dart';
-import 'package:ride_on/Config/register_cubits.dart';
-import 'package:ride_on/Core/Extensions/Helper/push_notifications.dart';
-import 'package:ride_on/Core/Extensions/workspace.dart';
-import 'package:ride_on/Core/Network/session_expiry_handler.dart';
-import 'package:ride_on/Core/Security/device_security_service.dart';
-import 'package:ride_on/Core/Mock/mock_config.dart';
-import 'package:ride_on/Core/Session/session_manager.dart';
-import 'package:ride_on/Core/Utils/common_widget.dart';
-import 'package:ride_on/Core/Widgets/security_warning_dialog.dart';
-import 'package:ride_on/Features/Auth/Presentation/Screens/Splash/initial_screen.dart';
-import 'package:ride_on/Features/Auth/Presentation/Screens/login_screen.dart';
-import 'package:ride_on/Features/Onboarding/Presentation/Cubit/localizations_cubit.dart';
-import 'package:ride_on/injection_container.dart';
+import 'package:riden_user_app/Config/Constants/app_config.dart';
+import 'package:riden_user_app/Config/Localization/app_localizations.dart';
+import 'package:riden_user_app/Config/Routes/app_routes.dart';
+import 'package:riden_user_app/Config/Themes/app_colors.dart';
+import 'package:riden_user_app/Config/register_cubits.dart';
+import 'package:riden_user_app/Core/Extensions/Helper/push_notifications.dart';
+import 'package:riden_user_app/Core/Extensions/workspace.dart';
+import 'package:riden_user_app/Core/Network/session_expiry_handler.dart';
+import 'package:riden_user_app/Core/Security/device_security_service.dart';
+import 'package:riden_user_app/Core/Mock/mock_config.dart';
+import 'package:riden_user_app/Core/Session/session_manager.dart';
+import 'package:riden_user_app/Core/Utils/common_widget.dart';
+import 'package:riden_user_app/Core/Widgets/security_warning_dialog.dart';
+import 'package:riden_user_app/Features/Auth/Presentation/Screens/Splash/initial_screen.dart';
+import 'package:riden_user_app/Features/Auth/Presentation/Screens/login_screen.dart';
+import 'package:riden_user_app/Features/Onboarding/Presentation/Cubit/localizations_cubit.dart';
+import 'package:riden_user_app/injection_container.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -54,7 +54,8 @@ void main() async {
   // Set to true to use mock data for drivers, bookings, and all API calls.
   // Authentication still works with the real API so you can log in.
   // ============================================================================
-  const bool enableMockMode = false; // <-- Set to true to use mock data for testing
+  const bool enableMockMode =
+      false; // <-- Set to true to use mock data for testing
   if (enableMockMode) {
     MockConfig.instance.enableFullMockMode();
     debugPrint('🧪 MOCK MODE ENABLED - Using fake data for testing');

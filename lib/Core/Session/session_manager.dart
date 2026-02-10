@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:ride_on/Core/Storage/storage_service.dart';
-import 'package:ride_on/Features/Auth/Domain/Entities/login_data.dart';
+import 'package:riden_user_app/Core/Storage/storage_service.dart';
+import 'package:riden_user_app/Features/Auth/Domain/Entities/login_data.dart';
 
 /// Central source of truth for the current user session.
 ///

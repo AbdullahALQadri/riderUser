@@ -1,15 +1,15 @@
 import 'dart:async';
 
-import 'package:ride_on/Core/Extensions/workspace.dart';
+import 'package:riden_user_app/Core/Extensions/workspace.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:ride_on/Core/Utils/translate.dart';
-import 'package:ride_on/Features/Auth/Presentation/Cubit/email_otp_cubit.dart';
-import 'package:ride_on/Features/Auth/Presentation/Widgets/verify_otp_form.dart';
-import 'package:ride_on/Core/Utils/common_widget.dart';
-import 'package:ride_on/Config/Themes/app_colors.dart';
-import 'package:ride_on/Config/Themes/app_theme.dart';
+import 'package:riden_user_app/Core/Utils/translate.dart';
+import 'package:riden_user_app/Features/Auth/Presentation/Cubit/email_otp_cubit.dart';
+import 'package:riden_user_app/Features/Auth/Presentation/Widgets/verify_otp_form.dart';
+import 'package:riden_user_app/Core/Utils/common_widget.dart';
+import 'package:riden_user_app/Config/Themes/app_colors.dart';
+import 'package:riden_user_app/Config/Themes/app_theme.dart';
 
 class EmailOtpScreen extends StatefulWidget {
   final String? otpValue;
@@ -138,7 +138,8 @@ class _EmailOtpScreenState extends State<EmailOtpScreen> {
                               verifyOtp: () {
                                 context
                                     .read<EmailOtpCubit>()
-                                    .emailOtpVerifyForChangeEmail(email: widget.email!,
+                                    .emailOtpVerifyForChangeEmail(
+                                        email: widget.email!,
                                         otp: textEditingOtpController.text);
                               },
                               resendOtp: () async {

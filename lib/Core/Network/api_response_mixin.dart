@@ -1,5 +1,5 @@
-import 'package:ride_on/Core/Error/app_exception.dart';
-import 'package:ride_on/Core/Types/result.dart';
+import 'package:riden_user_app/Core/Error/app_exception.dart';
+import 'package:riden_user_app/Core/Types/result.dart';
 
 /// Shared helpers for parsing API responses in repository implementations.
 ///
