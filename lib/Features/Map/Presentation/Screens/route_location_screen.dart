@@ -15,7 +15,7 @@ import 'package:ride_on/Config/Themes/app_theme.dart';
 import 'loading_nearby_search_screen.dart';
 
 import 'package:ride_on/Core/Services/location_service.dart';
-import 'package:ride_on/Core/Services/mapbox_service.dart';
+import 'package:ride_on/Core/Services/google_maps_service.dart';
 
 class UserSearchLocation extends StatefulWidget {
   final String? currentAddress;
@@ -114,8 +114,7 @@ class _UserSearchLocationState extends State<UserSearchLocation> {
       final lat = position.latitude;
       final lng = position.longitude;
 
-      // Use Mapbox geocoding instead of Google for better international coverage (especially Iraq)
-      final fullAddress = await MapboxService().reverseGeocode(
+      final fullAddress = await GoogleMapsService().reverseGeocode(
         latitude: lat,
         longitude: lng,
       );

@@ -3,8 +3,8 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:geolocator/geolocator.dart' hide Position;
-import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart' hide Size;
+import 'package:geolocator/geolocator.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:ride_on/Core/Services/location_service.dart';
 import 'package:ride_on/injection_container.dart';
 import 'package:ride_on/Core/Utils/translate.dart';
@@ -30,14 +30,15 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
 
   double selectedMapLat = 0;
   double selectedMapLng = 0;
-  MapboxMap? mapController;
-  PointAnnotationManager? _pointAnnotationManager;
+  GoogleMapController? mapController;
   Uint8List? _markerIconBytes;
+  BitmapDescriptor? _markerIcon;
   final TextEditingController _addressController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
   final IHomeRepository _homeRepository = sl<IHomeRepository>();
   List<AddressSuggestion> _suggestions = [];
 
+  Set<Marker> _markers = {};
   bool _isLoadingLocation = true;
   bool _isReverseGeocoding = false;
   bool _hasPlacedMarker = false;
@@ -55,6 +56,7 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
     try {
       final byteData = await rootBundle.load('assets/images/dropmarker.png');
       _markerIconBytes = byteData.buffer.asUint8List();
+      _markerIcon = BitmapDescriptor.bytes(_markerIconBytes!);
     } catch (e) {
       debugPrint('Failed to load marker icon: $e');
     }
@@ -131,24 +133,8 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
     }
   }
 
-  void _onMapCreated(MapboxMap controller) async {
+  void _onMapCreated(GoogleMapController controller) {
     mapController = controller;
-
-    // Create annotation manager for tap-placed markers
-    _pointAnnotationManager =
-        await controller.annotations.createPointAnnotationManager();
-
-    // Enable user location blue dot
-    controller.location.updateSettings(
-      LocationComponentSettings(
-        enabled: true,
-        pulsingEnabled: true,
-        puckBearingEnabled: true,
-      ),
-    );
-
-    // Listen for taps on the map
-    controller.setOnMapTapListener(_onMapTap);
 
     // Fly to initial position and place marker if already resolved
     if (selectedMapLat != 0 && selectedMapLng != 0) {
@@ -157,10 +143,9 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
     }
   }
 
-  void _onMapTap(MapContentGestureContext context) {
-    final point = context.point;
-    final lat = point.coordinates.lat.toDouble();
-    final lng = point.coordinates.lng.toDouble();
+  void _onMapTap(LatLng position) {
+    final lat = position.latitude;
+    final lng = position.longitude;
 
     selectedMapLat = lat;
     selectedMapLng = lng;
@@ -173,38 +158,33 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
     required double lng,
   }) async {
     // Place/move the marker
-    await _updateMarker(lat: lat, lng: lng);
+    _updateMarker(lat: lat, lng: lng);
 
     // Reverse geocode
     _reverseGeocodePosition(lat: lat, lng: lng);
   }
 
-  Future<void> _updateMarker({
+  void _updateMarker({
     required double lat,
     required double lng,
-  }) async {
-    if (_pointAnnotationManager == null) return;
-
-    // Remove existing marker(s) and add a new one
-    await _pointAnnotationManager!.deleteAll();
-
-    final options = PointAnnotationOptions(
-      geometry: Point(coordinates: Position(lng, lat)),
-      iconSize: 1.0,
-    );
-    if (_markerIconBytes != null) {
-      options.image = _markerIconBytes;
-    }
-
-    await _pointAnnotationManager!.create(options);
-    setState(() => _hasPlacedMarker = true);
+  }) {
+    setState(() {
+      _markers = {
+        Marker(
+          markerId: const MarkerId('selected_location'),
+          position: LatLng(lat, lng),
+          icon: _markerIcon ?? BitmapDescriptor.defaultMarker,
+        ),
+      };
+      _hasPlacedMarker = true;
+    });
   }
 
   void _flyToLocation({required double lat, required double lng}) {
-    mapController?.flyTo(
-      CameraOptions(
-          center: Point(coordinates: Position(lng, lat)), zoom: 15),
-      MapAnimationOptions(duration: 500, startDelay: 0),
+    mapController?.animateCamera(
+      CameraUpdate.newCameraPosition(
+        CameraPosition(target: LatLng(lat, lng), zoom: 15),
+      ),
     );
   }
 
@@ -243,22 +223,12 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
     }
   }
 
-  void _zoomIn() async {
-    final currentZoom =
-        (await mapController?.getCameraState())?.zoom ?? 14;
-    mapController?.flyTo(
-      CameraOptions(zoom: (currentZoom + 1).clamp(0, 22)),
-      MapAnimationOptions(duration: 300, startDelay: 0),
-    );
+  void _zoomIn() {
+    mapController?.animateCamera(CameraUpdate.zoomIn());
   }
 
-  void _zoomOut() async {
-    final currentZoom =
-        (await mapController?.getCameraState())?.zoom ?? 14;
-    mapController?.flyTo(
-      CameraOptions(zoom: (currentZoom - 1).clamp(0, 22)),
-      MapAnimationOptions(duration: 300, startDelay: 0),
-    );
+  void _zoomOut() {
+    mapController?.animateCamera(CameraUpdate.zoomOut());
   }
 
   Future<void> _reverseGeocodePosition({
@@ -416,7 +386,6 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
     _searchDebounce?.cancel();
     _addressController.dispose();
     _searchFocusNode.dispose();
-    _pointAnnotationManager = null;
     super.dispose();
   }
 
@@ -496,7 +465,7 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
                                         _addressController.clear();
                                         setState(() {
                                           _suggestions = [];
-                                
+
                                         });
                                       },
                                     )
@@ -519,14 +488,18 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
         children: [
           // Map widget
           if (!_isLoadingLocation)
-            MapWidget(
-              cameraOptions: CameraOptions(
-                center: Point(
-                    coordinates:
-                        Position(selectedMapLng, selectedMapLat)),
+            GoogleMap(
+              initialCameraPosition: CameraPosition(
+                target: LatLng(selectedMapLat, selectedMapLng),
                 zoom: 15,
               ),
               onMapCreated: _onMapCreated,
+              onTap: _onMapTap,
+              markers: _markers,
+              myLocationEnabled: true,
+              myLocationButtonEnabled: false,
+              zoomControlsEnabled: false,
+              mapToolbarEnabled: false,
             )
           else
             Center(

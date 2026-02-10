@@ -1,6 +1,7 @@
 import UIKit
 import Flutter
 import FirebaseCore
+import GoogleMaps
 import WebKit
 import AVFoundation
 import CoreLocation
@@ -17,6 +18,10 @@ import CoreLocation
         // Initialize Firebase
         FirebaseApp.configure()
 
+        // Initialize Google Maps SDK
+        let apiKey = Bundle.main.object(forInfoDictionaryKey: "API_KEY") as? String ?? ""
+        GMSServices.provideAPIKey(apiKey)
+
         // Register Flutter plugins
         GeneratedPluginRegistrant.register(with: self)
 
@@ -25,7 +30,7 @@ import CoreLocation
 
         // Setup Flutter MethodChannels
         setupPermissionChannel()
-        setupMapboxChannel()
+        setupMapsChannel()
 
         return super.application(application, didFinishLaunchingWithOptions: launchOptions)
     }
@@ -50,7 +55,7 @@ import CoreLocation
                     self.requestCameraPermission(result: result)
                 } else if call.method == "requestMicrophonePermission" {
                     self.requestMicrophonePermission(result: result)
-                } else if call.method == "requestLocationPermission" {  // ✅ New: Location permission
+                } else if call.method == "requestLocationPermission" {
                     self.requestLocationPermission(result: result)
                 } else {
                     result(FlutterMethodNotImplemented)
@@ -82,7 +87,7 @@ import CoreLocation
         DispatchQueue.main.async {
             self.locationManager = CLLocationManager()
             self.locationManager?.delegate = self
-            self.locationManager?.requestWhenInUseAuthorization()  // Request location permission
+            self.locationManager?.requestWhenInUseAuthorization()
             self.locationManager?.startUpdatingLocation()
             result(true)
         }
@@ -102,19 +107,18 @@ import CoreLocation
         }
     }
 
-    // Setup Mapbox MethodChannel to provide access token from Info.plist
-    private func setupMapboxChannel() {
+    // Setup Google Maps MethodChannel to provide API key from Info.plist
+    private func setupMapsChannel() {
         let controller = window?.rootViewController as! FlutterViewController
-        let mapboxChannel = FlutterMethodChannel(name: "com.rideon/mapbox", binaryMessenger: controller.binaryMessenger)
+        let mapsChannel = FlutterMethodChannel(name: "com.rideon/maps", binaryMessenger: controller.binaryMessenger)
 
-        mapboxChannel.setMethodCallHandler { (call, result) in
-            if call.method == "getMapboxAccessToken" {
-                let token = Bundle.main.object(forInfoDictionaryKey: "MBXAccessToken") as? String ?? ""
-                result(token)
+        mapsChannel.setMethodCallHandler { (call, result) in
+            if call.method == "getGoogleMapsApiKey" {
+                let key = Bundle.main.object(forInfoDictionaryKey: "API_KEY") as? String ?? ""
+                result(key)
             } else {
                 result(FlutterMethodNotImplemented)
             }
         }
     }
 }
-

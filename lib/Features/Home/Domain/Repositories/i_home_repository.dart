@@ -3,7 +3,7 @@ import 'package:ride_on/Features/Map/Domain/Entities/driver_data.dart';
 /// Abstraction for home-related data operations.
 ///
 /// Covers Firestore geospatial queries for nearby drivers and
-/// Mapbox API calls for geocoding/routing.
+/// Google Maps API calls for geocoding/routing.
 abstract class IHomeRepository {
   /// Find nearby available drivers within a radius of the given location.
   Future<List<Driver>> getNearbyDrivers({
@@ -14,7 +14,7 @@ abstract class IHomeRepository {
     String? rideId,
   });
 
-  /// Get route directions between two points via Mapbox.
+  /// Get route directions between two points via Google Maps.
   Future<Map<String, dynamic>> getRouteDirections({
     required double originLat,
     required double originLng,
@@ -35,7 +35,7 @@ abstract class IHomeRepository {
   /// Get address suggestions for autocomplete.
   Future<List<Map<String, dynamic>>> searchAutocomplete(String query);
 
-  /// Get distance matrix between origins and destinations via Mapbox.
+  /// Get distance matrix between origins and destinations via Google Maps.
   Future<List<Map<String, double>>> getMatrix({
     required List<List<double>> origins,
     required List<List<double>> destinations,

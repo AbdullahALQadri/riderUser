@@ -70,10 +70,6 @@
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 
-	<!-- Mapbox Access Token -->
-	<key>MBXAccessToken</key>
-	<string>YOUR_MAPBOX_TOKEN_HERE</string>
-
 	<!-- Firebase App ID -->
 	<key>GOOGLE_APP_ID</key>
 	<string>1:688750971224:ios:e03329c7238a5f978bfd2d</string>

@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:ride_on/injection_container.dart';
 import 'package:ride_on/Features/Booking/Domain/Repositories/i_booking_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart' hide Size;
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:ride_on/Core/Models/map_data.dart';
 import 'package:ride_on/Core/Utils/translate.dart';
 import 'package:ride_on/Features/Booking/Presentation/Cubit/book_ride_cubit.dart';
@@ -35,9 +35,7 @@ class SelectionVehicleScreen extends StatefulWidget {
 }
 
 class _SelectionVehicleScreenState extends State<SelectionVehicleScreen> {
-  MapboxMap? mapController;
-  PointAnnotationManager? _pointAnnotationManager;
-  PolylineAnnotationManager? _polylineAnnotationManager;
+  GoogleMapController? mapController;
   bool isLoadingOnMap = false;
   int selectedIdIndex = -1;
   double traveCharge = 0.0;
@@ -46,6 +44,8 @@ class _SelectionVehicleScreenState extends State<SelectionVehicleScreen> {
   Map<String, dynamic> selectedVehicleData = {};
 
   Set<MapPolylineData> _polylines = {};
+  Set<Marker> _googleMarkers = {};
+  Set<Polyline> _googlePolylines = {};
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   bool isRequestInProgress = false;
 
@@ -55,31 +55,11 @@ class _SelectionVehicleScreenState extends State<SelectionVehicleScreen> {
     _polylines = widget.polylines;
     selectedIdIndex =
         context.read<VehicleDataUpdateCubit>().state.vehicleSelectedId;
+    _buildGooglePolylines();
+    _buildGoogleMarkers();
   }
 
-  Future<void> _onMapCreated(MapboxMap mapboxMap) async {
-    mapController = mapboxMap;
-
-    // Enable user location puck (blue dot)
-    mapboxMap.location.updateSettings(
-      LocationComponentSettings(
-        enabled: true,
-        pulsingEnabled: true,
-        puckBearingEnabled: true,
-      ),
-    );
-
-    _pointAnnotationManager =
-        await mapboxMap.annotations.createPointAnnotationManager();
-    _polylineAnnotationManager =
-        await mapboxMap.annotations.createPolylineAnnotationManager();
-    await _addMarkers();
-    await _addPolylines();
-    _fitMapToBounds();
-  }
-
-  Future<void> _addMarkers() async {
-    if (_pointAnnotationManager == null) return;
+  Future<void> _buildGoogleMarkers() async {
     final Uint8List markerIconDropOff =
         await getBytesFromAsset("assets/images/dropmarker.png", 15);
     Uint8List markerIconPickUp =
@@ -91,40 +71,46 @@ class _SelectionVehicleScreenState extends State<SelectionVehicleScreen> {
     final dropLat = double.parse(bookRideState.dropoffAddressLatitude);
     final dropLng = double.parse(bookRideState.dropoffAddressLongitude);
 
-    final pickupOpts = PointAnnotationOptions(
-      geometry: Point(coordinates: Position(pickupLng, pickupLat)),
-      iconSize: 1.0,
-      textField: 'Pickup Location',
-      textOffset: [0, 1.5],
-    );
-    pickupOpts.image = markerIconPickUp;
-    await _pointAnnotationManager!.create(pickupOpts);
-
-    final dropOpts = PointAnnotationOptions(
-      geometry: Point(coordinates: Position(dropLng, dropLat)),
-      iconSize: 1.0,
-      textField: 'Dropoff Location',
-      textOffset: [0, 1.5],
-    );
-    dropOpts.image = markerIconDropOff;
-    await _pointAnnotationManager!.create(dropOpts);
+    if (mounted) {
+      setState(() {
+        _googleMarkers = {
+          Marker(
+            markerId: const MarkerId('pickup'),
+            position: LatLng(pickupLat, pickupLng),
+            infoWindow: const InfoWindow(title: 'Pickup Location'),
+            icon: BitmapDescriptor.bytes(markerIconPickUp),
+          ),
+          Marker(
+            markerId: const MarkerId('dropoff'),
+            position: LatLng(dropLat, dropLng),
+            infoWindow: const InfoWindow(title: 'Dropoff Location'),
+            icon: BitmapDescriptor.bytes(markerIconDropOff),
+          ),
+        };
+      });
+    }
   }
 
-  Future<void> _addPolylines() async {
-    if (_polylineAnnotationManager == null) return;
+  void _buildGooglePolylines() {
+    final Set<Polyline> polylines = {};
     for (final polyline in _polylines) {
       if (polyline.points.isEmpty) continue;
-      final coords = polyline.points
-          .map((p) => Position(p[1], p[0]))
+      final points = polyline.points
+          .map((p) => LatLng(p[0], p[1]))
           .toList();
-      await _polylineAnnotationManager!.create(
-        PolylineAnnotationOptions(
-          geometry: LineString(coordinates: coords),
-          lineColor: polyline.color.toARGB32(),
-          lineWidth: polyline.width.toDouble(),
-        ),
-      );
+      polylines.add(Polyline(
+        polylineId: PolylineId(polyline.id),
+        points: points,
+        color: polyline.color,
+        width: polyline.width,
+      ));
     }
+    _googlePolylines = polylines;
+  }
+
+  void _onMapCreated(GoogleMapController controller) {
+    mapController = controller;
+    _fitMapToBounds();
   }
 
   void _fitMapToBounds() {
@@ -155,29 +141,19 @@ class _SelectionVehicleScreenState extends State<SelectionVehicleScreen> {
       maxLng = max(maxLng, p[1]);
     }
 
-    mapController!
-        .cameraForCoordinateBounds(
-      CoordinateBounds(
-        southwest: Point(coordinates: Position(minLng, minLat)),
-        northeast: Point(coordinates: Position(maxLng, maxLat)),
-        infiniteBounds: false,
-      ),
-      MbxEdgeInsets(top: 80, left: 80, bottom: 80, right: 80),
-      null, // bearing
-      null, // pitch
-      null, // maxZoom
-      null, // offset
-    )
-        .then((cameraOptions) {
-      mapController!.flyTo(
-          cameraOptions, MapAnimationOptions(duration: 1000, startDelay: 0));
-    });
+    final bounds = LatLngBounds(
+      southwest: LatLng(minLat, minLng),
+      northeast: LatLng(maxLat, maxLng),
+    );
+
+    mapController!.animateCamera(
+      CameraUpdate.newLatLngBounds(bounds, 80),
+    );
   }
 
   @override
   void dispose() {
-    _pointAnnotationManager = null;
-    _polylineAnnotationManager = null;
+    mapController = null;
     super.dispose();
   }
 
@@ -198,13 +174,18 @@ class _SelectionVehicleScreenState extends State<SelectionVehicleScreen> {
               height: MediaQuery.of(context).size.height / 1.6,
               child: Stack(
                 children: [
-                  MapWidget(
-                    cameraOptions: CameraOptions(
-                      center: Point(
-                          coordinates: Position(pickupLng, pickupLat)),
+                  GoogleMap(
+                    initialCameraPosition: CameraPosition(
+                      target: LatLng(pickupLat, pickupLng),
                       zoom: 12,
                     ),
                     onMapCreated: _onMapCreated,
+                    markers: _googleMarkers,
+                    polylines: _googlePolylines,
+                    myLocationEnabled: true,
+                    myLocationButtonEnabled: false,
+                    zoomControlsEnabled: false,
+                    mapToolbarEnabled: false,
                   ),
                   Positioned(
                     top: 60,

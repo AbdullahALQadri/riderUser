@@ -10,7 +10,6 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart' hide Size;
 import 'package:provider/provider.dart';
 
 import 'package:ride_on/Config/Constants/app_config.dart';
@@ -22,7 +21,6 @@ import 'package:ride_on/Core/Extensions/Helper/push_notifications.dart';
 import 'package:ride_on/Core/Extensions/workspace.dart';
 import 'package:ride_on/Core/Network/session_expiry_handler.dart';
 import 'package:ride_on/Core/Security/device_security_service.dart';
-import 'package:ride_on/Core/Services/mapbox_service.dart';
 import 'package:ride_on/Core/Mock/mock_config.dart';
 import 'package:ride_on/Core/Session/session_manager.dart';
 import 'package:ride_on/Core/Utils/common_widget.dart';
@@ -67,14 +65,6 @@ void main() async {
 
   await initializeNotifications();
   await setupOneSignal();
-
-  // Initialize Mapbox access token before any map widget is created
-  try {
-    final token = await MapboxService().getAccessToken();
-    MapboxOptions.setAccessToken(token);
-  } catch (e) {
-    debugPrint('Failed to initialize Mapbox token: $e');
-  }
 
   SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,

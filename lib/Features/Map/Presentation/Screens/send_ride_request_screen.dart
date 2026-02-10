@@ -6,7 +6,7 @@ import 'package:ride_on/injection_container.dart';
 import 'package:ride_on/Core/Extensions/workspace.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart' hide Size;
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:ride_on/Core/Storage/storage_service.dart';
 import 'package:ride_on/Core/Utils/translate.dart';
@@ -216,20 +216,20 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
       return;
     }
 
-    bool useMapboxApi = false;
+    bool useMatrixApi = false;
 
     if (beforePickUp &&
         context.read<UseGoogleBeforePickupCubit>().state.value.toString() ==
             "1") {
-      useMapboxApi = true;
+      useMatrixApi = true;
     } else if (!beforePickUp &&
         context.read<UseGoogleAfterPickupCubit>().state.value.toString() ==
             "1") {
-      useMapboxApi = true;
+      useMatrixApi = true;
     }
 
-    if (useMapboxApi) {
-      debugPrint('Fetching using Mapbox Matrix API');
+    if (useMatrixApi) {
+      debugPrint('Fetching using Google Maps Matrix API');
 
       try {
         final results = await _homeRepository.getMatrix(
@@ -692,7 +692,7 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
     startAutoDistanceTimerForDropOff();
   }
 
-  MapboxMap? mapController;
+  GoogleMapController? mapController;
 
   ///fro live tracking
 
@@ -803,7 +803,7 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
             markers: const {},
             polylines: const {},
             myLocationEnabled: false,
-            onMapCreated: (controller) {
+            onMapCreated: (GoogleMapController controller) {
               mapController = controller;
             },
           ),

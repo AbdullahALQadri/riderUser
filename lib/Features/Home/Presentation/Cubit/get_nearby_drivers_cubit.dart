@@ -117,7 +117,7 @@ class DriverNearByCubit extends Cubit<DriverNearByState> {
             nearbyDrivers: finalFilteredDrivers, checkRestart: checkRestart));
 
         debugPrint(
-            "Filtered ${finalFilteredDrivers.length} drivers within $distance km route using Mapbox Matrix API");
+            "Filtered ${finalFilteredDrivers.length} drivers within $distance km route using Google Maps Matrix API");
       } else {
         emit(DriverUpdated(
             nearbyDrivers: nearestDrivers, checkRestart: checkRestart));
