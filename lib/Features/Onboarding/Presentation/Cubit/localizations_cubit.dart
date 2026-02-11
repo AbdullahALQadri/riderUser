@@ -34,7 +34,7 @@ class LanguageCubit extends Cubit<LanguageState> {
 }
 
 class LCodeCubit extends Cubit<String> {
-  LCodeCubit() : super(sl<StorageService>().getLanguage("lCode") ?? 'en');
+  LCodeCubit() : super(sl<StorageService>().getLanguage("lCode") ?? 'ar');
 
   void changeLanguage(String code) => emit(code);
 }

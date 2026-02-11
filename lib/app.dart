@@ -31,7 +31,7 @@ class App extends StatelessWidget {
         return BlocBuilder<LanguageCubit, LanguageState>(
           builder: (context, state) {
             if (state is LanguageLoader) {
-              appLocale = Locale(state.language ?? "en");
+              appLocale = Locale(state.language ?? "ar");
             }
             return MaterialApp(
               navigatorKey: navigatorKey,

@@ -17,7 +17,7 @@ final List locale = [
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 /// Current app locale (managed by LocalizationsCubit, not session data).
-Locale appLocale = const Locale('en');
+Locale appLocale = const Locale('ar');
 
 /// Tracks whether the iOS numeric keyboard "Done" button should be shown.
 /// This is UI-only state, not session data.
