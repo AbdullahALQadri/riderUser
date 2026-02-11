@@ -26,9 +26,9 @@
     },
     {
       "client_info": {
-        "mobilesdk_app_id": "1:393852299849:android:8a117381107cb33df86d98",
+        "mobilesdk_app_id": "1:393852299849:android:6f1ab11ca2b5ce3df86d98",
         "android_client_info": {
-          "package_name": "com.sizh.rideon.rider.taxiapp"
+          "package_name": "com.ridenapp.user"
         }
       },
       "oauth_client": [],

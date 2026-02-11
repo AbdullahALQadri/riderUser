@@ -51,7 +51,7 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'GOOGLE_API_KEY_REMOVED',
-    appId: '1:393852299849:android:8a117381107cb33df86d98',
+    appId: '1:393852299849:android:6f1ab11ca2b5ce3df86d98',
     messagingSenderId: '393852299849',
     projectId: 'raiden-taxi',
     storageBucket: 'raiden-taxi.firebasestorage.app',
