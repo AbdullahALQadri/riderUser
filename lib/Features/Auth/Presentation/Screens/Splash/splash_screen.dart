@@ -57,15 +57,16 @@ class _SplashScreenState extends State<SplashScreen>
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     splashLogo(),
-                    SizedBox(height: Responsive.of(context).hp(2)),
+                    SizedBox(height: Responsive.of(context).hp(3)),
                     Text(
                       "Raiden",
                       style: heading1(context).copyWith(
                         color: Colors.black,
-                        fontSize: Responsive.of(context).sp(28),
-                        letterSpacing: 2,
+                        fontSize: Responsive.of(context).sp(30),
+                        letterSpacing: 3,
+                        fontWeight: FontWeight.w700,
                       ),
-                    )
+                    ),
                   ],
                 ),
               ),

@@ -37,15 +37,15 @@ class OnboardingHeroSection extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 60, vertical: 20),
+          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
           child: Column(
             children: [
               Text(
                 "Reliable Rides. Seamless Journeys.".translate(context),
                 textAlign: TextAlign.center,
-                style: largeHeadingMedium.copyWith(fontSize: 28),
+                style: largeHeadingMedium.copyWith(fontSize: 26),
               ),
-              const SizedBox(height: 15),
+              const SizedBox(height: 12),
               Text(
                 "Book instantly, track live, and relax with verified drivers. Multiple ride types, one stress-free experience."
                     .translate(context),
@@ -53,6 +53,7 @@ class OnboardingHeroSection extends StatelessWidget {
                 style: smallHeadingMedium.copyWith(
                   color: notifires.getGrey2whiteColor,
                   fontSize: 14,
+                  height: 1.5,
                 ),
               ),
             ],

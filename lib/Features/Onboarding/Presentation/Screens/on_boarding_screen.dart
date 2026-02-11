@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
 import 'package:riden_user_app/Core/Utils/common_widget.dart';
+import 'package:riden_user_app/Core/Utils/translate.dart';
 import 'package:riden_user_app/Config/Themes/app_colors.dart';
 import 'package:riden_user_app/Features/Auth/Presentation/Cubit/apple_login_cubit.dart';
 import 'package:riden_user_app/Features/Auth/Presentation/Cubit/google_login_cubit.dart';
@@ -94,14 +95,14 @@ class _OnboardingscreenState extends State<Onboardingscreen> {
                 Column(
                   children: [
                     const OnboardingHeroSection(),
-                    const SizedBox(height: 60),
+                    const SizedBox(height: 40),
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 60),
+                      padding: const EdgeInsets.symmetric(horizontal: 40),
                       child: Column(
                         children: [
                           CustomsButtons(
                             textColor: blackColor,
-                            text: "Proceed to Sign-Up",
+                            text: "Proceed to Sign-Up".translate(context),
                             backgroundColor: themeColor,
                             onPressed: () {
                               Navigator.pushReplacement(
@@ -111,16 +112,16 @@ class _OnboardingscreenState extends State<Onboardingscreen> {
                               );
                             },
                           ),
-                          const SizedBox(height: 25),
+                          const SizedBox(height: 20),
                           const SocialLoginButtons(),
-                          const SizedBox(height: 40),
+                          const SizedBox(height: 30),
                         ],
                       ),
                     ),
                   ],
                 ),
                 Positioned(
-                    top: 70,
+                    top: 55,
                     left: 20,
                     right: 20,
                     child: Row(
