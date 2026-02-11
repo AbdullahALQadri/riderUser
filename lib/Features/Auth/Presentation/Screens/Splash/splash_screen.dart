@@ -4,6 +4,7 @@ import 'package:riden_user_app/Config/Themes/app_theme.dart';
 import 'package:riden_user_app/Core/Extensions/workspace.dart';
 import 'package:riden_user_app/Core/Utils/common_widget.dart';
 import 'package:riden_user_app/Core/Utils/responsive.dart';
+import 'package:riden_user_app/Core/Utils/translate.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -59,7 +60,7 @@ class _SplashScreenState extends State<SplashScreen>
                     splashLogo(),
                     SizedBox(height: Responsive.of(context).hp(3)),
                     Text(
-                      "Raiden",
+                      "Riden Taxi".translate(context),
                       style: heading1(context).copyWith(
                         color: Colors.black,
                         fontSize: Responsive.of(context).sp(30),
