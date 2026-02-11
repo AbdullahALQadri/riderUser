@@ -43,5 +43,7 @@ class Config {
   static const String getgeneralSettings = 'getgeneralSettings';
   static const String staticPage = 'StaticPage';
   static const String sos = 'sos';
-  
+  static const String getNotifications = 'getNotifications';
+  static const String markNotificationRead = 'markNotificationRead';
+  static const String markAllNotificationsRead = 'markAllNotificationsRead';
 }

@@ -47,6 +47,12 @@ import 'package:riden_user_app/Features/History/Data/Datasources/history_remote_
 import 'package:riden_user_app/Features/History/Data/Repositories/history_repository.dart';
 import 'package:riden_user_app/Features/History/Domain/Repositories/i_history_repository.dart';
 import 'package:riden_user_app/Features/History/Domain/Usecases/get_history_use_case.dart';
+import 'package:riden_user_app/Features/Notifications/Data/Datasources/notification_remote_data_source.dart';
+import 'package:riden_user_app/Features/Notifications/Data/Repositories/notification_repository.dart';
+import 'package:riden_user_app/Features/Notifications/Domain/Repositories/i_notification_repository.dart';
+import 'package:riden_user_app/Features/Notifications/Domain/Usecases/get_notifications_use_case.dart';
+import 'package:riden_user_app/Features/Notifications/Domain/Usecases/mark_notification_read_use_case.dart';
+import 'package:riden_user_app/Features/Notifications/Domain/Usecases/mark_all_notifications_read_use_case.dart';
 import 'package:riden_user_app/Features/Booking/Data/Repositories/booking_repository.dart';
 import 'package:riden_user_app/Features/Booking/Domain/Repositories/i_booking_repository.dart';
 import 'package:riden_user_app/Features/Booking/Domain/Usecases/check_ride_status_use_case.dart';
@@ -247,6 +253,26 @@ Future<void> initDependencies() async {
 
   // Use cases
   sl.registerLazySingleton(() => GetHistoryUseCase(sl<IHistoryRepository>()));
+
+  // ---------------------------------------------------------------------------
+  // Notifications feature
+  // ---------------------------------------------------------------------------
+
+  // Data source (uses IApiClient for offline testing support)
+  sl.registerLazySingleton<NotificationRemoteDataSource>(
+      () => NotificationRemoteDataSource(sl<IApiClient>()));
+
+  // Repository
+  sl.registerLazySingleton<INotificationRepository>(
+      () => NotificationRepository(sl<NotificationRemoteDataSource>()));
+
+  // Use cases
+  sl.registerLazySingleton(
+      () => GetNotificationsUseCase(sl<INotificationRepository>()));
+  sl.registerLazySingleton(
+      () => MarkNotificationReadUseCase(sl<INotificationRepository>()));
+  sl.registerLazySingleton(
+      () => MarkAllNotificationsReadUseCase(sl<INotificationRepository>()));
 
   // ---------------------------------------------------------------------------
   // Booking feature

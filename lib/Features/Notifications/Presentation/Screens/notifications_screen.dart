@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:riden_user_app/Config/Themes/app_colors.dart';
 import 'package:riden_user_app/Config/Themes/app_theme.dart';
 import 'package:riden_user_app/Core/Utils/translate.dart';
 import 'package:riden_user_app/Core/Widgets/connectivity_wrapper.dart';
+import 'package:riden_user_app/Features/Notifications/Domain/Entities/notification_data.dart';
+import 'package:riden_user_app/Features/Notifications/Presentation/Cubit/notification_cubit.dart';
 import 'package:riden_user_app/Features/Notifications/Presentation/Widgets/notification_card.dart';
 
 class NotificationsScreen extends StatefulWidget {
@@ -15,98 +18,52 @@ class NotificationsScreen extends StatefulWidget {
 
 class _NotificationsScreenState extends State<NotificationsScreen> {
   String _selectedFilter = 'All';
-  bool _isLoading = true;
-
-  final List<_NotificationItem> _notifications = [
-    _NotificationItem(
-      title: 'Ride Completed',
-      message:
-          'Your ride to Downtown Mall has been completed. Thank you for riding with us!',
-      timeAgo: '2m',
-      type: NotificationType.ride,
-      isRead: false,
-    ),
-    _NotificationItem(
-      title: 'Weekend Special!',
-      message:
-          'Get 30% off on your next 3 rides this weekend. Use code WEEKEND30.',
-      timeAgo: '15m',
-      type: NotificationType.promotion,
-      isRead: false,
-    ),
-    _NotificationItem(
-      title: 'Driver Assigned',
-      message:
-          'Ahmed is on his way to pick you up. Estimated arrival: 4 minutes.',
-      timeAgo: '1h',
-      type: NotificationType.ride,
-      isRead: true,
-    ),
-    _NotificationItem(
-      title: 'App Update Available',
-      message:
-          'A new version of the app is available with improved performance and bug fixes.',
-      timeAgo: '3h',
-      type: NotificationType.system,
-      isRead: true,
-    ),
-    _NotificationItem(
-      title: 'Ride Cancelled',
-      message:
-          'Your ride request has been cancelled. No charges were applied to your account.',
-      timeAgo: '5h',
-      type: NotificationType.ride,
-      isRead: true,
-    ),
-    _NotificationItem(
-      title: 'Earn Rewards!',
-      message:
-          'Complete 5 rides this week and earn bonus points. Start riding now!',
-      timeAgo: '1d',
-      type: NotificationType.promotion,
-      isRead: true,
-    ),
-    _NotificationItem(
-      title: 'Payment Confirmed',
-      message:
-          'Your payment of \$12.50 for the ride to Airport has been processed successfully.',
-      timeAgo: '1d',
-      type: NotificationType.system,
-      isRead: true,
-    ),
-    _NotificationItem(
-      title: 'Rate Your Driver',
-      message:
-          'How was your ride with Omar? Tap to leave a rating and help improve the experience.',
-      timeAgo: '2d',
-      type: NotificationType.ride,
-      isRead: true,
-    ),
-  ];
-
-  List<_NotificationItem> get _filteredNotifications {
-    if (_selectedFilter == 'All') return _notifications;
-    return _notifications.where((n) {
-      switch (_selectedFilter) {
-        case 'Rides':
-          return n.type == NotificationType.ride;
-        case 'Promotions':
-          return n.type == NotificationType.promotion;
-        case 'System':
-          return n.type == NotificationType.system;
-        default:
-          return true;
-      }
-    }).toList();
-  }
 
   @override
   void initState() {
     super.initState();
-    // Simulate loading
-    Future.delayed(const Duration(milliseconds: 800), () {
-      if (mounted) setState(() => _isLoading = false);
-    });
+    context.read<NotificationCubit>().getNotifications(params: {});
+  }
+
+  NotificationType _mapType(String? type) {
+    switch (type?.toLowerCase()) {
+      case 'ride':
+        return NotificationType.ride;
+      case 'promotion':
+        return NotificationType.promotion;
+      case 'system':
+        return NotificationType.system;
+      default:
+        return NotificationType.system;
+    }
+  }
+
+  String _formatTimeAgo(String? createdAt) {
+    if (createdAt == null) return '';
+    final date = DateTime.tryParse(createdAt);
+    if (date == null) return '';
+    final diff = DateTime.now().difference(date);
+    if (diff.inMinutes < 1) return 'now';
+    if (diff.inMinutes < 60) return '${diff.inMinutes}m';
+    if (diff.inHours < 24) return '${diff.inHours}h';
+    if (diff.inDays < 7) return '${diff.inDays}d';
+    return '${(diff.inDays / 7).floor()}w';
+  }
+
+  List<NotificationItem> _filterNotifications(List<NotificationItem> items) {
+    if (_selectedFilter == 'All') return items;
+    return items.where((n) {
+      switch (_selectedFilter) {
+        case 'Rides':
+          return n.type?.toLowerCase() == 'ride';
+        case 'Promotions':
+          return n.type?.toLowerCase() == 'promotion';
+        case 'System':
+          return n.type?.toLowerCase() == 'system';
+        default:
+          return true;
+      }
+    }).toList();
   }
 
   @override
@@ -123,11 +80,25 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               _buildFilterChips(context),
               const SizedBox(height: 8),
               Expanded(
-                child: _isLoading
-                    ? _buildShimmerList()
-                    : _filteredNotifications.isEmpty
-                        ? _buildEmptyState(context)
-                        : _buildNotificationList(),
+                child: BlocBuilder<NotificationCubit, NotificationState>(
+                  builder: (context, state) {
+                    if (state is NotificationLoading) {
+                      return _buildShimmerList();
+                    }
+                    if (state is NotificationError) {
+                      return _buildErrorState(context, state.errorMessage);
+                    }
+                    if (state is NotificationSuccess) {
+                      final allItems = state.notifications ?? [];
+                      final filtered = _filterNotifications(allItems);
+                      if (filtered.isEmpty) {
+                        return _buildEmptyState(context);
+                      }
+                      return _buildNotificationList(filtered);
+                    }
+                    return _buildShimmerList();
+                  },
+                ),
               ),
             ],
           ),
@@ -137,49 +108,60 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   }
 
   Widget _buildAppBar(BuildContext context) {
-    final unreadCount = _notifications.where((n) => !n.isRead).length;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 12, 20, 0),
-      child: Row(
-        children: [
-          IconButton(
-            onPressed: () => Navigator.of(context).pop(),
-            icon: Icon(Icons.arrow_back_ios, size: 22, color: grey2),
-          ),
-          const SizedBox(width: 4),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Notifications'.translate(context),
-                  style: regularBlack(context).copyWith(fontSize: 24),
-                ),
-                if (unreadCount > 0)
-                  Text(
-                    '$unreadCount ${'unread'.translate(context)}',
-                    style: heading3Grey1(context).copyWith(
-                      fontSize: 13,
-                      color: grey3,
+    return BlocBuilder<NotificationCubit, NotificationState>(
+      builder: (context, state) {
+        final unreadCount =
+            state is NotificationSuccess ? (state.unreadCount ?? 0) : 0;
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(8, 12, 20, 0),
+          child: Row(
+            children: [
+              IconButton(
+                onPressed: () => Navigator.of(context).pop(),
+                icon: Icon(Icons.arrow_back_ios, size: 22, color: grey2),
+              ),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Notifications'.translate(context),
+                      style: regularBlack(context).copyWith(fontSize: 24),
                     ),
-                  ),
-              ],
-            ),
-          ),
-          if (unreadCount > 0)
-            TextButton(
-              onPressed: _markAllAsRead,
-              child: Text(
-                'Mark all as read'.translate(context),
-                style: const TextStyle(
-                  color: raidenGold,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
+                    if (unreadCount > 0)
+                      Text(
+                        '$unreadCount ${'unread'.translate(context)}',
+                        style: heading3Grey1(context).copyWith(
+                          fontSize: 13,
+                          color: grey3,
+                        ),
+                      ),
+                  ],
                 ),
               ),
-            ),
-        ],
-      ),
+              if (unreadCount > 0)
+                TextButton(
+                  onPressed: () {
+                    context.read<NotificationCubit>().markAllAsRead();
+                    // Refresh to reflect changes
+                    context
+                        .read<NotificationCubit>()
+                        .getNotifications(params: {});
+                  },
+                  child: Text(
+                    'Mark all as read'.translate(context),
+                    style: const TextStyle(
+                      color: raidenGold,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -203,9 +185,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   color: isSelected ? raidenGold : Colors.white,
                   borderRadius: BorderRadius.circular(25),
                   border: Border.all(
-                    color: isSelected
-                        ? raidenGold
-                        : grey4,
+                    color: isSelected ? raidenGold : grey4,
                     width: 1.5,
                   ),
                   boxShadow: isSelected
@@ -235,27 +215,42 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     );
   }
 
-  Widget _buildNotificationList() {
-    return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-      itemCount: _filteredNotifications.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 12),
-      itemBuilder: (context, index) {
-        final item = _filteredNotifications[index];
-        return NotificationCard(
-          title: item.title.translate(context),
-          message: item.message.translate(context),
-          timeAgo: item.timeAgo,
-          type: item.type,
-          isRead: item.isRead,
-          onTap: () {
-            setState(() => item.isRead = true);
-          },
-          onDismissed: () {
-            setState(() => _notifications.remove(item));
-          },
-        );
+  Widget _buildNotificationList(List<NotificationItem> items) {
+    return RefreshIndicator(
+      color: raidenGold,
+      onRefresh: () async {
+        context.read<NotificationCubit>().getNotifications(params: {});
       },
+      child: ListView.separated(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+        itemCount: items.length,
+        separatorBuilder: (_, __) => const SizedBox(height: 12),
+        itemBuilder: (context, index) {
+          final item = items[index];
+          return NotificationCard(
+            title: item.title ?? '',
+            message: item.message ?? '',
+            timeAgo: _formatTimeAgo(item.createdAt),
+            type: _mapType(item.type),
+            isRead: item.isRead ?? true,
+            onTap: () {
+              if (item.isRead != true && item.id != null) {
+                context.read<NotificationCubit>().markAsRead(item.id!);
+                // Refresh to reflect changes
+                context
+                    .read<NotificationCubit>()
+                    .getNotifications(params: {});
+              }
+            },
+            onDismissed: () {
+              // Refresh after dismissal
+              context
+                  .read<NotificationCubit>()
+                  .getNotifications(params: {});
+            },
+          );
+        },
+      ),
     );
   }
 
@@ -299,6 +294,62 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     );
   }
 
+  Widget _buildErrorState(BuildContext context, String? message) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(40),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 100,
+              height: 100,
+              decoration: BoxDecoration(
+                color: errorRed.withValues(alpha: 0.1),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.error_outline_rounded,
+                size: 48,
+                color: errorRed.withValues(alpha: 0.6),
+              ),
+            ),
+            const SizedBox(height: 24),
+            Text(
+              'Something went wrong'.translate(context),
+              style: regularBlack(context).copyWith(fontSize: 18),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              message ?? '',
+              style: heading3Grey1(context).copyWith(
+                fontSize: 14,
+                color: grey3,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 20),
+            TextButton(
+              onPressed: () {
+                context
+                    .read<NotificationCubit>()
+                    .getNotifications(params: {});
+              },
+              child: Text(
+                'Retry'.translate(context),
+                style: const TextStyle(
+                  color: raidenGold,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildShimmerList() {
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
@@ -321,28 +372,4 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       },
     );
   }
-
-  void _markAllAsRead() {
-    setState(() {
-      for (final n in _notifications) {
-        n.isRead = true;
-      }
-    });
-  }
-}
-
-class _NotificationItem {
-  final String title;
-  final String message;
-  final String timeAgo;
-  final NotificationType type;
-  bool isRead;
-
-  _NotificationItem({
-    required this.title,
-    required this.message,
-    required this.timeAgo,
-    required this.type,
-    this.isRead = false,
-  });
 }

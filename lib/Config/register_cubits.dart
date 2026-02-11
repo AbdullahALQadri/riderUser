@@ -50,6 +50,10 @@ import 'package:riden_user_app/Features/History/Domain/Usecases/get_history_use_
 
 import 'package:riden_user_app/Features/Vehicle/Presentation/Cubit/general_cubit.dart';
 import 'package:riden_user_app/Features/History/Presentation/Cubit/history_cubit.dart';
+import 'package:riden_user_app/Features/Notifications/Presentation/Cubit/notification_cubit.dart';
+import 'package:riden_user_app/Features/Notifications/Domain/Usecases/get_notifications_use_case.dart';
+import 'package:riden_user_app/Features/Notifications/Domain/Usecases/mark_notification_read_use_case.dart';
+import 'package:riden_user_app/Features/Notifications/Domain/Usecases/mark_all_notifications_read_use_case.dart';
 import 'package:riden_user_app/Features/Onboarding/Presentation/Cubit/localizations_cubit.dart';
 import 'package:riden_user_app/Features/Auth/Presentation/Cubit/logout_cubit.dart';
 import 'package:riden_user_app/Features/Payment/Presentation/Cubit/payment_cubit.dart';
@@ -165,6 +169,14 @@ class RegisterCubits {
 
     // History — use case from get_it
     BlocProvider(create: (context) => HistoryCubit(sl<GetHistoryUseCase>())),
+
+    // Notifications — use cases from get_it
+    BlocProvider(
+        create: (context) => NotificationCubit(
+              sl<GetNotificationsUseCase>(),
+              sl<MarkNotificationReadUseCase>(),
+              sl<MarkAllNotificationsReadUseCase>(),
+            )),
 
     // Cubits without repository dependencies
     BlocProvider(create: (context) => VehicleDataUpdateCubit()),
