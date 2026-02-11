@@ -24,6 +24,7 @@ import 'package:riden_user_app/Features/Vehicle/Presentation/Cubit/general_cubit
 import 'package:riden_user_app/Features/Profile/Presentation/Cubit/edit_profile_cubit.dart';
 import 'package:riden_user_app/Features/Booking/Presentation/Cubit/update_ride_request_parameter.dart';
 import 'package:riden_user_app/Features/Vehicle/Presentation/Cubit/get_vehicle_category_cubit.dart';
+import 'package:riden_user_app/Features/Notifications/Presentation/Screens/notifications_screen.dart';
 
 class ItemHomeScreen extends StatefulWidget {
   const ItemHomeScreen({super.key});
@@ -309,6 +310,55 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
                   style: heading3Grey1(context).copyWith(color: grey2),
                 ),
               ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          GestureDetector(
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const NotificationsScreen(),
+                ),
+              );
+            },
+            child: Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(14),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.08),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Icon(
+                    Icons.notifications_outlined,
+                    color: blackColor,
+                    size: 24,
+                  ),
+                  Positioned(
+                    top: 10,
+                    right: 10,
+                    child: Container(
+                      width: 9,
+                      height: 9,
+                      decoration: BoxDecoration(
+                        color: themeColor,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 1.5),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],
