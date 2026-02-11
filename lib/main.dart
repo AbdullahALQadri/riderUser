@@ -23,6 +23,7 @@ import 'package:riden_user_app/Core/Network/session_expiry_handler.dart';
 import 'package:riden_user_app/Core/Security/device_security_service.dart';
 import 'package:riden_user_app/Core/Mock/mock_config.dart';
 import 'package:riden_user_app/Core/Session/session_manager.dart';
+import 'package:riden_user_app/Core/Storage/storage_service.dart';
 import 'package:riden_user_app/Core/Utils/common_widget.dart';
 import 'package:riden_user_app/Core/Widgets/security_warning_dialog.dart';
 import 'package:riden_user_app/Features/Auth/Presentation/Screens/Splash/initial_screen.dart';
@@ -67,6 +68,12 @@ void main() async {
 
   // Load session from encrypted storage into SessionManager
   await sl<SessionManager>().loadFromStorage();
+
+  // Pre-load locale so it's available from the very first frame
+  final savedLang = sl<StorageService>().getLanguage("lCode");
+  if (savedLang != null) {
+    appLocale = Locale(savedLang);
+  }
 
   await initializeNotifications();
   await setupOneSignal();
