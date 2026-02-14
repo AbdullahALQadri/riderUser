@@ -7,7 +7,6 @@ import 'package:geolocator/geolocator.dart';
 import 'package:riden_user_app/Core/Services/location_service.dart';
 import 'package:riden_user_app/Config/Themes/app_colors.dart';
 import 'package:riden_user_app/Core/Utils/translate.dart';
-import 'package:riden_user_app/Core/Extensions/Helper/push_notifications.dart';
 import 'package:riden_user_app/Core/Utils/common_widget.dart';
 import 'package:riden_user_app/Config/Themes/app_theme.dart';
 import 'package:riden_user_app/Core/Widgets/drawer_custom.dart';
@@ -41,7 +40,6 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
   @override
   void initState() {
     super.initState();
-    getFCMToken();
     _loadRecentDropLocations();
     isNumeric = false;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -59,7 +57,6 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
       context.read<NameCubit>().updateName(loginModel?.data?.firstName ?? "");
       context.read<EmailCubit>().updateEmail(loginModel?.data?.email ?? "");
       _initializeApp();
-      showNotification(context);
     });
   }
 

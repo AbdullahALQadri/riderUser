@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:bot_toast/bot_toast.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -21,7 +22,6 @@ import 'package:riden_user_app/Core/Extensions/Helper/push_notifications.dart';
 import 'package:riden_user_app/Core/Extensions/workspace.dart';
 import 'package:riden_user_app/Core/Network/session_expiry_handler.dart';
 import 'package:riden_user_app/Core/Security/device_security_service.dart';
-import 'package:riden_user_app/Core/Mock/mock_config.dart';
 import 'package:riden_user_app/Core/Session/session_manager.dart';
 import 'package:riden_user_app/Core/Storage/storage_service.dart';
 import 'package:riden_user_app/Core/Utils/common_widget.dart';
@@ -32,11 +32,33 @@ import 'package:riden_user_app/Features/Onboarding/Presentation/Cubit/localizati
 import 'package:riden_user_app/injection_container.dart';
 import 'firebase_options.dart';
 
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp();
+@pragma('vm:entry-point')
+Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
+  );
+
+  // ملاحظة:
+  // إذا بعتِ "data-only" وبدك تظهر إشعار بالخلفية لازم تعملي show local notification هنا.
+  // أما إذا بعتِ "notification payload" على Android رح يظهر تلقائيًا بالخلفية.
+}
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // ✅ Firebase init مرة واحدة فقط
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
+  // ✅ Background handler
+  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+
+  // ✅ طلب صلاحيات الإشعارات (iOS + Android 13+)
+  await FirebaseMessaging.instance.requestPermission(
+    alert: true,
+    badge: true,
+    sound: true,
   );
 
   // Initialize Hive with encrypted appBox
@@ -53,36 +75,23 @@ void main() async {
 
   // Initialize dependency injection
   await initDependencies();
-
-  // ============================================================================
-  // MOCK MODE: Enable this to test the app with fake data (no real API/Firebase)
-  // Set to true to use mock data for drivers, bookings, and all API calls.
-  // Authentication still works with the real API so you can log in.
-  // ============================================================================
-  const bool enableMockMode =
-      false; // <-- Set to true to use mock data for testing
-  if (enableMockMode) {
-    MockConfig.instance.enableFullMockMode();
-    debugPrint('🧪 MOCK MODE ENABLED - Using fake data for testing');
-  }
-
   // Load session from encrypted storage into SessionManager
   await sl<SessionManager>().loadFromStorage();
 
-  // Pre-load locale so it's available from the very first frame
+  // Pre-load locale
   final savedLang = sl<StorageService>().getLanguage("lCode");
   if (savedLang != null) {
     appLocale = Locale(savedLang);
   }
 
+  // ✅ Local notifications init + ✅ FCM listeners start (بدون OneSignal)
   await initializeNotifications();
-  await setupOneSignal();
+  await startFcmNotifications();
 
   SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
   ]);
 
-  // Log Flutter errors instead of silently swallowing them.
   FlutterError.onError = (FlutterErrorDetails details) {
     if (kDebugMode) {
       FlutterError.dumpErrorToConsole(details);
@@ -108,13 +117,10 @@ void main() async {
     ),
   );
 
-  // Register the session expiry handler now that navigatorKey is available.
   registerSessionExpiryHandler(_AppSessionExpiryHandler());
 }
 
 /// Opens the appBox with AES encryption.
-/// On first install, generates a new key and stores it in secure storage.
-/// If upgrading from unencrypted box, deletes old data and re-creates.
 Future<void> _openEncryptedAppBox() async {
   const secureStorage = FlutterSecureStorage();
   String? encodedKey = await secureStorage.read(key: 'hive_encryption_key');
@@ -131,8 +137,6 @@ Future<void> _openEncryptedAppBox() async {
   try {
     await Hive.openBox('appBox', encryptionCipher: cipher);
   } catch (_) {
-    // Migration: old unencrypted box — delete and recreate encrypted.
-    // User will need to re-login after this one-time upgrade.
     await Hive.deleteBoxFromDisk('appBox');
     await Hive.openBox('appBox', encryptionCipher: cipher);
   }
@@ -141,9 +145,6 @@ Future<void> _openEncryptedAppBox() async {
 // -----------------------------------------------------------------------------
 // Session expiry handler — UI-layer implementation
 // -----------------------------------------------------------------------------
-
-/// Concrete [SessionExpiryHandler] that shows a toast and navigates
-/// to the login screen when the session expires (HTTP 419).
 class _AppSessionExpiryHandler implements SessionExpiryHandler {
   @override
   void onSessionExpired() {
@@ -161,9 +162,6 @@ class _AppSessionExpiryHandler implements SessionExpiryHandler {
 // -----------------------------------------------------------------------------
 // Security gate
 // -----------------------------------------------------------------------------
-
-/// Wrapper that runs root/jailbreak detection on first build,
-/// then shows InitialScreen.
 class _SecurityGate extends StatefulWidget {
   const _SecurityGate();
 
@@ -208,8 +206,6 @@ class _SecurityGateState extends State<_SecurityGate> {
 // -----------------------------------------------------------------------------
 // App with language support
 // -----------------------------------------------------------------------------
-
-/// Wrapper that loads language settings and provides MaterialApp with locale.
 class _AppWithLanguage extends StatefulWidget {
   const _AppWithLanguage();
 

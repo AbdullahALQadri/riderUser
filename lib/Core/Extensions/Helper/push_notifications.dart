@@ -2,35 +2,33 @@
 
 import 'dart:collection';
 import 'dart:convert';
+
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:onesignal_flutter/onesignal_flutter.dart';
-import 'package:riden_user_app/Config/Constants/app_config.dart';
-import 'package:riden_user_app/injection_container.dart';
-import 'package:riden_user_app/Core/Network/api_client.dart';
 import 'package:riden_user_app/Core/Utils/common_widget.dart';
 import 'package:riden_user_app/Core/Extensions/workspace.dart';
 
 late AndroidNotificationChannel channel;
-bool isFlutterLocalNotificationsInitialized = false;
 late FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin;
-bool isOneSignalListenerAdded = false;
-final Set<String> processedNotificationIds = HashSet<String>();
 
-bool markNotificationAsProcessed(String? notificationId) {
-  if (notificationId == null) return false;
-  if (processedNotificationIds.contains(notificationId)) {
-    return false;
-  }
-  processedNotificationIds.add(notificationId);
+bool _localNotificationsReady = false;
+
+// لمنع تكرار نفس الإشعار (خصوصًا مع بعض الأجهزة/الرومات)
+final Set<String> _processedMessageIds = HashSet<String>();
+
+bool _markMessageAsProcessed(String? messageId) {
+  if (messageId == null || messageId.isEmpty)
+    return true; // data-only ممكن ما فيها id
+  if (_processedMessageIds.contains(messageId)) return false;
+  _processedMessageIds.add(messageId);
   return true;
 }
 
+/// 1) تهيئة Local Notifications + Android Channel + foreground presentation options
 Future<void> setupFlutterNotifications() async {
-  if (isFlutterLocalNotificationsInitialized) {
-    return;
-  }
+  if (_localNotificationsReady) return;
+
   channel = const AndroidNotificationChannel(
     'high_importance_channel',
     'High Importance Notifications',
@@ -39,163 +37,77 @@ Future<void> setupFlutterNotifications() async {
   );
 
   flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
+
+  // إنشاء Channel على Android
   await flutterLocalNotificationsPlugin
       .resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin>()
       ?.createNotificationChannel(channel);
+
+  // iOS: كيف تعرض إشعار لما التطبيق مفتوح
   await FirebaseMessaging.instance.setForegroundNotificationPresentationOptions(
     alert: true,
     badge: true,
     sound: true,
   );
-  isFlutterLocalNotificationsInitialized = true;
+
+  _localNotificationsReady = true;
 }
 
-void showFlutterNotificationfromFirebase(RemoteMessage message) async {
-  RemoteNotification? notification = message.notification;
-  AndroidNotification? android = message.notification?.android;
-  if (notification != null && android != null && !kIsWeb) {
-    flutterLocalNotificationsPlugin.show(
-      notification.hashCode,
-      notification.title,
-      notification.body,
+/// 2) عرض إشعار محلي عند وصول رسالة من Firebase (Foreground)
+Future<void> showFlutterNotificationFromFirebase(RemoteMessage message) async {
+  if (!_localNotificationsReady) {
+    await setupFlutterNotifications();
+  }
+
+  // منع التكرار
+  if (!_markMessageAsProcessed(message.messageId)) return;
+
+  // إذا كانت الرسالة "notification payload"
+  final RemoteNotification? notification = message.notification;
+  final AndroidNotification? android = message.notification?.android;
+
+  String? title = notification?.title;
+  String? body = notification?.body;
+
+  // إذا كانت الرسالة "data-only" (بدون notification)
+  // لازم الباكند يبعث title/body داخل data
+  title ??= message.data['title']?.toString();
+  body ??= message.data['body']?.toString();
+
+  if ((title == null || title.isEmpty) && (body == null || body.isEmpty)) {
+    // ما في شيء لعرضه
+    return;
+  }
+
+  // على Android نعرض باستخدام Local Notifications
+  if (!kIsWeb) {
+    await flutterLocalNotificationsPlugin.show(
+      (message.messageId ?? DateTime.now().millisecondsSinceEpoch.toString())
+          .hashCode,
+      title,
+      body,
       NotificationDetails(
         android: AndroidNotificationDetails(
           channel.id,
           channel.name,
           channelDescription: channel.description,
-          icon: 'launch_background',
+          importance: Importance.high,
+          priority: Priority.high,
+          icon: 'launch_background', // تأكدي الأيقونة موجودة
+        ),
+        iOS: const DarwinNotificationDetails(
+          presentAlert: true,
+          presentBadge: true,
+          presentSound: true,
         ),
       ),
+      payload: jsonEncode(message.data), // مهم للضغط على الإشعار
     );
   }
 }
 
-Future<void> showOneSignalNotification(OSNotification notification) async {
-  final AndroidNotificationDetails androidPlatformChannelSpecifics =
-      AndroidNotificationDetails(
-    channel.id,
-    channel.name,
-    channelDescription: channel.description,
-    importance: Importance.max,
-    priority: Priority.high,
-    icon: 'launch_background', // Ensure this icon exists in Android resources
-  );
-
-  const DarwinNotificationDetails iOSPlatformChannelSpecifics =
-      DarwinNotificationDetails(
-    presentAlert: true,
-    presentBadge: true,
-    presentSound: true,
-  );
-
-  final NotificationDetails platformChannelSpecifics = NotificationDetails(
-    android: androidPlatformChannelSpecifics,
-    iOS: iOSPlatformChannelSpecifics,
-  );
-
-  String payloadData = jsonEncode({
-    'route': 'desired_route',
-    'data': notification.additionalData,
-  });
-
-  try {
-    await flutterLocalNotificationsPlugin.show(
-      notification.hashCode,
-      notification.title,
-      notification.body,
-      platformChannelSpecifics,
-      payload: payloadData,
-    );
-  } catch (e) {}
-}
-
-Future<void> setupOneSignal() async {
-  OneSignal.initialize(Config.oneSiginalAppid);
-  OneSignal.Notifications.requestPermission(true);
-  await getFCMTokenInitialToSetThedata();
-  await fetchPlayerId();
-}
-
-Future<void> getFCMTokenInitialToSetThedata() async {
-  try {
-    var fcmToken = await FirebaseMessaging.instance.getToken();
-    if (fcmToken != null) {
-      await OneSignal.login(fcmToken);
-      await addTagWithKey(fcmToken);
-      await fetchPlayerId();
-    }
-  } catch (error) {
-    //
-  }
-}
-
-Future<void> getFCMToken() async {
-  try {
-    var fcmToken = await FirebaseMessaging.instance.getToken();
-    if (fcmToken != null) {
-      await sl<ApiClient>().post(
-        Config.fcmUpdate,
-        {"fcm": fcmToken, "player_id": oneSignalPlayerId ?? ""},
-      );
-
-      await OneSignal.login(fcmToken);
-      await addTagWithKey(fcmToken);
-      await fetchPlayerId();
-    }
-  } catch (error) {}
-}
-
-Future<void> addTagWithKey(String token) async {
-  await OneSignal.User.addTagWithKey("FCMToken", token);
-}
-
-Future<void> fetchPlayerId() async {
-  try {
-    oneSignalPlayerId = OneSignal.User.pushSubscription.id;
-    oneSignalToken = OneSignal.User.pushSubscription.token;
-    oneSignalOptedIn = OneSignal.User.pushSubscription.optedIn;
-    if (oneSignalPlayerId != null) {
-      // add set the notification
-    } else {}
-  } catch (error) {}
-}
-
-Future<void> showNotification(context) async {
-  FirebaseMessaging.onMessage.listen((RemoteMessage event) async {
-    showFlutterNotificationfromFirebase(event);
-  });
-  FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {});
-  await setupFlutterNotifications();
-  if (!isOneSignalListenerAdded) {
-    OneSignal.Notifications.addForegroundWillDisplayListener((event) {
-      if (markNotificationAsProcessed(event.notification.notificationId)) {
-        showOneSignalNotification(event.notification);
-      }
-      event.preventDefault();
-    });
-    isOneSignalListenerAdded = true; // Mark the listener as added
-  }
-
-  OneSignal.Notifications.addClickListener((event) {
-    if (markNotificationAsProcessed(event.notification.notificationId)) {
-      handleNotificationClick(event.notification.additionalData!['route'],
-          event.notification.additionalData);
-    }
-  });
-}
-
-void handleNotificationClick(String? route, var data) {
-  if (token.isEmpty) {
-    showErrorToastMessage("Please Login first");
-
-    return;
-  }
-  if (route != null) {
-    // userEnd notification routing================
-  }
-}
-
+/// 3) تهيئة local notifications (click handler)
 Future<void> initializeNotifications() async {
   flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
 
@@ -218,13 +130,83 @@ Future<void> initializeNotifications() async {
     initializationSettings,
     onDidReceiveNotificationResponse:
         (NotificationResponse notificationResponse) async {
-      if (notificationResponse.payload != null) {
-        try {
-          final Map<String, dynamic> data =
-              jsonDecode(notificationResponse.payload!);
-          handleNotificationClick(data["route"], data);
-        } catch (e) {}
-      }
+      final payload = notificationResponse.payload;
+      if (payload == null || payload.isEmpty) return;
+
+      try {
+        final Map<String, dynamic> data =
+            jsonDecode(payload) as Map<String, dynamic>;
+        handleNotificationClick(data['route']?.toString(), data);
+      } catch (_) {}
     },
   );
+}
+
+/// 4) طلب صلاحيات + listeners + token
+///
+/// استدعيها مرة واحدة داخل main() بعد initializeNotifications()
+Future<void> startFcmNotifications() async {
+  await setupFlutterNotifications();
+
+  // صلاحيات (iOS + Android 13+)
+  await FirebaseMessaging.instance.requestPermission(
+    alert: true,
+    badge: true,
+    sound: true,
+  );
+
+  // توكن أول مرة + رفعه للباكند
+  await _syncFcmTokenToBackend();
+
+  // تحديث التوكن لاحقًا
+  FirebaseMessaging.instance.onTokenRefresh.listen((newToken) async {
+    await _syncFcmTokenToBackend(tokenOverride: newToken);
+  });
+
+  // Foreground
+  FirebaseMessaging.onMessage.listen((RemoteMessage message) async {
+    await showFlutterNotificationFromFirebase(message);
+  });
+
+  // المستخدم ضغط إشعار والتطبيق كان بالخلفية
+  FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+    final data = message.data;
+    handleNotificationClick(data['route']?.toString(), data);
+  });
+
+  // المستخدم فتح التطبيق من إشعار والتطبيق كان مغلق (terminated)
+  final initialMessage = await FirebaseMessaging.instance.getInitialMessage();
+  if (initialMessage != null) {
+    final data = initialMessage.data;
+    handleNotificationClick(data['route']?.toString(), data);
+  }
+}
+
+Future<void> _syncFcmTokenToBackend({String? tokenOverride}) async {
+  try {
+    final fcmToken =
+        tokenOverride ?? await FirebaseMessaging.instance.getToken();
+
+    print("============== FCM TOKEN ==============");
+    print(fcmToken);
+    print("=======================================");
+
+    if (fcmToken == null || fcmToken.isEmpty) return;
+
+    // await sl<ApiClient>().post(
+    //   Config.fcmUpdate,
+    //   {"fcm": fcmToken},
+    // );
+  } catch (_) {}
+}
+
+void handleNotificationClick(String? route, dynamic data) {
+  if (token.isEmpty) {
+    showErrorToastMessage("Please Login first");
+    return;
+  }
+
+  if (route == null || route.isEmpty) return;
+
+  // TODO: routing حسب مشروعك
 }

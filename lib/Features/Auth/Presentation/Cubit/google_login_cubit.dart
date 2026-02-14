@@ -2,7 +2,6 @@ import 'package:equatable/equatable.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-import 'package:riden_user_app/Core/Extensions/Helper/push_notifications.dart';
 import 'package:riden_user_app/Core/Session/session_manager.dart';
 import 'package:riden_user_app/Core/Storage/storage_service.dart';
 import 'package:riden_user_app/Core/Types/result.dart';
@@ -108,7 +107,6 @@ class GoogleLoginCubit extends Cubit<GoogleLoginState> {
               _sessionManager.setLoginModel(data);
               _storage.putBool('Remember', true);
               _storage.putBool('Firstuser', true);
-              getFCMToken();
 
               if (data.data?.phone == null) {
                 emit(AddPhoneNumberState(data));
