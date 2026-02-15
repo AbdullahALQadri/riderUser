@@ -3,9 +3,9 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:riden_user_app/Config/Routes/app_routes.dart';
 import 'package:riden_user_app/Core/Widgets/custom_text_form_field.dart';
+import 'package:riden_user_app/Core/Utils/responsive.dart';
 import 'package:riden_user_app/Features/Auth/Presentation/Cubit/otp_verify_cubit.dart';
 import 'package:riden_user_app/Features/Auth/Presentation/Cubit/resend_otp_cubit.dart';
 import 'package:riden_user_app/Features/Auth/Presentation/Cubit/user_authenticate_cubit.dart';
@@ -14,7 +14,6 @@ import 'package:riden_user_app/Features/Home/Presentation/Screens/item_home_scre
 import 'package:riden_user_app/Core/Extensions/workspace.dart';
 import 'package:riden_user_app/Core/Utils/common_widget.dart';
 import 'package:riden_user_app/Config/Themes/app_colors.dart';
-import 'package:riden_user_app/Config/Themes/app_theme.dart';
 
 class OtpScreen extends StatefulWidget {
   final String? number;
@@ -99,172 +98,172 @@ class _OtpScreenState extends State<OtpScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.center,
-      child: SizedBox(
-        width: Dimensions.containerWidth,
-        child: PopScope(
-          canPop: false,
-          child: Scaffold(
-              bottomSheet: isNumeric == true && Platform.isIOS
-                  ? KeyboardDoneButton(
-                      onTap: () {
-                        setState(() {
-                          isNumeric = false;
-                        });
-                      },
-                    )
-                  : null,
-              resizeToAvoidBottomInset: false,
-              backgroundColor: notifires.getbgcolor,
-              body: MultiBlocListener(
-                  listeners: [
-                    BlocListener<AuthUserAuthenticateCubit,
-                        AuthUserAuthenticateState>(listener: (context, state) {
-                      if (state is UserLoading) {
-                        Widgets.showLoader(context);
-                      } else if (state is UserSucesss) {
-                        Widgets.hideLoder(context);
+    final responsive = Responsive.of(context);
 
-                        goToWithClear(const ItemHomeScreen());
-                      } else if (state is UserFailure) {
-                        Widgets.hideLoder(context);
-                        if (state.error.isNotEmpty) {
-                          showErrorToastMessage(state.error);
-                        }
-                      }
-                    }),
-                    BlocListener<AuthOtpVerifyCubit, OtpVerifyState>(
-                        listener: (context, state) {
-                      if (state is OtpLoading) {
-                        Widgets.showLoader(context);
-                      } else if (state is OtpSuccess) {
-                        Widgets.hideLoder(context);
-
-                        goToWithClear(const ItemHomeScreen());
-                      } else if (state is OtpFailure) {
-                        Widgets.hideLoder(context);
-                        if (state.error.isNotEmpty) {
-                          showErrorToastMessage(state.error);
-                        }
-                      }
-                    }),
-                    BlocListener<AuthResendOtpCubit, ResendOtpState>(
-                        listener: (context, state) {
-                      if (state is ResendOtpLoading) {
-                        Widgets.showLoader(context);
-                      } else if (state is ResendOtpSuccess) {
-                        Widgets.hideLoder(context);
-                        if (state.otpValue!.isNotEmpty) {
-                          textEditingOtpController.text = state.otpValue!;
-                        }
-                      } else if (state is ResendOtpFailure) {
-                        Widgets.hideLoder(context);
-                        showErrorToastMessage(state.error);
-                      }
-                    }),
-                  ],
-                  child: Stack(
-                    children: [
-                      Stack(
-                        children: [
-                          Positioned(
-                              right: 0,
-                              top: 0,
-                              child: SvgPicture.asset(
-                                "assets/images/vector_top.svg",
-                              )),
-                          Positioned(
-                            bottom: -20,
-                            left: 0,
-                            child: IgnorePointer(
-                              child: SvgPicture.asset(
-                                "assets/images/vector_bottom.svg",
-                              ),
-                            ),
-                          ),
-                          Positioned(
-                            left: 0,
-                            bottom: 0,
-                            top: 0,
-                            right: 0,
-                            child: SingleChildScrollView(
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: Dimensions.paddingSizeLarge,
-                                    vertical: Dimensions.paddingSizeExtraLarge),
-                                child: verifyOtpForm(
-                                    context: context,
-                                    formKey: _formKey,
-                                    otp: textEditingOtpController,
-                                    remainingTime: _remainingTime,
-                                    isResendEnabled: _isResendEnabled,
-                                    startResendTimer: startResendTimer,
-                                    whereOtpSend:
-                                        "Verification code was sent to your Phone number:${widget.countryCode} ${widget.number}",
-                                    verifyOtp: () {
-                                      if (_formKey.currentState!.validate()) {
-                                        if (widget.routeString == "Login") {
-                                          context
-                                              .read<AuthUserAuthenticateCubit>()
-                                              .userAuthenticate(
-                                                  phoneNumber: widget.number!,
-                                                  phoneCountry: widget
-                                                          .countryCode!
-                                                          .startsWith("+")
-                                                      ? widget.countryCode!
-                                                      : "+${widget.countryCode!}",
-                                                  otpValue:
-                                                      textEditingOtpController
-                                                          .text);
-                                        } else {
-                                          context
-                                              .read<AuthOtpVerifyCubit>()
-                                              .otpVerification(
-                                                  phone: widget.number ?? '',
-                                                  otpValue:
-                                                      textEditingOtpController
-                                                          .text,
-                                                  countryCode: widget
-                                                          .countryCode!
-                                                          .startsWith("+")
-                                                      ? widget.countryCode!
-                                                      : "+${widget.countryCode!}",
-                                                  email: widget.email,
-                                                  changeMobile:
-                                                      widget.changeMobile ??
-                                                          false,
-                                                  defaultCountry:
-                                                      widget.defaultCountry,
-                                                  loginWithGoogle: widget
-                                                          .loginWithSocialMedia ??
-                                                      false);
-                                        }
-                                      }
-                                    },
-                                    resendOtp: () async {
-                                      startResendTimer();
-                                      setState(() {
-                                        _remainingTime = 15;
-                                        _isResendEnabled = false;
-                                      });
-                                      context
-                                          .read<AuthResendOtpCubit>()
-                                          .resendOtp(
-                                            phone: widget.number ?? '',
-                                            phoneCountry: widget.countryCode!
-                                                    .startsWith("+")
-                                                ? widget.countryCode!
-                                                : "+${widget.countryCode!}",
-                                          );
-                                    }),
-                              ),
-                            ),
-                          ),
+    return PopScope(
+      canPop: false,
+      child: Scaffold(
+        bottomSheet: isNumeric == true && Platform.isIOS
+            ? KeyboardDoneButton(
+                onTap: () {
+                  setState(() {
+                    isNumeric = false;
+                  });
+                },
+              )
+            : null,
+        resizeToAvoidBottomInset: false,
+        backgroundColor: sparkWhite,
+        body: MultiBlocListener(
+          listeners: [
+            BlocListener<AuthUserAuthenticateCubit,
+                AuthUserAuthenticateState>(listener: (context, state) {
+              if (state is UserLoading) {
+                Widgets.showLoader(context);
+              } else if (state is UserSucesss) {
+                Widgets.hideLoder(context);
+                goToWithClear(const ItemHomeScreen());
+              } else if (state is UserFailure) {
+                Widgets.hideLoder(context);
+                if (state.error.isNotEmpty) {
+                  showErrorToastMessage(state.error);
+                }
+              }
+            }),
+            BlocListener<AuthOtpVerifyCubit, OtpVerifyState>(
+                listener: (context, state) {
+              if (state is OtpLoading) {
+                Widgets.showLoader(context);
+              } else if (state is OtpSuccess) {
+                Widgets.hideLoder(context);
+                goToWithClear(const ItemHomeScreen());
+              } else if (state is OtpFailure) {
+                Widgets.hideLoder(context);
+                if (state.error.isNotEmpty) {
+                  showErrorToastMessage(state.error);
+                }
+              }
+            }),
+            BlocListener<AuthResendOtpCubit, ResendOtpState>(
+                listener: (context, state) {
+              if (state is ResendOtpLoading) {
+                Widgets.showLoader(context);
+              } else if (state is ResendOtpSuccess) {
+                Widgets.hideLoder(context);
+                if (state.otpValue!.isNotEmpty) {
+                  textEditingOtpController.text = state.otpValue!;
+                }
+              } else if (state is ResendOtpFailure) {
+                Widgets.hideLoder(context);
+                showErrorToastMessage(state.error);
+              }
+            }),
+          ],
+          child: Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color(0xFFFFFDF5),
+                  sparkWhite,
+                ],
+                stops: [0.0, 0.35],
+              ),
+            ),
+            child: Stack(
+              children: [
+                // Subtle accent circle
+                Positioned(
+                  top: -responsive.hp(5),
+                  right: -responsive.wp(10),
+                  child: Container(
+                    width: responsive.wp(45),
+                    height: responsive.wp(45),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(
+                        colors: [
+                          raidenGold.withValues(alpha: 0.08),
+                          raidenGold.withValues(alpha: 0.0),
                         ],
-                      )
-                    ],
-                  ))),
+                      ),
+                    ),
+                  ),
+                ),
+
+                // Content
+                SafeArea(
+                  child: SingleChildScrollView(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: responsive.wp(6),
+                      ),
+                      child: verifyOtpForm(
+                        context: context,
+                        formKey: _formKey,
+                        otp: textEditingOtpController,
+                        remainingTime: _remainingTime,
+                        isResendEnabled: _isResendEnabled,
+                        startResendTimer: startResendTimer,
+                        whereOtpSend:
+                            "Verification code was sent to your Phone number:${widget.countryCode} ${widget.number}",
+                        verifyOtp: () {
+                          if (_formKey.currentState!.validate()) {
+                            if (widget.routeString == "Login") {
+                              context
+                                  .read<AuthUserAuthenticateCubit>()
+                                  .userAuthenticate(
+                                      phoneNumber: widget.number!,
+                                      phoneCountry: widget.countryCode!
+                                              .startsWith("+")
+                                          ? widget.countryCode!
+                                          : "+${widget.countryCode!}",
+                                      otpValue:
+                                          textEditingOtpController.text);
+                            } else {
+                              context
+                                  .read<AuthOtpVerifyCubit>()
+                                  .otpVerification(
+                                      phone: widget.number ?? '',
+                                      otpValue:
+                                          textEditingOtpController.text,
+                                      countryCode: widget.countryCode!
+                                              .startsWith("+")
+                                          ? widget.countryCode!
+                                          : "+${widget.countryCode!}",
+                                      email: widget.email,
+                                      changeMobile:
+                                          widget.changeMobile ?? false,
+                                      defaultCountry:
+                                          widget.defaultCountry,
+                                      loginWithGoogle:
+                                          widget.loginWithSocialMedia ??
+                                              false);
+                            }
+                          }
+                        },
+                        resendOtp: () async {
+                          startResendTimer();
+                          setState(() {
+                            _remainingTime = 15;
+                            _isResendEnabled = false;
+                          });
+                          context.read<AuthResendOtpCubit>().resendOtp(
+                                phone: widget.number ?? '',
+                                phoneCountry:
+                                    widget.countryCode!.startsWith("+")
+                                        ? widget.countryCode!
+                                        : "+${widget.countryCode!}",
+                              );
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

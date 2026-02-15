@@ -20,25 +20,10 @@ import 'package:riden_user_app/Features/Auth/Presentation/Screens/login_screen.d
 import 'package:riden_user_app/Features/Auth/Presentation/Widgets/login_with_other_button.dart';
 import 'package:riden_user_app/Features/Profile/Presentation/Screens/static_screen.dart';
 
-/// A StatefulWidget that renders the signup form with proper focus management.
-///
-/// Features:
-/// - Proper FocusNode management for keyboard navigation
-/// - Form validation
-/// - Terms and conditions checkbox
-/// - Integration with AuthSignUpCubit for signup functionality
-/// - Social login buttons (Google, Apple)
 class SignUpFormWidget extends StatefulWidget {
-  /// Controller for the name input field.
   final TextEditingController nameController;
-
-  /// Controller for the phone number input field.
   final TextEditingController phoneController;
-
-  /// Controller for the email input field.
   final TextEditingController emailController;
-
-  /// Callback when the numeric keyboard state changes (for iOS done button).
   final ValueChanged<bool>? onNumericKeyboardChanged;
 
   const SignUpFormWidget({
@@ -104,34 +89,89 @@ class _SignUpFormWidgetState extends State<SignUpFormWidget> with FormMixin {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           SizedBox(height: responsive.hp(12)),
+
+          // Logo
           commonlyUserLogo(
             maxSize: responsive.authLogoSize,
-            minSize: responsive.adaptive(mobile: 100.0, tablet: 120.0),
+            minSize: responsive.adaptive(mobile: 90.0, tablet: 110.0),
           ),
-          SizedBox(height: responsive.hp(2)),
-          Text("Get Started".translate(context), style: heading1(context)),
+          SizedBox(height: responsive.hp(2.5)),
+
+          // Title
           Text(
-            "Create an account to continue.".translate(context),
-            style:
-                regular2(context).copyWith(color: notifires.getGrey3whiteColor),
+            "Create Account".translate(context),
+            style: TextStyle(
+              fontFamily: RaidenTypography.fontFamilyFallback,
+              fontSize: responsive.sp(26),
+              fontWeight: FontWeight.w700,
+              color: raidenBlack,
+              letterSpacing: -0.3,
+            ),
           ),
-          SizedBox(height: responsive.hp(2.5)),
+          SizedBox(height: responsive.hp(0.5)),
+          Text(
+            "Sign up to start your journey".translate(context),
+            style: TextStyle(
+              fontFamily: RaidenTypography.fontFamilyFallback,
+              fontSize: responsive.sp(14),
+              color: textSecondaryLight,
+            ),
+          ),
+          SizedBox(height: responsive.hp(3)),
+
+          // Name field
           _buildNameField(),
-          SizedBox(height: responsive.hp(2.5)),
+          SizedBox(height: responsive.hp(2)),
+
+          // Phone field
           _buildPhoneField(),
-          SizedBox(height: responsive.hp(2.5)),
+          SizedBox(height: responsive.hp(2)),
+
+          // Email field
           _buildEmailField(),
-          SizedBox(height: responsive.hp(2.5)),
+          SizedBox(height: responsive.hp(2)),
+
+          // Terms checkbox
           _buildTermsCheckbox(),
-          SizedBox(height: responsive.hp(6)),
-          _buildSignUpButton(),
-          SizedBox(height: responsive.hp(5)),
+          SizedBox(height: responsive.hp(4)),
+
+          // Sign up button
+          SizedBox(
+            width: double.infinity,
+            height: responsive.hp(6.5),
+            child: ElevatedButton(
+              onPressed: _handleSignUp,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: raidenGold,
+                foregroundColor: raidenBlack,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+              child: Text(
+                "Sign up".translate(context),
+                style: TextStyle(
+                  fontFamily: RaidenTypography.fontFamilyFallback,
+                  fontSize: responsive.sp(16),
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+          SizedBox(height: responsive.hp(4)),
+
+          // Divider
           _buildDivider(),
           SizedBox(height: responsive.hp(2.5)),
+
+          // Social login
           _buildSocialLoginButtons(),
-          SizedBox(height: responsive.hp(6)),
+          SizedBox(height: responsive.hp(4)),
+
+          // Sign in link
           _buildSignInRow(),
-          SizedBox(height: responsive.hp(30)),
+          SizedBox(height: responsive.hp(6)),
         ],
       ),
     );
@@ -148,12 +188,11 @@ class _SignUpFormWidgetState extends State<SignUpFormWidget> with FormMixin {
       textInputAction: TextInputAction.next,
       focusNode: _nameFocusNode,
       onFieldSubmitted: (_) {
-        // Phone field will get focus automatically via FocusScope
         FocusScope.of(context).nextFocus();
       },
       icons: Icon(
-        Icons.person_2_outlined,
-        color: blackColor,
+        Icons.person_outline_rounded,
+        color: grey4,
       ),
       textEditingControllerCommon: widget.nameController,
       inputType: TextInputType.name,
@@ -215,8 +254,8 @@ class _SignUpFormWidgetState extends State<SignUpFormWidget> with FormMixin {
         _emailFocusNode.unfocus();
       },
       icons: Icon(
-        Icons.mail_outline_outlined,
-        color: blackColor,
+        Icons.mail_outline_rounded,
+        color: grey4,
       ),
       textEditingControllerCommon: widget.emailController,
       inputType: TextInputType.emailAddress,
@@ -227,36 +266,33 @@ class _SignUpFormWidgetState extends State<SignUpFormWidget> with FormMixin {
   }
 
   Widget _buildTermsCheckbox() {
+    final responsive = Responsive.of(context);
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          constraints: const BoxConstraints.expand(width: 33, height: 40),
-          color: Colors.transparent,
-          padding: const EdgeInsets.only(right: 5),
-          child: Transform.scale(
-            scale: 1.2,
-            child: Checkbox(
-              activeColor: themeColor,
-              focusColor: whiteColor,
-              value: _isChecked,
-              onChanged: (bool? newValue) {
-                setState(() {
-                  _isChecked = newValue ?? false;
-                });
-              },
-              checkColor: whiteColor,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-              ),
-              side: BorderSide(
-                color: notifires.getGrey3whiteColor,
-                width: 2.0,
-              ),
+        SizedBox(
+          width: 24,
+          height: 24,
+          child: Checkbox(
+            activeColor: raidenGold,
+            value: _isChecked,
+            onChanged: (bool? newValue) {
+              setState(() {
+                _isChecked = newValue ?? false;
+              });
+            },
+            checkColor: raidenBlack,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(6),
+            ),
+            side: BorderSide(
+              color: grey5,
+              width: 1.5,
             ),
           ),
         ),
-        const SizedBox(width: 5),
+        const SizedBox(width: 10),
         Expanded(
           child: GestureDetector(
             onTap: () {
@@ -273,16 +309,22 @@ class _SignUpFormWidgetState extends State<SignUpFormWidget> with FormMixin {
             },
             child: Text.rich(
               TextSpan(
-                text:
-                    "${"By creating an account, you agree to our ".translate(context)}\n",
-                style: regular3(context).copyWith(fontSize: 14),
+                text: "By creating an account, you agree to our "
+                    .translate(context),
+                style: TextStyle(
+                  fontFamily: RaidenTypography.fontFamilyFallback,
+                  fontSize: responsive.sp(13),
+                  color: textSecondaryLight,
+                  height: 1.4,
+                ),
                 children: [
                   TextSpan(
-                    text: "\n${"Terms and Condition".translate(context)}",
-                    style: heading3Grey1(context).copyWith(
-                      fontWeight: FontWeight.w200,
-                      color: themeColor,
-                      fontSize: 14,
+                    text: "Terms and Condition".translate(context),
+                    style: TextStyle(
+                      fontFamily: RaidenTypography.fontFamilyFallback,
+                      fontWeight: FontWeight.w600,
+                      color: raidenGold,
+                      fontSize: responsive.sp(13),
                     ),
                   ),
                 ],
@@ -294,38 +336,24 @@ class _SignUpFormWidgetState extends State<SignUpFormWidget> with FormMixin {
     );
   }
 
-  Widget _buildSignUpButton() {
-    return CustomsButtons(
-      onPressed: _handleSignUp,
-      textColor: blackColor,
-      text: "Sign up",
-      backgroundColor: themeColor,
-    );
-  }
-
   Widget _buildDivider() {
     final responsive = Responsive.of(context);
 
     return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Container(
-          height: 2,
-          width: responsive.wp(8),
-          color: notifires.getGrey4whiteColor,
+        Expanded(child: Container(height: 1, color: grey7)),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: responsive.wp(4)),
+          child: Text(
+            "or Sign up with".translate(context),
+            style: TextStyle(
+              fontFamily: RaidenTypography.fontFamilyFallback,
+              fontSize: responsive.sp(13),
+              color: textSecondaryLight,
+            ),
+          ),
         ),
-        SizedBox(width: responsive.wp(2.5)),
-        Text(
-          "or Sign up with".translate(context),
-          style: regular3(context),
-        ),
-        SizedBox(width: responsive.wp(2.5)),
-        Container(
-          height: 1.5,
-          width: responsive.wp(8),
-          color: notifires.getGrey4whiteColor,
-        ),
+        Expanded(child: Container(height: 1, color: grey7)),
       ],
     );
   }
@@ -333,41 +361,45 @@ class _SignUpFormWidgetState extends State<SignUpFormWidget> with FormMixin {
   Widget _buildSocialLoginButtons() {
     final responsive = Responsive.of(context);
 
-    return Align(
-      alignment: Alignment.center,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        loginWithOtherButton(
+          icon: SvgPicture.asset("assets/images/google_icon.svg",
+              width: 22, height: 22),
+          onTap: () {
+            context.read<GoogleLoginCubit>().googleLogin();
+          },
+        ),
+        if (Platform.isIOS) SizedBox(width: responsive.wp(4)),
+        if (Platform.isIOS)
           loginWithOtherButton(
-            icon: SvgPicture.asset("assets/images/google_icon.svg"),
+            icon: SvgPicture.asset("assets/images/apple_icon.svg",
+                width: 22, height: 22),
             onTap: () {
-              context.read<GoogleLoginCubit>().googleLogin();
+              context.read<AppleLoginCubit>().appleLogin();
             },
           ),
-          if (Platform.isIOS) SizedBox(width: responsive.wp(6)),
-          if (Platform.isIOS)
-            loginWithOtherButton(
-              icon: SvgPicture.asset("assets/images/apple_icon.svg"),
-              onTap: () {
-                context.read<AppleLoginCubit>().appleLogin();
-              },
-            ),
-        ],
-      ),
+      ],
     );
   }
 
   Widget _buildSignInRow() {
+    final responsive = Responsive.of(context);
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Text(
           "Already have an account?".translate(context),
-          style:
-              regular3(context).copyWith(color: notifires.getGrey2whiteColor),
+          style: TextStyle(
+            fontFamily: RaidenTypography.fontFamilyFallback,
+            fontSize: responsive.sp(14),
+            color: textSecondaryLight,
+          ),
         ),
-        const SizedBox(width: 5),
-        InkWell(
+        const SizedBox(width: 6),
+        GestureDetector(
           onTap: () {
             Navigator.push(
               context,
@@ -376,9 +408,11 @@ class _SignUpFormWidgetState extends State<SignUpFormWidget> with FormMixin {
           },
           child: Text(
             "Sign in".translate(context),
-            style: heading1(context).copyWith(
-              color: blackColor,
-              fontSize: 16,
+            style: TextStyle(
+              fontFamily: RaidenTypography.fontFamilyFallback,
+              fontSize: responsive.sp(14),
+              fontWeight: FontWeight.w700,
+              color: raidenBlack,
             ),
           ),
         ),
@@ -387,9 +421,6 @@ class _SignUpFormWidgetState extends State<SignUpFormWidget> with FormMixin {
   }
 }
 
-/// Legacy function wrapper for backward compatibility.
-///
-/// Use [SignUpFormWidget] instead for proper focus management.
 Widget signUpForm({
   required GlobalKey<FormState> formKey,
   required BuildContext context,
@@ -399,14 +430,10 @@ Widget signUpForm({
   required TextEditingController phoneNumber,
   required TextEditingController email,
 }) {
-  // Return the new widget for backward compatibility
   return SignUpFormWidget(
     nameController: firstNmae,
     phoneController: phoneNumber,
     emailController: email,
-    onNumericKeyboardChanged: (value) {
-      // Legacy behavior - this doesn't actually update the caller's isNumeric
-      // The caller should migrate to SignUpFormWidget
-    },
+    onNumericKeyboardChanged: (value) {},
   );
 }

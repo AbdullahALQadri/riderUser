@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:provider/provider.dart';
 
 import 'package:riden_user_app/Core/Widgets/custom_text_form_field.dart';
@@ -63,6 +62,7 @@ class _SignUpState extends State<SignUp> {
   @override
   Widget build(BuildContext context) {
     notifires = Provider.of<ColorNotifires>(context, listen: true);
+    final responsive = Responsive.of(context);
 
     return PopScope(
       canPop: false,
@@ -77,7 +77,7 @@ class _SignUpState extends State<SignUp> {
                 },
               )
             : null,
-        backgroundColor: notifires.getbgcolor,
+        backgroundColor: sparkWhite,
         body: MultiBlocListener(
           listeners: [
             BlocListener<AuthSignUpCubit, AuthSignUpState>(
@@ -155,63 +155,96 @@ class _SignUpState extends State<SignUp> {
               },
             ),
           ],
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              return SingleChildScrollView(
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
-                physics: const ClampingScrollPhysics(),
-                padding: EdgeInsets.only(
-                  bottom: MediaQuery.viewInsetsOf(context).bottom,
-                ),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                  child: Stack(
-                    children: [
-                      Positioned(
-                        left: 0,
-                        top: 0,
-                        child: SvgPicture.asset(
-                          "assets/images/EllipseTop.svg",
-                        ),
-                      ),
-                      Positioned(
-                        top: Responsive.of(context).hp(8),
-                        left: Responsive.of(context).wp(2.5),
-                        right: Responsive.of(context).wp(2.5),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            languageButton(
-                              onTap: () {
-                                goTo(const SelectLanguageScreen(isBack: true));
-                              },
-                            ),
-                          ],
-                        ),
-                      ),
-                      Center(
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal:
-                                Responsive.of(context).horizontalPadding,
-                          ),
-                          child: signUpForm(
-                            formKey: _formKey,
-                            context: context,
-                            isChecked: isChecked,
-                            isNumeric: isNumeric,
-                            firstNmae: textEditingSignUpControllerFirstName,
-                            phoneNumber: textEditingSingUpControllerPhoneNumber,
-                            email: textEditingSignUpControllerEmail,
-                          ),
-                        ),
-                      ),
-                    ],
+          child: Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color(0xFFFFFDF5),
+                  sparkWhite,
+                ],
+                stops: [0.0, 0.4],
+              ),
+            ),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                return SingleChildScrollView(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  physics: const ClampingScrollPhysics(),
+                  padding: EdgeInsets.only(
+                    bottom: MediaQuery.viewInsetsOf(context).bottom,
                   ),
-                ),
-              );
-            },
+                  child: ConstrainedBox(
+                    constraints:
+                        BoxConstraints(minHeight: constraints.maxHeight),
+                    child: Stack(
+                      children: [
+                        // Subtle gold accent circle
+                        Positioned(
+                          top: -responsive.hp(5),
+                          right: -responsive.wp(15),
+                          child: Container(
+                            width: responsive.wp(50),
+                            height: responsive.wp(50),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: RadialGradient(
+                                colors: [
+                                  raidenGold.withValues(alpha: 0.08),
+                                  raidenGold.withValues(alpha: 0.0),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+
+                        // Language button
+                        Positioned(
+                          top: responsive.hp(6),
+                          left: responsive.wp(4),
+                          right: responsive.wp(4),
+                          child: SafeArea(
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                languageButton(
+                                  onTap: () {
+                                    goTo(const SelectLanguageScreen(
+                                        isBack: true));
+                                  },
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+
+                        // Form content
+                        Center(
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: responsive.wp(6),
+                            ),
+                            child: signUpForm(
+                              formKey: _formKey,
+                              context: context,
+                              isChecked: isChecked,
+                              isNumeric: isNumeric,
+                              firstNmae:
+                                  textEditingSignUpControllerFirstName,
+                              phoneNumber:
+                                  textEditingSingUpControllerPhoneNumber,
+                              email: textEditingSignUpControllerEmail,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
           ),
         ),
       ),

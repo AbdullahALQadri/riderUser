@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:riden_user_app/Core/Utils/common_widget.dart';
+import 'package:riden_user_app/Core/Utils/responsive.dart';
 import 'package:riden_user_app/Config/Themes/app_colors.dart';
 import 'package:riden_user_app/Config/Themes/app_theme.dart';
 import 'package:riden_user_app/Core/Utils/translate.dart';
@@ -16,107 +16,176 @@ Widget verifyOtpForm(
     required String whereOtpSend,
     required Function() verifyOtp,
     required Function()? resendOtp}) {
+  final responsive = Responsive.of(context);
+
   return Form(
     key: formKey,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        const SizedBox(
-          height: 80,
-        ),
+        SizedBox(height: responsive.hp(10)),
+
+        // OTP illustration
         SizedBox(
-          height: 220,
+          height: responsive.hp(22),
           child: SvgPicture.asset("assets/images/otp_verfied_image.svg"),
         ),
-        const SizedBox(
-          height: 20,
+        SizedBox(height: responsive.hp(3)),
+
+        // Title
+        Text(
+          "Verification".translate(context),
+          style: TextStyle(
+            fontFamily: RaidenTypography.fontFamilyFallback,
+            fontSize: responsive.sp(26),
+            fontWeight: FontWeight.w700,
+            color: raidenBlack,
+            letterSpacing: -0.3,
+          ),
         ),
-        Text("Verification".translate(context),
-            style: heading1Grey1(context)
-                .copyWith(color: notifires.getGrey2whiteColor)),
-        const SizedBox(
-          height: 10,
+        SizedBox(height: responsive.hp(1)),
+
+        // Subtitle
+        Text(
+          "We have sent the code verification to".translate(context),
+          style: TextStyle(
+            fontFamily: RaidenTypography.fontFamilyFallback,
+            fontSize: responsive.sp(14),
+            color: textSecondaryLight,
+          ),
+          textAlign: TextAlign.center,
         ),
-        Text("We have sent the code verification to".translate(context),
-            style: regular2(context)),
-        const SizedBox(height: 10),
-        Text(whereOtpSend.translate(context),
-            style: regular2(context).copyWith(fontSize: 18)),
-        const SizedBox(height: 20),
+        SizedBox(height: responsive.hp(0.5)),
+        Text(
+          whereOtpSend.translate(context),
+          style: TextStyle(
+            fontFamily: RaidenTypography.fontFamilyFallback,
+            fontSize: responsive.sp(15),
+            fontWeight: FontWeight.w600,
+            color: raidenBlack,
+          ),
+          textAlign: TextAlign.center,
+        ),
+        SizedBox(height: responsive.hp(3)),
+
+        // OTP field
         otpTextField(context: context, otp: otp),
-        const SizedBox(
-          height: 20,
-        ),
+        SizedBox(height: responsive.hp(2.5)),
+
+        // Resend section
         isResendEnabled
-            ? SizedBox(
-                height: 22,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text("Didn't receive code?".translate(context),
-                        style: regular3(context)
-                            .copyWith(color: notifires.getGrey2whiteColor)),
-                    const SizedBox(width: 5),
-                    InkWell(
-                      onTap: resendOtp,
-                      child: Text("Resend Code".translate(context),
-                          style: regular2(context)
-                              .copyWith(color: Colors.black, fontSize: 16)),
+            ? Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    "Didn't receive code?".translate(context),
+                    style: TextStyle(
+                      fontFamily: RaidenTypography.fontFamilyFallback,
+                      fontSize: responsive.sp(14),
+                      color: textSecondaryLight,
                     ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(width: 6),
+                  GestureDetector(
+                    onTap: resendOtp,
+                    child: Text(
+                      "Resend Code".translate(context),
+                      style: TextStyle(
+                        fontFamily: RaidenTypography.fontFamilyFallback,
+                        fontSize: responsive.sp(14),
+                        fontWeight: FontWeight.w700,
+                        color: raidenBlack,
+                      ),
+                    ),
+                  ),
+                ],
               )
-            : SizedBox(
-                height: 22,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      "Resend code in".translate(context),
-                      style: regular3(context)
-                          .copyWith(color: notifires.getGrey2whiteColor),
+            : Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    "Resend code in".translate(context),
+                    style: TextStyle(
+                      fontFamily: RaidenTypography.fontFamilyFallback,
+                      fontSize: responsive.sp(14),
+                      color: textSecondaryLight,
                     ),
-                    const SizedBox(
-                      width: 10,
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: raidenGold.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(8),
                     ),
-                    Text('00:$remainingTime',
-                        style: regular2(context).copyWith(
-                          color: themeColor,
-                          fontSize: 16,
-                        ))
-                  ],
-                ),
+                    child: Text(
+                      '00:${remainingTime.toString().padLeft(2, '0')}',
+                      style: TextStyle(
+                        fontFamily: RaidenTypography.fontFamilyFallback,
+                        fontSize: responsive.sp(14),
+                        fontWeight: FontWeight.w600,
+                        color: raidenGold,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-        const SizedBox(
-          height: 80,
-        ),
-        CustomsButtons(
+        SizedBox(height: responsive.hp(6)),
+
+        // Verify button
+        SizedBox(
+          width: double.infinity,
+          height: responsive.hp(6.5),
+          child: ElevatedButton(
             onPressed: verifyOtp,
-            text: "Verify".translate(context),
-            textColor: blackColor,
-            backgroundColor: themeColor),
-        const SizedBox(
-          height: 60,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: raidenGold,
+              foregroundColor: raidenBlack,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+            child: Text(
+              "Verify".translate(context),
+              style: TextStyle(
+                fontFamily: RaidenTypography.fontFamilyFallback,
+                fontSize: responsive.sp(16),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
         ),
+        SizedBox(height: responsive.hp(4)),
+
+        // Go back link
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
               "Try again".translate(context),
-              style: regular3(context)
-                  .copyWith(color: notifires.getGrey2whiteColor),
+              style: TextStyle(
+                fontFamily: RaidenTypography.fontFamilyFallback,
+                fontSize: responsive.sp(14),
+                color: textSecondaryLight,
+              ),
             ),
-            const SizedBox(
-              width: 8,
+            const SizedBox(width: 8),
+            GestureDetector(
+              onTap: () {
+                Navigator.pop(context);
+              },
+              child: Text(
+                "Go Back".translate(context),
+                style: TextStyle(
+                  fontFamily: RaidenTypography.fontFamilyFallback,
+                  fontSize: responsive.sp(14),
+                  fontWeight: FontWeight.w700,
+                  color: raidenGold,
+                ),
+              ),
             ),
-            InkWell(
-                onTap: () {
-                  Navigator.pop(context);
-                },
-                child: Text(
-                  "Go Back".translate(context),
-                  style: boldstyle(context).copyWith(color: themeColor),
-                )),
           ],
         ),
       ],

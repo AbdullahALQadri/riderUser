@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:riden_user_app/Config/Themes/app_colors.dart';
 import 'package:riden_user_app/Config/Themes/app_theme.dart';
+import 'package:riden_user_app/Core/Utils/responsive.dart';
 import 'package:riden_user_app/Core/Utils/translate.dart';
 
 class OnboardingHeroSection extends StatelessWidget {
@@ -9,51 +9,99 @@ class OnboardingHeroSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final responsive = Responsive.of(context);
+
     return Column(
       children: [
+        // Hero image area with modern gradient overlay
         SizedBox(
-          height: MediaQuery.of(context).size.height * 0.38,
+          height: responsive.hp(42),
           child: Stack(
             children: [
-              Align(
-                alignment: Alignment.topLeft,
-                child: SvgPicture.asset(
-                  "assets/images/EllipseCircle.svg",
-                  height: MediaQuery.of(context).size.height * 0.38,
-                  fit: BoxFit.fill,
+              // Background gradient shape
+              Positioned.fill(
+                child: Container(
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Color(0xFFFFF8E1),
+                        Color(0xFFFFFDF5),
+                        sparkWhite,
+                      ],
+                    ),
+                    borderRadius: BorderRadius.only(
+                      bottomLeft: Radius.circular(40),
+                      bottomRight: Radius.circular(40),
+                    ),
+                  ),
                 ),
               ),
+
+              // Gold accent circle
               Positioned(
-                bottom: 0,
-                left: 0,
-                right: 40,
-                child: Padding(
-                  padding:
-                      const EdgeInsets.only(left: 30, right: 20, bottom: 30),
-                  child: Image.asset("assets/images/carImage.png"),
+                top: -responsive.hp(5),
+                left: -responsive.wp(10),
+                child: Container(
+                  width: responsive.wp(50),
+                  height: responsive.wp(50),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: [
+                        raidenGold.withValues(alpha: 0.12),
+                        raidenGold.withValues(alpha: 0.0),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+
+              // Car image
+              Positioned(
+                bottom: responsive.hp(2),
+                left: responsive.wp(5),
+                right: responsive.wp(10),
+                child: Image.asset(
+                  "assets/images/carImage.png",
+                  fit: BoxFit.contain,
                 ),
               ),
             ],
           ),
         ),
+
+        // Text content
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+          padding: EdgeInsets.symmetric(
+            horizontal: responsive.wp(8),
+            vertical: responsive.hp(2.5),
+          ),
           child: Column(
             children: [
               Text(
                 "Reliable Rides. Seamless Journeys.".translate(context),
                 textAlign: TextAlign.center,
-                style: largeHeadingMedium.copyWith(fontSize: 26),
+                style: TextStyle(
+                  fontFamily: RaidenTypography.fontFamilyFallback,
+                  fontSize: responsive.sp(24),
+                  fontWeight: FontWeight.w700,
+                  color: raidenBlack,
+                  height: 1.3,
+                  letterSpacing: -0.3,
+                ),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: responsive.hp(1.5)),
               Text(
                 "Book instantly, track live, and relax with verified drivers. Multiple ride types, one stress-free experience."
                     .translate(context),
                 textAlign: TextAlign.center,
-                style: smallHeadingMedium.copyWith(
-                  color: notifires.getGrey2whiteColor,
-                  fontSize: 14,
-                  height: 1.5,
+                style: TextStyle(
+                  fontFamily: RaidenTypography.fontFamilyFallback,
+                  fontSize: responsive.sp(14),
+                  color: textSecondaryLight,
+                  height: 1.6,
                 ),
               ),
             ],

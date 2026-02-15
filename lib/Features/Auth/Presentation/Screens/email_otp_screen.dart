@@ -3,13 +3,12 @@ import 'dart:async';
 import 'package:riden_user_app/Core/Extensions/workspace.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/svg.dart';
+import 'package:riden_user_app/Core/Utils/responsive.dart';
 import 'package:riden_user_app/Core/Utils/translate.dart';
 import 'package:riden_user_app/Features/Auth/Presentation/Cubit/email_otp_cubit.dart';
 import 'package:riden_user_app/Features/Auth/Presentation/Widgets/verify_otp_form.dart';
 import 'package:riden_user_app/Core/Utils/common_widget.dart';
 import 'package:riden_user_app/Config/Themes/app_colors.dart';
-import 'package:riden_user_app/Config/Themes/app_theme.dart';
 
 class EmailOtpScreen extends StatefulWidget {
   final String? otpValue;
@@ -82,86 +81,111 @@ class _EmailOtpScreenState extends State<EmailOtpScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final responsive = Responsive.of(context);
+
     return Scaffold(
-        backgroundColor: notifires.getbgcolor,
-        body: BlocListener<EmailOtpCubit, EmailOtpState>(
-          listener: (context, state) {
-            if (state is EmailOtpLoading) {
-              Widgets.showLoader(context);
-            }
-            if (state is OtpSuccessForChangeEmailSate) {
-              Widgets.hideLoder(context);
+      backgroundColor: sparkWhite,
+      body: BlocListener<EmailOtpCubit, EmailOtpState>(
+        listener: (context, state) {
+          if (state is EmailOtpLoading) {
+            Widgets.showLoader(context);
+          }
+          if (state is OtpSuccessForChangeEmailSate) {
+            Widgets.hideLoder(context);
 
-              loginModel = state.loginModel;
-              showToastMessage(loginModel?.message ?? "");
+            loginModel = state.loginModel;
+            showToastMessage(loginModel?.message ?? "");
 
-              goBack();
-            } else if (state is ResendEmailOtpSuccess) {
-              Widgets.hideLoder(context);
+            goBack();
+          } else if (state is ResendEmailOtpSuccess) {
+            Widgets.hideLoder(context);
 
-              textEditingOtpController.text = state.otp;
-            } else if (state is EmailOtpFailed) {
-              Widgets.hideLoder(context);
+            textEditingOtpController.text = state.otp;
+          } else if (state is EmailOtpFailed) {
+            Widgets.hideLoder(context);
 
-              showErrorToastMessage(state.error);
-            }
-          },
+            showErrorToastMessage(state.error);
+          }
+        },
+        child: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Color(0xFFFFFDF5),
+                sparkWhite,
+              ],
+              stops: [0.0, 0.35],
+            ),
+          ),
           child: Stack(
             children: [
-              Stack(
-                children: [
-                  Positioned(
-                    right: 0,
-                    top: 0,
-                    child: SvgPicture.asset("assets/images/vector_top.svg"),
-                  ),
-                  Positioned(
-                    left: 0,
-                    bottom: 0,
-                    top: 0,
-                    right: 0,
-                    child: SingleChildScrollView(
-                      child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: Dimensions.paddingSizeLarge,
-                              vertical: Dimensions.paddingSizeExtraLarge),
-                          child: verifyOtpForm(
-                              context: context,
-                              formKey: _formKey,
-                              otp: textEditingOtpController,
-                              remainingTime: _remainingTime,
-                              isResendEnabled: _isResendEnabled,
-                              startResendTimer: startResendTimer,
-                              whereOtpSend: widget.email?.isNotEmpty ?? false
-                                  ? widget.email ?? ""
-                                  : widget.email?.translate(context) ?? "",
-                              verifyOtp: () {
-                                context
-                                    .read<EmailOtpCubit>()
-                                    .emailOtpVerifyForChangeEmail(
-                                        email: widget.email!,
-                                        otp: textEditingOtpController.text);
-                              },
-                              resendOtp: () async {
-                                context
-                                    .read<EmailOtpCubit>()
-                                    .resendOtpForChangeEmail({
-                                  "email": widget.email,
-                                  "default_currency_code": "",
-                                  "selected_currency_code": "",
-                                });
-
-                                startResendTimer();
-
-                                _remainingTime = 15;
-                                _isResendEnabled = false;
-                              })),
+              // Subtle accent circle
+              Positioned(
+                top: -responsive.hp(5),
+                right: -responsive.wp(10),
+                child: Container(
+                  width: responsive.wp(45),
+                  height: responsive.wp(45),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: [
+                        raidenGold.withValues(alpha: 0.08),
+                        raidenGold.withValues(alpha: 0.0),
+                      ],
                     ),
                   ),
-                ],
-              )
+                ),
+              ),
+
+              // Content
+              SafeArea(
+                child: SingleChildScrollView(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: responsive.wp(6),
+                    ),
+                    child: verifyOtpForm(
+                      context: context,
+                      formKey: _formKey,
+                      otp: textEditingOtpController,
+                      remainingTime: _remainingTime,
+                      isResendEnabled: _isResendEnabled,
+                      startResendTimer: startResendTimer,
+                      whereOtpSend: widget.email?.isNotEmpty ?? false
+                          ? widget.email ?? ""
+                          : widget.email?.translate(context) ?? "",
+                      verifyOtp: () {
+                        context
+                            .read<EmailOtpCubit>()
+                            .emailOtpVerifyForChangeEmail(
+                                email: widget.email!,
+                                otp: textEditingOtpController.text);
+                      },
+                      resendOtp: () async {
+                        context
+                            .read<EmailOtpCubit>()
+                            .resendOtpForChangeEmail({
+                          "email": widget.email,
+                          "default_currency_code": "",
+                          "selected_currency_code": "",
+                        });
+
+                        startResendTimer();
+
+                        _remainingTime = 15;
+                        _isResendEnabled = false;
+                      },
+                    ),
+                  ),
+                ),
+              ),
             ],
           ),
-        ));
+        ),
+      ),
+    );
   }
 }

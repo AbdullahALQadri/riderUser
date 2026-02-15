@@ -18,18 +18,8 @@ import 'package:riden_user_app/Features/Auth/Presentation/Cubit/user_authenticat
 import 'package:riden_user_app/Features/Auth/Presentation/Screens/signup_screen.dart';
 import 'package:riden_user_app/Features/Auth/Presentation/Widgets/login_with_other_button.dart';
 
-/// A StatefulWidget that renders the login form with proper focus management.
-///
-/// Features:
-/// - Proper FocusNode management for keyboard navigation
-/// - Form validation
-/// - Integration with AuthLoginCubit for login functionality
-/// - Social login buttons (Google, Apple)
 class LoginFormWidget extends StatefulWidget {
-  /// Controller for the phone number input field.
   final TextEditingController phoneController;
-
-  /// Callback when the numeric keyboard state changes (for iOS done button).
   final ValueChanged<bool>? onNumericKeyboardChanged;
 
   const LoginFormWidget({
@@ -94,29 +84,77 @@ class _LoginFormWidgetState extends State<LoginFormWidget> with FormMixin {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     const Spacer(flex: 2),
+
+                    // Logo
                     commonlyUserLogo(
                       maxSize: responsive.authLogoSize,
                       minSize:
-                          responsive.adaptive(mobile: 100.0, tablet: 120.0),
+                          responsive.adaptive(mobile: 90.0, tablet: 110.0),
                     ),
-                    SizedBox(height: responsive.hp(2)),
-                    Text("Sign in".translate(context),
-                        style: heading1(context)),
-                    SizedBox(height: responsive.hp(0.5)),
+                    SizedBox(height: responsive.hp(3)),
+
+                    // Title
                     Text(
                       "Welcome Back".translate(context),
-                      style: regular2(context)
-                          .copyWith(color: notifires.getGrey3whiteColor),
+                      style: TextStyle(
+                        fontFamily: RaidenTypography.fontFamilyFallback,
+                        fontSize: responsive.sp(26),
+                        fontWeight: FontWeight.w700,
+                        color: raidenBlack,
+                        letterSpacing: -0.3,
+                      ),
+                    ),
+                    SizedBox(height: responsive.hp(0.8)),
+                    Text(
+                      "Sign in to continue your journey".translate(context),
+                      style: TextStyle(
+                        fontFamily: RaidenTypography.fontFamilyFallback,
+                        fontSize: responsive.sp(14),
+                        color: textSecondaryLight,
+                      ),
                     ),
                     SizedBox(height: responsive.hp(4)),
+
+                    // Phone field
                     _buildPhoneField(),
                     SizedBox(height: responsive.hp(3)),
-                    _buildSignInButton(),
+
+                    // Sign in button
+                    SizedBox(
+                      width: double.infinity,
+                      height: responsive.hp(6.5),
+                      child: ElevatedButton(
+                        onPressed: _handleLogin,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: raidenGold,
+                          foregroundColor: raidenBlack,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        child: Text(
+                          "Sign in".translate(context),
+                          style: TextStyle(
+                            fontFamily: RaidenTypography.fontFamilyFallback,
+                            fontSize: responsive.sp(16),
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
                     SizedBox(height: responsive.hp(4)),
+
+                    // Divider
                     _buildDivider(),
                     SizedBox(height: responsive.hp(3)),
+
+                    // Social login
                     _buildSocialLoginButtons(),
+
                     const Spacer(flex: 1),
+
+                    // Sign up link
                     _buildSignUpRow(),
                     SizedBox(height: responsive.hp(3)),
                   ],
@@ -187,38 +225,24 @@ class _LoginFormWidgetState extends State<LoginFormWidget> with FormMixin {
     );
   }
 
-  Widget _buildSignInButton() {
-    return CustomsButtons(
-      onPressed: _handleLogin,
-      textColor: blackColor,
-      text: "Sign in",
-      backgroundColor: themeColor,
-    );
-  }
-
   Widget _buildDivider() {
     final responsive = Responsive.of(context);
 
     return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Container(
-          height: 2,
-          width: responsive.wp(8),
-          color: notifires.getGrey4whiteColor,
+        Expanded(child: Container(height: 1, color: grey7)),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: responsive.wp(4)),
+          child: Text(
+            "or Sign in with".translate(context),
+            style: TextStyle(
+              fontFamily: RaidenTypography.fontFamilyFallback,
+              fontSize: responsive.sp(13),
+              color: textSecondaryLight,
+            ),
+          ),
         ),
-        SizedBox(width: responsive.wp(2.5)),
-        Text(
-          "or Sign in with".translate(context),
-          style: regular3(context),
-        ),
-        SizedBox(width: responsive.wp(2.5)),
-        Container(
-          height: 1.5,
-          width: responsive.wp(8),
-          color: notifires.getGrey4whiteColor,
-        ),
+        Expanded(child: Container(height: 1, color: grey7)),
       ],
     );
   }
@@ -226,41 +250,45 @@ class _LoginFormWidgetState extends State<LoginFormWidget> with FormMixin {
   Widget _buildSocialLoginButtons() {
     final responsive = Responsive.of(context);
 
-    return Align(
-      alignment: Alignment.center,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        loginWithOtherButton(
+          icon: SvgPicture.asset("assets/images/google_icon.svg",
+              width: 22, height: 22),
+          onTap: () {
+            context.read<GoogleLoginCubit>().googleLogin();
+          },
+        ),
+        if (Platform.isIOS) SizedBox(width: responsive.wp(4)),
+        if (Platform.isIOS)
           loginWithOtherButton(
-            icon: SvgPicture.asset("assets/images/google_icon.svg"),
+            icon: SvgPicture.asset("assets/images/apple_icon.svg",
+                width: 22, height: 22),
             onTap: () {
-              context.read<GoogleLoginCubit>().googleLogin();
+              context.read<AppleLoginCubit>().appleLogin();
             },
           ),
-          if (Platform.isIOS) SizedBox(width: responsive.wp(6)),
-          if (Platform.isIOS)
-            loginWithOtherButton(
-              icon: SvgPicture.asset("assets/images/apple_icon.svg"),
-              onTap: () {
-                context.read<AppleLoginCubit>().appleLogin();
-              },
-            ),
-        ],
-      ),
+      ],
     );
   }
 
   Widget _buildSignUpRow() {
+    final responsive = Responsive.of(context);
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Text(
           "Don't have an account?".translate(context),
-          style:
-              regular3(context).copyWith(color: notifires.getGrey2whiteColor),
+          style: TextStyle(
+            fontFamily: RaidenTypography.fontFamilyFallback,
+            fontSize: responsive.sp(14),
+            color: textSecondaryLight,
+          ),
         ),
-        const SizedBox(width: 5),
-        InkWell(
+        const SizedBox(width: 6),
+        GestureDetector(
           onTap: () {
             Navigator.push(
               context,
@@ -269,9 +297,11 @@ class _LoginFormWidgetState extends State<LoginFormWidget> with FormMixin {
           },
           child: Text(
             "Sign Up".translate(context),
-            style: heading3Grey1(context).copyWith(
-              color: blackColor,
-              fontSize: 16,
+            style: TextStyle(
+              fontFamily: RaidenTypography.fontFamilyFallback,
+              fontSize: responsive.sp(14),
+              fontWeight: FontWeight.w700,
+              color: raidenBlack,
             ),
           ),
         ),
@@ -280,15 +310,11 @@ class _LoginFormWidgetState extends State<LoginFormWidget> with FormMixin {
   }
 }
 
-/// Legacy function wrapper for backward compatibility.
-///
-/// Use [LoginFormWidget] instead for proper focus management.
 Widget loginForm({
   required GlobalKey<FormState> formKey,
   required BuildContext context,
   required TextEditingController phoneNumber,
 }) {
-  // Return the new widget for backward compatibility
   return LoginFormWidget(
     phoneController: phoneNumber,
     onNumericKeyboardChanged: (value) {
