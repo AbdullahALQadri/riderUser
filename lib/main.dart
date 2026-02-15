@@ -37,24 +37,15 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
-
-  // ملاحظة:
-  // إذا بعتِ "data-only" وبدك تظهر إشعار بالخلفية لازم تعملي show local notification هنا.
-  // أما إذا بعتِ "notification payload" على Android رح يظهر تلقائيًا بالخلفية.
 }
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  // ✅ Firebase init مرة واحدة فقط
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
-
-  // ✅ Background handler
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
-  // ✅ طلب صلاحيات الإشعارات (iOS + Android 13+)
   await FirebaseMessaging.instance.requestPermission(
     alert: true,
     badge: true,
@@ -84,7 +75,6 @@ void main() async {
     appLocale = Locale(savedLang);
   }
 
-  // ✅ Local notifications init + ✅ FCM listeners start (بدون OneSignal)
   await initializeNotifications();
   await startFcmNotifications();
 

@@ -14,7 +14,7 @@ import 'package:riden_user_app/Core/Storage/storage_service.dart';
 // =============================================================================
 
 /// Primary brand color - Raiden Gold (Main accent, CTAs, highlights)
-const Color raidenGold = Color(0xFFFFB800);
+const Color raidenGold = Color(0xFFFDCB16);
 
 /// Primary dark color - Raiden Black (Headers, key UI elements)
 const Color raidenBlack = Color(0xFF1A1A1A);

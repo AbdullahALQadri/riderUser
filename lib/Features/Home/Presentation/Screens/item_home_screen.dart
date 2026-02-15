@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+// ✅ حذف flutter_svg لأنه غير مستخدم في الصفحة بعد إزالة الخلفية
+// import 'package:flutter_svg/flutter_svg.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:riden_user_app/Core/Services/location_service.dart';
 import 'package:riden_user_app/Config/Themes/app_colors.dart';
@@ -35,28 +37,79 @@ class ItemHomeScreen extends StatefulWidget {
 class _ItemHomeScreenState extends State<ItemHomeScreen> {
   final ValueNotifier<List<double>> _selectedLocation = ValueNotifier([0, 0]);
   static const List<double> _defaultLocation = [37.7749, -122.4194];
-  Timer? _debounceTimer; // San Francisco
+
+  Timer? _debounceTimer;
   bool showAlert = false;
+
+  // ===== Promo Carousel (Auto scroll) =====
+  late PageController _promoController;
+  Timer? _promoTimer;
+  int _promoIndex = 0;
+  bool _userInteracting = false;
+
+  final List<Map<String, String>> _promos = [
+    {
+      "title1": "Get 20% Off",
+      "title2": "Your First Ride",
+      "img": "assets/images/appIcon.png",
+    },
+    {
+      "title1": "Free Delivery",
+      "title2": "On First Order",
+      "img": "assets/images/appIcon.png",
+    },
+    {
+      "title1": "New Offers",
+      "title2": "This Week Only",
+      "img": "assets/images/appIcon.png",
+    },
+  ];
+
   @override
   void initState() {
     super.initState();
     _loadRecentDropLocations();
     isNumeric = false;
+
+    _promoController = PageController(viewportFraction: 0.92);
+    _startAutoScroll();
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+
       context.read<MyImageCubit>().updateMyImage(myImage);
+
       context
           .read<BookRideRealTimeDataBaseCubit>()
           .updateUserImageUrl(userImageUrl: myImage);
+
       context
           .read<UpdateRideRequestParameterCubit>()
           .updateFirebaseUserParameter(
-              rideId:
-                  context.read<BookRideRealTimeDataBaseCubit>().state.rideId,
-              userParameter: {"userImageUrl": myImage});
+        rideId: context.read<BookRideRealTimeDataBaseCubit>().state.rideId,
+        userParameter: {"userImageUrl": myImage},
+      );
+
       context.read<NameCubit>().updateName(loginModel?.data?.firstName ?? "");
       context.read<EmailCubit>().updateEmail(loginModel?.data?.email ?? "");
       _initializeApp();
+    });
+  }
+
+  void _startAutoScroll() {
+    _promoTimer?.cancel();
+    _promoTimer = Timer.periodic(const Duration(seconds: 4), (_) {
+      if (!_promoController.hasClients) return;
+      if (_userInteracting) return;
+
+      _promoIndex++;
+      if (_promoIndex >= _promos.length) _promoIndex = 0;
+
+      _promoController.animateToPage(
+        _promoIndex,
+        duration: const Duration(milliseconds: 450),
+        curve: Curves.easeInOut,
+      );
     });
   }
 
@@ -64,10 +117,15 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
   void dispose() {
     _debounceTimer?.cancel();
     _selectedLocation.dispose();
+
+    _promoTimer?.cancel();
+    _promoController.dispose();
+
     super.dispose();
   }
 
   List<Map<String, String>> recentDropLocations = [];
+
   void _loadRecentDropLocations() {
     final storedList = sl<StorageService>().get('recent_drop_locations') ?? [];
     if (storedList is List) {
@@ -81,22 +139,24 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   bool _isInitialLocationLoaded = false;
   bool _isLoadingLocation = false;
+
   Future<void> _initializeApp() async {
     context.read<GetVehicleDataCubit>().getAllCategories();
-    getCurrency(context); // Assuming this is defined elsewhere
-    getUserDataLocallyToHandleTheState(
-        context); // Assuming this is defined elsewhere
+    getCurrency(context);
+    getUserDataLocallyToHandleTheState(context);
     await _loadInitialLocation();
   }
 
   Future<void> _loadInitialLocation() async {
     if (_isInitialLocationLoaded || _isLoadingLocation) return;
     if (mounted) setState(() => _isLoadingLocation = true);
+
     final cachedLocation = await _loadCachedLocation();
     if (cachedLocation != null) {
       _selectedLocation.value = cachedLocation;
       if (mounted) setState(() => _isInitialLocationLoaded = true);
     }
+
     try {
       await startLiveLocationTracking(isInitialLoad: true).timeout(
         const Duration(seconds: 10),
@@ -117,9 +177,7 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
   Future<List<double>?> _loadCachedLocation() async {
     final lat = sl<StorageService>().get('last_latitude');
     final lng = sl<StorageService>().get('last_longitude');
-    if (lat != null && lng != null) {
-      return [lat, lng];
-    }
+    if (lat != null && lng != null) return [lat, lng];
     return null;
   }
 
@@ -168,8 +226,7 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
       showBanner: true,
       child: PopScope(
         // ignore: deprecated_member_use
-        onPopInvoked: (v) async =>
-            dialogExit(context), // Assuming this is defined elsewhere
+        onPopInvoked: (v) async => dialogExit(context),
         canPop: false,
         child: Builder(
           builder: (context) {
@@ -179,8 +236,7 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
               endDrawer: MyDrawer(),
               key: _scaffoldKey,
               appBar: PreferredSize(
-                preferredSize: const Size.fromHeight(
-                    170), // Custom height for both sections
+                preferredSize: const Size.fromHeight(170),
                 child: Container(
                   color: Colors.transparent,
                   child: SafeArea(
@@ -197,48 +253,22 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
               body: Container(
                 height: double.maxFinite,
                 width: double.maxFinite,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      const Color(0xFFFFFFFF),
-
-                      const Color(0xFFFFFBF3), // white
-                      const Color(0xFFFAE4A9), // white
-                      const Color(0xFFFAE4A9), // white
-                      const Color(0xFFFAE4A9), // white
-                      const Color(0xFFFDDD8C),
-                      themeColor.withValues(alpha: 0.7) // white
-                    ],
-                  ),
-                ),
-                child: Stack(
-                  children: [
-                    Positioned(
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        child: SvgPicture.asset(
-                          "assets/images/home_group.svg",
-                        )),
-                    SafeArea(
-                      child: SingleChildScrollView(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _buildPromoBanner(),
-                            const SizedBox(height: 20),
-                            if (recentDropLocations.isNotEmpty)
-                              _buildRecentSearches(),
-                            const SizedBox(height: 20),
-                            _buildExploreSection(),
-                            const SizedBox(height: 20),
-                          ],
-                        ),
-                      ),
+                color: Colors.white,
+                child: SafeArea(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildPromoBanner(),
+                        const SizedBox(height: 20),
+                        if (recentDropLocations.isNotEmpty)
+                          _buildRecentSearches(),
+                        const SizedBox(height: 20),
+                        _buildExploreSection(),
+                        const SizedBox(height: 20),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             );
@@ -248,43 +278,36 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
     );
   }
 
-  /// Helper to open drawer based on text direction
+  /// Helper to open drawer
   void _openDrawer() {
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
-    if (isRtl) {
-      _scaffoldKey.currentState?.openDrawer();
-    } else {
-      _scaffoldKey.currentState?.openDrawer();
-    }
+    _scaffoldKey.currentState?.openDrawer();
   }
 
+  // ✅ Header: Drawer button بدل البروفايل
   Widget _buildHeader() {
     return Padding(
       padding: const EdgeInsets.all(20.0),
       child: Row(
         children: [
-          BlocBuilder<MyImageCubit, String>(builder: (context, imageUrl) {
-            final hasImage = imageUrl.isNotEmpty;
-            return InkWell(
-              onTap: _openDrawer,
-              child: hasImage
-                  ? ClipOval(
-                      child: Container(
-                        color: Colors.white,
-                        height: 60,
-                        width: 60,
-                        child: ClipOval(
-                          child: myNetworkImage(imageUrl),
-                        ),
-                      ),
-                    )
-                  : Icon(
-                      CupertinoIcons.profile_circled,
-                      size: 60,
-                      color: blackColor,
-                    ),
-            );
-          }),
+          InkWell(
+            onTap: _openDrawer,
+            child: Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(14),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.08),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: const Icon(Icons.menu_outlined, color: Colors.black),
+            ),
+          ),
           const SizedBox(width: 15),
           Expanded(
             child: Column(
@@ -295,10 +318,8 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
                     children: [
                       Text("Hi".translate(context),
                           style: heading2Grey1(context)),
-                      const SizedBox(
-                        width: 7,
-                      ),
-                      Text(name, style: heading2Grey1(context))
+                      const SizedBox(width: 7),
+                      Text(name, style: heading2Grey1(context)),
                     ],
                   );
                 }),
@@ -314,9 +335,7 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
             onTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => const NotificationsScreen(),
-                ),
+                MaterialPageRoute(builder: (_) => const NotificationsScreen()),
               );
             },
             child: Container(
@@ -336,11 +355,8 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
               child: Stack(
                 alignment: Alignment.center,
                 children: [
-                  Icon(
-                    Icons.notifications_outlined,
-                    color: blackColor,
-                    size: 24,
-                  ),
+                  Icon(Icons.notifications_outlined,
+                      color: blackColor, size: 24),
                   Positioned(
                     top: 10,
                     right: 10,
@@ -363,6 +379,7 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
     );
   }
 
+  // ✅ Location input فقط (بدون زر drawer هنا)
   Widget _buildLocationInput() {
     return BlocBuilder<UpdateCurrentAddressCubit, UpdateCurrentAddressState>(
       builder: (context, state) {
@@ -376,195 +393,310 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
                 pickupAddressLatitude: state.lat.toString(),
                 pickupAddressLongitude: state.lng.toString(),
               );
+
           context.read<UpdateCurrentAddressCubit>().removeAddress();
         }
-        return Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  InkWell(
-                    onTap: _openDrawer,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(8),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.1),
-                            blurRadius: 4,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child:
-                          const Icon(Icons.menu_outlined, color: Colors.black),
-                    ),
-                  ),
-                  const SizedBox(width: 20),
-                  Flexible(
-                    child: InkWell(
-                      onTap: () async {
-                        context
-                            .read<VehicleDataUpdateCubit>()
-                            .updateVehicleTypeSelectedId(1);
 
-                        context
-                            .read<SelectedAddressCubit>()
-                            .pickupAddressController
-                            .text = _currentAddress;
-                        context
-                            .read<GetSuggestionAddressCubit>()
-                            .getSuggestions("");
-                        await Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => UserSearchLocation(
-                              currentAddress: _currentAddress,
-                            ),
-                          ),
-                        );
-                        _loadRecentDropLocations();
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 20, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(8),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.1),
-                              blurRadius: 4,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.location_on, color: Colors.green),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                _currentAddress.isEmpty
-                                    ? "Your Current Location".translate(context)
-                                    : _currentAddress,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .titleMedium
-                                    ?.copyWith(
-                                      color: Colors.grey[600],
-                                      fontSize: 14,
-                                    ),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  Widget _buildPromoBanner() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20.0),
-      child: Directionality(
-        textDirection: TextDirection.ltr,
-        child: Container(
-          height: 120,
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Color(0xFFFFFDF5), // halka cream
-                Color(0xFFFFFFFF), // white
-              ],
-            ),
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.05),
-                blurRadius: 8,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Row(
             children: [
-              // Left Black Part (tedha cut ke sath)
               Expanded(
-                flex: 5,
-                child: ClipPath(
-                  clipper: DiagonalClipper(),
+                child: InkWell(
+                  onTap: () async {
+                    context
+                        .read<VehicleDataUpdateCubit>()
+                        .updateVehicleTypeSelectedId(1);
+
+                    context
+                        .read<SelectedAddressCubit>()
+                        .pickupAddressController
+                        .text = _currentAddress;
+
+                    context
+                        .read<GetSuggestionAddressCubit>()
+                        .getSuggestions("");
+
+                    await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) =>
+                            UserSearchLocation(currentAddress: _currentAddress),
+                      ),
+                    );
+
+                    _loadRecentDropLocations();
+                  },
                   child: Container(
-                    height: double.maxFinite,
-                    alignment: Alignment.center,
-                    decoration: const BoxDecoration(
-                      color: Colors.black,
-                      borderRadius:
-                          BorderRadius.horizontal(left: Radius.circular(12)),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          "Get 20% Off".translate(context),
-                          style: heading2Grey1(context)
-                              .copyWith(color: whiteColor),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 20, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: Colors.black.withValues(alpha: 0.05),
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.08),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          "Your First Ride".translate(context),
-                          style: heading2Grey1(context)
-                              .copyWith(color: whiteColor),
+                      ],
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.location_on, color: Colors.green),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            _currentAddress.isEmpty
+                                ? "Your Current Location".translate(context)
+                                : _currentAddress,
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleMedium
+                                ?.copyWith(
+                                  color: Colors.grey[700],
+                                  fontSize: 14,
+                                ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                       ],
                     ),
                   ),
                 ),
               ),
-
-              // Right White Part
-              Expanded(
-                flex: 3,
-                child: Container(
-                  padding: const EdgeInsets.all(10),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Image.asset(
-                        "assets/images/appIcon.png",
-                        height: 70,
-                        width: 70,
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        "Ride On".translate(context),
-                        style: heading2Grey1(context),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
             ],
           ),
+        );
+      },
+    );
+  }
+
+// ✅ Promo Banner: Modern Card + Shadow + Auto-scroll + pause while user scrolls
+  Widget _buildPromoBanner() {
+    return Column(
+      children: [
+        SizedBox(
+          height: 140,
+          child: NotificationListener<UserScrollNotification>(
+            onNotification: (notification) {
+              // وقف الأوتو أثناء سحب المستخدم
+              if (notification.direction == ScrollDirection.idle) {
+                _userInteracting = false;
+              } else {
+                _userInteracting = true;
+              }
+              return false;
+            },
+            child: PageView.builder(
+              controller: _promoController,
+              itemCount: _promos.length,
+              onPageChanged: (i) => setState(() => _promoIndex = i),
+              itemBuilder: (context, index) {
+                final p = _promos[index];
+
+                return Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  child: Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Container(
+                      height: 120,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
+                          color: Colors.black.withValues(alpha: 0.06),
+                          width: 1,
+                        ),
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(18),
+                        child: Stack(
+                          children: [
+                            // Accent strip
+                            Positioned(
+                              left: 0,
+                              top: 0,
+                              bottom: 0,
+                              child: Container(
+                                width: 8,
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [
+                                      themeColor.withValues(alpha: 0.95),
+                                      themeColor.withValues(alpha: 0.55),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+
+                            // Soft background circles
+                            Positioned(
+                              right: -40,
+                              top: -30,
+                              child: Container(
+                                width: 120,
+                                height: 120,
+                                decoration: BoxDecoration(
+                                  color: themeColor.withValues(alpha: 0.10),
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                            ),
+                            Positioned(
+                              right: 20,
+                              bottom: -35,
+                              child: Container(
+                                width: 90,
+                                height: 90,
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withValues(alpha: 0.04),
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                            ),
+
+                            Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 14,
+                                ),
+                                child: Row(
+                                  children: [
+                                    // IMAGE (على اليسار)
+                                    Expanded(
+                                      flex: 3,
+                                      child: Container(
+                                        height: 86,
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius:
+                                              BorderRadius.circular(16),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: Colors.black
+                                                  .withValues(alpha: 0.06),
+                                              blurRadius: 12,
+                                              offset: const Offset(0, 6),
+                                            ),
+                                          ],
+                                        ),
+                                        child: Center(
+                                          child: Image.asset(
+                                            p["img"] ??
+                                                "assets/images/appIcon.png",
+                                            height: 56,
+                                            width: 56,
+                                            fit: BoxFit.contain,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    Expanded(
+                                      flex: 6,
+                                      child: Padding(
+                                        padding: const EdgeInsets.only(left: 4),
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.end,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            Text(
+                                              (p["title1"] ?? "")
+                                                  .translate(context),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: heading2Grey1(context)
+                                                  .copyWith(
+                                                color: Colors.black,
+                                                fontWeight: FontWeight.w800,
+                                                fontSize: 16,
+                                                height: 1.1,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 6),
+                                            Text(
+                                              (p["title2"] ?? "")
+                                                  .translate(context),
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: regular(context).copyWith(
+                                                color: Colors.black
+                                                    .withValues(alpha: 0.65),
+                                                fontSize: 13,
+                                                height: 1.2,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 10),
+                                            Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                horizontal: 12,
+                                                vertical: 7,
+                                              ),
+                                              decoration: BoxDecoration(
+                                                color: themeColor.withValues(
+                                                    alpha: 0.14),
+                                                borderRadius:
+                                                    BorderRadius.circular(999),
+                                                border: Border.all(
+                                                  color: themeColor.withValues(
+                                                      alpha: 0.25),
+                                                ),
+                                              ),
+                                              child: Text(
+                                                "View offer".translate(context),
+                                                style:
+                                                    regular(context).copyWith(
+                                                  color: themeColor,
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.w700,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                )),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
         ),
-      ),
+        const SizedBox(height: 8),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: List.generate(_promos.length, (i) {
+            final active = i == _promoIndex;
+            return AnimatedContainer(
+              duration: const Duration(milliseconds: 250),
+              margin: const EdgeInsets.symmetric(horizontal: 4),
+              width: active ? 20 : 7,
+              height: 7,
+              decoration: BoxDecoration(
+                color:
+                    active ? themeColor : Colors.black.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(20),
+              ),
+            );
+          }),
+        ),
+      ],
     );
   }
 
@@ -576,11 +708,12 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: Colors.black.withValues(alpha: 0.05)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.1),
+              color: Colors.black.withValues(alpha: 0.08),
               blurRadius: 10,
-              offset: const Offset(0, 2),
+              offset: const Offset(0, 4),
             ),
           ],
         ),
@@ -618,6 +751,7 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
                         .read<SelectedAddressCubit>()
                         .dropOffAddressController
                         .text = item['address'] ?? "";
+
                     context
                         .read<BookRideRealTimeDataBaseCubit>()
                         .updateDropOffLatAndLng(
@@ -629,15 +763,10 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
                         context.read<BookRideRealTimeDataBaseCubit>();
 
                     bookRide.updatePickupAddress(
-                      pickupAddress: _currentAddress,
-                    );
+                        pickupAddress: _currentAddress);
                     bookRide.updateDropOffAddress(
                       dropoffAddress: item['address'] ?? "",
                     );
-                    debugPrint(
-                        'pic latLang with address ${bookRide.state.pickupAddressLatitude},${bookRide.state.pickupAddressLongitude} ${bookRide.state.pickupAddress}');
-                    debugPrint(
-                        'drop latLang with address ${bookRide.state.dropoffAddressLatitude},${bookRide.state.dropoffAddressLongitude} ${bookRide.state.dropoffAddress}');
 
                     if (bookRide.state.pickupAddress.isNotEmpty &&
                         bookRide.state.dropoffAddress.isNotEmpty &&
@@ -647,8 +776,6 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
                         bookRide.state.dropoffAddressLongitude.isNotEmpty) {
                       goTo(const LoadingNearbySearchScreen());
                     } else {}
-
-                    // setState(() {});
                   },
                 );
               },
@@ -667,24 +794,22 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                "Explore".translate(context),
-                style: heading3Grey1(context),
-              ),
+              Text("Explore".translate(context), style: heading3Grey1(context)),
             ],
           ),
           BlocBuilder<GetVehicleDataCubit, GetVehicleDataState>(
-              builder: (context, state) {
-            List<ItemTypes> itemList = [];
-            if (state is GetVehicleSuccess && state.itemTypes.isNotEmpty) {
-              itemList = state.itemTypes;
-              context
-                  .read<SetVehicleCategoryCubit>()
-                  .updateSetVehicleCategoryList(itemList);
-            }
-            bool isLoading = state is GetVehicleLoading;
-            return _buildVehicleGrid(itemList, isLoading);
-          }),
+            builder: (context, state) {
+              List<ItemTypes> itemList = [];
+              if (state is GetVehicleSuccess && state.itemTypes.isNotEmpty) {
+                itemList = state.itemTypes;
+                context
+                    .read<SetVehicleCategoryCubit>()
+                    .updateSetVehicleCategoryList(itemList);
+              }
+              bool isLoading = state is GetVehicleLoading;
+              return _buildVehicleGrid(itemList, isLoading);
+            },
+          ),
         ],
       ),
     );
@@ -695,15 +820,15 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
         ? Padding(
             padding: const EdgeInsets.only(top: 50),
             child: Center(
-                child: InkWell(
-                    onTap: () {
-                      context.read<GetVehicleDataCubit>().getAllCategories();
-                      setState(() {});
-                    },
-                    child: Text(
-                      "Retry".translate(context),
-                      style: regular2(context),
-                    ))),
+              child: InkWell(
+                onTap: () {
+                  context.read<GetVehicleDataCubit>().getAllCategories();
+                  setState(() {});
+                },
+                child:
+                    Text("Retry".translate(context), style: regular2(context)),
+              ),
+            ),
           )
         : GridView.builder(
             padding: const EdgeInsets.symmetric(vertical: 15),
@@ -711,11 +836,12 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
             physics: const NeverScrollableScrollPhysics(),
             itemCount: isLoading ? 4 : items.length,
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 4,
-                crossAxisSpacing: 10,
-                mainAxisSpacing: 10,
-                childAspectRatio: 1,
-                mainAxisExtent: 90),
+              crossAxisCount: 4,
+              crossAxisSpacing: 10,
+              mainAxisSpacing: 10,
+              childAspectRatio: 1,
+              mainAxisExtent: 92,
+            ),
             itemBuilder: (_, index) {
               if (isLoading) return ShimmerLoader();
               final item = items[index];
@@ -730,23 +856,34 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
                       .read<SelectedAddressCubit>()
                       .pickupAddressController
                       .text = _currentAddress;
+
                   context.read<GetSuggestionAddressCubit>().getSuggestions("");
 
                   await Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => UserSearchLocation(
-                        currentAddress: _currentAddress,
-                      ),
+                      builder: (context) =>
+                          UserSearchLocation(currentAddress: _currentAddress),
                     ),
                   );
+
                   _loadRecentDropLocations();
                 },
                 child: Container(
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: whiteColor,
-                    borderRadius: BorderRadius.circular(10),
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: Colors.black.withValues(alpha: 0.06),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.08),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -759,12 +896,15 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
                         errorBuilder: (_, __, ___) =>
                             const Icon(Icons.image, size: 45),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 6),
                       Text(
                         item.name ?? "",
-                        style: heading3(context)
-                            .copyWith(color: blackColor, fontSize: 11),
-                        maxLines: 1,
+                        style: heading3(context).copyWith(
+                          color: blackColor,
+                          fontSize: 11,
+                          height: 1.1,
+                        ),
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.center,
                       ),
@@ -785,8 +925,8 @@ class DiagonalClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {
     Path path = Path();
-    path.lineTo(size.width, 0); // thoda slope upar
-    path.lineTo(size.width - 40, size.height); // neeche right tak slope
+    path.lineTo(size.width, 0);
+    path.lineTo(size.width - 40, size.height);
     path.lineTo(0, size.height);
     path.close();
     return path;

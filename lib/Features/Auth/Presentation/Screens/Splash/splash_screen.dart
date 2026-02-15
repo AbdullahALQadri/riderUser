@@ -60,7 +60,7 @@ class _SplashScreenState extends State<SplashScreen>
                     splashLogo(),
                     SizedBox(height: Responsive.of(context).hp(3)),
                     Text(
-                      "Riden Taxi".translate(context),
+                      "Riden".translate(context),
                       style: heading1(context).copyWith(
                         color: Colors.black,
                         fontSize: Responsive.of(context).sp(30),
