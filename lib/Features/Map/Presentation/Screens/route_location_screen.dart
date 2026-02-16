@@ -408,10 +408,9 @@ class _UserSearchLocationState extends State<UserSearchLocation> {
 
   bool isClicked = false;
   Widget _buildNearbyDriverButton() {
-    return Expanded(
-      child: Align(
-        alignment: Alignment.topCenter,
-        child: ListView(
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ListView(
           // crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (context
@@ -505,7 +504,6 @@ class _UserSearchLocationState extends State<UserSearchLocation> {
               ),
           ],
         ),
-      ),
     );
   }
 
