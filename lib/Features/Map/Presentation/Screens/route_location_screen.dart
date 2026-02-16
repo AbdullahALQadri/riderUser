@@ -442,7 +442,6 @@ class _UserSearchLocationState extends State<UserSearchLocation> {
                           .copyWith(color: notifires.getGrey1whiteColor),
                     ),
                     onTap: () {
-                      showButton = false;
                       context
                           .read<SelectedAddressCubit>()
                           .dropOffAddressController
