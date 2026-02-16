@@ -305,20 +305,17 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
   String _normalizeHumanAddress(String? raw,
       {required double lat, required double lng}) {
     final s = (raw ?? '').trim();
-    if (s.isEmpty) {
-      return 'Selected location (${lat.toStringAsFixed(5)}, ${lng.toStringAsFixed(5)})';
-    }
+    if (s.isEmpty) return '';
 
-    // لو النص كله أرقام/رموز أو شكل إحداثيات/plus code
+    // If the text is all numbers/symbols or looks like coordinates/plus code,
+    // return empty so reverse geocoding can retry or user can search manually
     final looksNumeric = RegExp(r'^[0-9\.\-\+\s,]+$').hasMatch(s);
     final looksPlusCode =
         RegExp(r'^[23456789CFGHJMPQRVWX\+\s]+$').hasMatch(s) && s.contains('+');
 
-    if (looksNumeric || looksPlusCode) {
-      return 'Selected location (${lat.toStringAsFixed(5)}, ${lng.toStringAsFixed(5)})';
-    }
-    final parts = s.split(',');
-    return parts.first.trim().isNotEmpty ? parts.first.trim() : s;
+    if (looksNumeric || looksPlusCode) return '';
+
+    return s;
   }
 
   void _onSearchChanged(String query) {
@@ -392,10 +389,11 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
     }
 
     final addressText = _addressController.text;
+    final selectedCubit = context.read<SelectedAddressCubit>();
+    final bookRideCubit = context.read<BookRideRealTimeDataBaseCubit>();
 
     if (widget.checkStatus == true) {
       // Pickup location
-      final selectedCubit = context.read<SelectedAddressCubit>();
       selectedCubit.updateIsSelectePickupdAddress(
           isCheckedSelectedPickup: true);
       selectedCubit.updateIsSelectedDropOffAddress(
@@ -404,10 +402,13 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
           icheckedCrossIconPickup: true);
       selectedCubit.pickupAddressController.text = addressText;
 
-      context.read<GetCordinatesCubit>().getCoordinates(address: addressText);
+      bookRideCubit.updatePickupLatAndLng(
+        pickupAddressLatitude: selectedMapLat.toString(),
+        pickupAddressLongitude: selectedMapLng.toString(),
+      );
+      bookRideCubit.updatePickupAddress(pickupAddress: addressText);
     } else {
       // Drop-off location
-      final selectedCubit = context.read<SelectedAddressCubit>();
       selectedCubit.updateIsSelectePickupdAddress(
           isCheckedSelectedPickup: false);
       selectedCubit.updateIsSelectedDropOffAddress(
@@ -424,7 +425,11 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
         return;
       }
 
-      context.read<GetCordinatesCubit>().getCoordinates(address: addressText);
+      bookRideCubit.updateDropOffLatAndLng(
+        dropoffAddressLatitude: selectedMapLat.toString(),
+        dropoffAddressLongitude: selectedMapLng.toString(),
+      );
+      bookRideCubit.updateDropOffAddress(dropoffAddress: addressText);
     }
 
     Navigator.of(context).pop();

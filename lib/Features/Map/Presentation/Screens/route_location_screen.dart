@@ -59,53 +59,18 @@ class _UserSearchLocationState extends State<UserSearchLocation> {
         titleColor: notifires.getGrey1whiteColor,
       ),
       backgroundColor: whiteColor,
-      body: MultiBlocListener(
-        listeners: [
-          BlocListener<GetCordinatesCubit, GetCordinatesState>(
-            listener: _handleCoordinateUpdate,
-          )
-        ],
-        child: GestureDetector(
-          onTap: () => FocusScope.of(context).unfocus(),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildLocationFields(),
-              Divider(color: grey5),
-              _buildSuggestionsList(),
-            ],
-          ),
+      body: GestureDetector(
+        onTap: () => FocusScope.of(context).unfocus(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildLocationFields(),
+            Divider(color: grey5),
+            _buildSuggestionsList(),
+          ],
         ),
       ),
     );
-  }
-
-  void _handleCoordinateUpdate(BuildContext context, GetCordinatesState state) {
-    final addressCubit = context.read<SelectedAddressCubit>();
-    final bookRideCubit = context.read<BookRideRealTimeDataBaseCubit>();
-
-    if (state is GetCordinatesSuccess) {
-      final isPickup = addressCubit.state.isCheckedSelectedPickup;
-
-      if (isPickup) {
-        bookRideCubit.updatePickupLatAndLng(
-          pickupAddressLatitude: state.lattiude.toString(),
-          pickupAddressLongitude: state.longitude.toString(),
-        );
-        focusNode1.unfocus();
-      } else {
-        bookRideCubit.updateDropOffLatAndLng(
-          dropoffAddressLatitude: state.lattiude.toString(),
-          dropoffAddressLongitude: state.longitude.toString(),
-        );
-        focusNode2.unfocus();
-
-        // ✅ رجّعي الزر يظهر بعد ما صار عندك Lat/Lng
-        setState(() => showButton = true);
-      }
-
-      context.read<GetSuggestionAddressCubit>().removeAddress();
-    }
   }
 
   Future<void> getCurrentLocationAndAddress() async {
@@ -346,28 +311,43 @@ class _UserSearchLocationState extends State<UserSearchLocation> {
                           return ListTile(
                             title: Text(address),
                             onTap: () {
-                              // ✅ لا تخفي الزر
-                              setState(() => showButton = false); // اختياري
                               final selectedCubit =
                                   context.read<SelectedAddressCubit>();
+                              final bookRideCubit =
+                                  context.read<BookRideRealTimeDataBaseCubit>();
                               final isPickup =
                                   selectedCubit.state.isCheckedSelectedPickup;
 
                               if (isPickup) {
                                 selectedCubit.pickupAddressController.text =
                                     address;
+                                bookRideCubit.updatePickupLatAndLng(
+                                  pickupAddressLatitude:
+                                      suggestion.lat.toString(),
+                                  pickupAddressLongitude:
+                                      suggestion.lng.toString(),
+                                );
+                                bookRideCubit.updatePickupAddress(
+                                    pickupAddress: address);
+                                focusNode1.unfocus();
                               } else {
                                 selectedCubit.dropOffAddressController.text =
                                     address;
+                                bookRideCubit.updateDropOffLatAndLng(
+                                  dropoffAddressLatitude:
+                                      suggestion.lat.toString(),
+                                  dropoffAddressLongitude:
+                                      suggestion.lng.toString(),
+                                );
+                                bookRideCubit.updateDropOffAddress(
+                                    dropoffAddress: address);
+                                focusNode2.unfocus();
                               }
 
                               context
                                   .read<GetSuggestionAddressCubit>()
                                   .removeAddress();
-                              context
-                                  .read<GetCordinatesCubit>()
-                                  .getCoordinates(address: address);
-                              setState(() {});
+                              setState(() => showButton = true);
                             },
                           );
                         },
@@ -524,22 +504,26 @@ class _UserSearchLocationState extends State<UserSearchLocation> {
       dropoffAddress: selected.dropOffAddressController.text,
     );
 
-    if (bookRide.state.pickupAddress.isNotEmpty &&
-        bookRide.state.dropoffAddress.isNotEmpty &&
-        bookRide.state.pickupAddressLatitude.isNotEmpty &&
-        bookRide.state.pickupAddressLongitude.isNotEmpty &&
-        bookRide.state.dropoffAddressLatitude.isNotEmpty &&
-        bookRide.state.dropoffAddressLongitude.isNotEmpty) {
-      _addRecentDropLocation(
-        selected.dropOffAddressController.text,
-        bookRide.state.dropoffAddressLatitude.toString(),
-        bookRide.state.dropoffAddressLongitude.toString(),
-      );
-      showButton = true;
-      goTo(const LoadingNearbySearchScreen());
-      showButton = true;
-      setState(() {});
+    if (bookRide.state.pickupAddressLatitude.isEmpty ||
+        bookRide.state.pickupAddressLongitude.isEmpty) {
+      showErrorToastMessage(
+          "Please select a pickup location".translate(context));
+      return;
     }
+
+    if (bookRide.state.dropoffAddressLatitude.isEmpty ||
+        bookRide.state.dropoffAddressLongitude.isEmpty) {
+      showErrorToastMessage(
+          "Please select a drop-off location".translate(context));
+      return;
+    }
+
+    _addRecentDropLocation(
+      selected.dropOffAddressController.text,
+      bookRide.state.dropoffAddressLatitude,
+      bookRide.state.dropoffAddressLongitude,
+    );
+    goTo(const LoadingNearbySearchScreen());
   }
 
   List<TextSpan> _formatSuggestion(String suggestion) {
