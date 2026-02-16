@@ -9,6 +9,7 @@ import 'package:riden_user_app/Config/Themes/app_theme.dart';
 import 'package:riden_user_app/Features/Auth/Presentation/Cubit/apple_login_cubit.dart';
 import 'package:riden_user_app/Features/Auth/Presentation/Cubit/google_login_cubit.dart';
 import 'package:riden_user_app/Features/Auth/Presentation/Screens/google_update_screen.dart';
+import 'package:riden_user_app/Features/Auth/Presentation/Screens/login_screen.dart';
 import 'package:riden_user_app/Features/Auth/Presentation/Screens/signup_screen.dart';
 import 'package:riden_user_app/Features/Home/Presentation/Screens/item_home_screen.dart';
 import 'package:riden_user_app/Features/Onboarding/Presentation/Screens/language_select_screen.dart';
@@ -112,15 +113,13 @@ class _OnboardingscreenState extends State<Onboardingscreen>
                     child: SlideTransition(
                       position: _slideUp,
                       child: Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: responsive.wp(8),
-                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 24),
                         child: Column(
                           children: [
                             // Primary CTA
                             SizedBox(
                               width: double.infinity,
-                              height: responsive.hp(6.5),
+                              height: 56,
                               child: ElevatedButton(
                                 onPressed: () {
                                   Navigator.pushReplacement(
@@ -142,18 +141,59 @@ class _OnboardingscreenState extends State<Onboardingscreen>
                                   style: TextStyle(
                                     fontFamily:
                                         RaidenTypography.fontFamilyFallback,
-                                    fontSize: responsive.sp(16),
+                                    fontSize: 16,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ),
                             ),
 
-                            SizedBox(height: responsive.hp(3)),
+                            const SizedBox(height: 24),
 
                             const SocialLoginButtons(),
 
-                            SizedBox(height: responsive.hp(4)),
+                            const SizedBox(height: 24),
+
+                            // Sign in link
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  "Already have an account?"
+                                      .translate(context),
+                                  style: TextStyle(
+                                    fontFamily:
+                                        RaidenTypography.fontFamilyFallback,
+                                    fontSize: 14,
+                                    color: textSecondaryLight,
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                GestureDetector(
+                                  onTap: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) =>
+                                            const LoginScreen(),
+                                      ),
+                                    );
+                                  },
+                                  child: Text(
+                                    "Sign in".translate(context),
+                                    style: TextStyle(
+                                      fontFamily:
+                                          RaidenTypography.fontFamilyFallback,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w700,
+                                      color: raidenBlack,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+
+                            const SizedBox(height: 32),
                           ],
                         ),
                       ),

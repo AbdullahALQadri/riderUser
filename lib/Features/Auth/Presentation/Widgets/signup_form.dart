@@ -1,24 +1,18 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:riden_user_app/Core/Extensions/workspace.dart';
 import 'package:riden_user_app/Core/Mixins/form_mixin.dart';
 import 'package:riden_user_app/Core/Utils/common_widget.dart';
-import 'package:riden_user_app/Core/Utils/responsive.dart';
 import 'package:riden_user_app/Config/Themes/app_colors.dart';
 import 'package:riden_user_app/Config/Themes/app_theme.dart';
 import 'package:riden_user_app/Core/Utils/translate.dart';
 import 'package:riden_user_app/Core/Widgets/custom_text_form_field.dart';
 import 'package:riden_user_app/Core/Widgets/form_validations.dart';
-import 'package:riden_user_app/Features/Auth/Presentation/Cubit/apple_login_cubit.dart';
-import 'package:riden_user_app/Features/Auth/Presentation/Cubit/google_login_cubit.dart';
 import 'package:riden_user_app/Features/Auth/Presentation/Cubit/signup_cubit.dart';
 import 'package:riden_user_app/Features/Auth/Presentation/Cubit/user_authenticate_cubit.dart';
 import 'package:riden_user_app/Features/Auth/Presentation/Screens/login_screen.dart';
-import 'package:riden_user_app/Features/Auth/Presentation/Widgets/login_with_other_button.dart';
+import 'package:riden_user_app/Features/Onboarding/Presentation/Widgets/social_login_buttons.dart';
 import 'package:riden_user_app/Features/Profile/Presentation/Screens/static_screen.dart';
+import 'package:riden_user_app/Core/Extensions/workspace.dart';
 
 class SignUpFormWidget extends StatefulWidget {
   final TextEditingController nameController;
@@ -81,64 +75,62 @@ class _SignUpFormWidgetState extends State<SignUpFormWidget> with FormMixin {
 
   @override
   Widget build(BuildContext context) {
-    final responsive = Responsive.of(context);
-
     return Form(
       key: _formKey,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          SizedBox(height: responsive.hp(12)),
+          const SizedBox(height: 80),
 
           // Logo
           commonlyUserLogo(
-            maxSize: responsive.authLogoSize,
-            minSize: responsive.adaptive(mobile: 90.0, tablet: 110.0),
+            maxSize: 100,
+            minSize: 80,
           ),
-          SizedBox(height: responsive.hp(2.5)),
+          const SizedBox(height: 20),
 
           // Title
           Text(
             "Create Account".translate(context),
             style: TextStyle(
               fontFamily: RaidenTypography.fontFamilyFallback,
-              fontSize: responsive.sp(26),
+              fontSize: 28,
               fontWeight: FontWeight.w700,
               color: raidenBlack,
               letterSpacing: -0.3,
             ),
           ),
-          SizedBox(height: responsive.hp(0.5)),
+          const SizedBox(height: 6),
           Text(
-            "Sign up to start your journey".translate(context),
+            "Fill in your details to get started".translate(context),
             style: TextStyle(
               fontFamily: RaidenTypography.fontFamilyFallback,
-              fontSize: responsive.sp(14),
+              fontSize: 14,
               color: textSecondaryLight,
             ),
           ),
-          SizedBox(height: responsive.hp(3)),
+          const SizedBox(height: 24),
 
           // Name field
           _buildNameField(),
-          SizedBox(height: responsive.hp(2)),
+          const SizedBox(height: 16),
 
           // Phone field
           _buildPhoneField(),
-          SizedBox(height: responsive.hp(2)),
+          const SizedBox(height: 16),
 
           // Email field
           _buildEmailField(),
-          SizedBox(height: responsive.hp(2)),
+          const SizedBox(height: 16),
 
           // Terms checkbox
           _buildTermsCheckbox(),
-          SizedBox(height: responsive.hp(4)),
+          const SizedBox(height: 32),
 
           // Sign up button
           SizedBox(
             width: double.infinity,
-            height: responsive.hp(6.5),
+            height: 56,
             child: ElevatedButton(
               onPressed: _handleSignUp,
               style: ElevatedButton.styleFrom(
@@ -153,25 +145,21 @@ class _SignUpFormWidgetState extends State<SignUpFormWidget> with FormMixin {
                 "Sign up".translate(context),
                 style: TextStyle(
                   fontFamily: RaidenTypography.fontFamilyFallback,
-                  fontSize: responsive.sp(16),
+                  fontSize: 16,
                   fontWeight: FontWeight.w600,
                 ),
               ),
             ),
           ),
-          SizedBox(height: responsive.hp(4)),
+          const SizedBox(height: 32),
 
-          // Divider
-          _buildDivider(),
-          SizedBox(height: responsive.hp(2.5)),
-
-          // Social login
-          _buildSocialLoginButtons(),
-          SizedBox(height: responsive.hp(4)),
+          // Social login (shared widget with divider)
+          const SocialLoginButtons(),
+          const SizedBox(height: 32),
 
           // Sign in link
           _buildSignInRow(),
-          SizedBox(height: responsive.hp(6)),
+          const SizedBox(height: 48),
         ],
       ),
     );
@@ -266,8 +254,6 @@ class _SignUpFormWidgetState extends State<SignUpFormWidget> with FormMixin {
   }
 
   Widget _buildTermsCheckbox() {
-    final responsive = Responsive.of(context);
-
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -313,7 +299,7 @@ class _SignUpFormWidgetState extends State<SignUpFormWidget> with FormMixin {
                     .translate(context),
                 style: TextStyle(
                   fontFamily: RaidenTypography.fontFamilyFallback,
-                  fontSize: responsive.sp(13),
+                  fontSize: 13,
                   color: textSecondaryLight,
                   height: 1.4,
                 ),
@@ -324,7 +310,7 @@ class _SignUpFormWidgetState extends State<SignUpFormWidget> with FormMixin {
                       fontFamily: RaidenTypography.fontFamilyFallback,
                       fontWeight: FontWeight.w600,
                       color: raidenGold,
-                      fontSize: responsive.sp(13),
+                      fontSize: 13,
                     ),
                   ),
                 ],
@@ -336,57 +322,7 @@ class _SignUpFormWidgetState extends State<SignUpFormWidget> with FormMixin {
     );
   }
 
-  Widget _buildDivider() {
-    final responsive = Responsive.of(context);
-
-    return Row(
-      children: [
-        Expanded(child: Container(height: 1, color: grey7)),
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: responsive.wp(4)),
-          child: Text(
-            "or Sign up with".translate(context),
-            style: TextStyle(
-              fontFamily: RaidenTypography.fontFamilyFallback,
-              fontSize: responsive.sp(13),
-              color: textSecondaryLight,
-            ),
-          ),
-        ),
-        Expanded(child: Container(height: 1, color: grey7)),
-      ],
-    );
-  }
-
-  Widget _buildSocialLoginButtons() {
-    final responsive = Responsive.of(context);
-
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        loginWithOtherButton(
-          icon: SvgPicture.asset("assets/images/google_icon.svg",
-              width: 22, height: 22),
-          onTap: () {
-            context.read<GoogleLoginCubit>().googleLogin();
-          },
-        ),
-        if (Platform.isIOS) SizedBox(width: responsive.wp(4)),
-        if (Platform.isIOS)
-          loginWithOtherButton(
-            icon: SvgPicture.asset("assets/images/apple_icon.svg",
-                width: 22, height: 22),
-            onTap: () {
-              context.read<AppleLoginCubit>().appleLogin();
-            },
-          ),
-      ],
-    );
-  }
-
   Widget _buildSignInRow() {
-    final responsive = Responsive.of(context);
-
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -394,7 +330,7 @@ class _SignUpFormWidgetState extends State<SignUpFormWidget> with FormMixin {
           "Already have an account?".translate(context),
           style: TextStyle(
             fontFamily: RaidenTypography.fontFamilyFallback,
-            fontSize: responsive.sp(14),
+            fontSize: 14,
             color: textSecondaryLight,
           ),
         ),
@@ -410,7 +346,7 @@ class _SignUpFormWidgetState extends State<SignUpFormWidget> with FormMixin {
             "Sign in".translate(context),
             style: TextStyle(
               fontFamily: RaidenTypography.fontFamilyFallback,
-              fontSize: responsive.sp(14),
+              fontSize: 14,
               fontWeight: FontWeight.w700,
               color: raidenBlack,
             ),

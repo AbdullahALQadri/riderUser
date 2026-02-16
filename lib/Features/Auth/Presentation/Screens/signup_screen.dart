@@ -155,96 +155,64 @@ class _SignUpState extends State<SignUp> {
               },
             ),
           ],
-          child: Container(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color(0xFFFFFDF5),
-                  sparkWhite,
-                ],
-                stops: [0.0, 0.4],
-              ),
-            ),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                return SingleChildScrollView(
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  physics: const ClampingScrollPhysics(),
-                  padding: EdgeInsets.only(
-                    bottom: MediaQuery.viewInsetsOf(context).bottom,
-                  ),
-                  child: ConstrainedBox(
-                    constraints:
-                        BoxConstraints(minHeight: constraints.maxHeight),
-                    child: Stack(
-                      children: [
-                        // Subtle gold accent circle
-                        Positioned(
-                          top: -responsive.hp(5),
-                          right: -responsive.wp(15),
-                          child: Container(
-                            width: responsive.wp(50),
-                            height: responsive.wp(50),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: RadialGradient(
-                                colors: [
-                                  raidenGold.withValues(alpha: 0.08),
-                                  raidenGold.withValues(alpha: 0.0),
-                                ],
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              return SingleChildScrollView(
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                physics: const ClampingScrollPhysics(),
+                padding: EdgeInsets.only(
+                  bottom: MediaQuery.viewInsetsOf(context).bottom,
+                ),
+                child: ConstrainedBox(
+                  constraints:
+                      BoxConstraints(minHeight: constraints.maxHeight),
+                  child: Stack(
+                    children: [
+                      // Language button
+                      Positioned(
+                        top: responsive.hp(6),
+                        left: 16,
+                        right: 16,
+                        child: SafeArea(
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              languageButton(
+                                onTap: () {
+                                  goTo(const SelectLanguageScreen(
+                                      isBack: true));
+                                },
                               ),
-                            ),
+                            ],
                           ),
                         ),
+                      ),
 
-                        // Language button
-                        Positioned(
-                          top: responsive.hp(6),
-                          left: responsive.wp(4),
-                          right: responsive.wp(4),
-                          child: SafeArea(
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.end,
-                              children: [
-                                languageButton(
-                                  onTap: () {
-                                    goTo(const SelectLanguageScreen(
-                                        isBack: true));
-                                  },
-                                ),
-                              ],
-                            ),
+                      // Form content
+                      Center(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 24,
+                          ),
+                          child: signUpForm(
+                            formKey: _formKey,
+                            context: context,
+                            isChecked: isChecked,
+                            isNumeric: isNumeric,
+                            firstNmae:
+                                textEditingSignUpControllerFirstName,
+                            phoneNumber:
+                                textEditingSingUpControllerPhoneNumber,
+                            email: textEditingSignUpControllerEmail,
                           ),
                         ),
-
-                        // Form content
-                        Center(
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: responsive.wp(6),
-                            ),
-                            child: signUpForm(
-                              formKey: _formKey,
-                              context: context,
-                              isChecked: isChecked,
-                              isNumeric: isNumeric,
-                              firstNmae:
-                                  textEditingSignUpControllerFirstName,
-                              phoneNumber:
-                                  textEditingSingUpControllerPhoneNumber,
-                              email: textEditingSignUpControllerEmail,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                );
-              },
-            ),
+                ),
+              );
+            },
           ),
         ),
       ),

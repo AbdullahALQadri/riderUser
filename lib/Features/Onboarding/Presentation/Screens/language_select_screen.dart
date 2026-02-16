@@ -52,45 +52,33 @@ class _SelectLanguageScreenState extends State<SelectLanguageScreen>
     final responsive = Responsive.of(context);
 
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFFFFDF5),
-              Color(0xFFFFF8E1),
-              sparkWhite,
-            ],
-            stops: [0.0, 0.4, 1.0],
-          ),
-        ),
-        child: SafeArea(
-          child: FadeTransition(
-            opacity: _fadeIn,
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: responsive.wp(6),
-                vertical: responsive.hp(2),
-              ),
-              child: Column(
-                children: [
-                  const Spacer(flex: 2),
+      backgroundColor: sparkWhite,
+      body: SafeArea(
+        child: FadeTransition(
+          opacity: _fadeIn,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 24,
+              vertical: 16,
+            ),
+            child: Column(
+              children: [
+                const Spacer(flex: 2),
 
-                  // Globe icon
-                  Container(
-                    width: responsive.wp(20),
-                    height: responsive.wp(20),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: raidenGold.withValues(alpha: 0.1),
-                    ),
-                    child: Icon(
-                      Icons.language_rounded,
-                      size: responsive.wp(10),
-                      color: raidenGold,
-                    ),
+                // Globe icon — neutral grey
+                Container(
+                  width: 80,
+                  height: 80,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: grey9,
                   ),
+                  child: const Icon(
+                    Icons.language_rounded,
+                    size: 40,
+                    color: raidenBlack,
+                  ),
+                ),
 
                   SizedBox(height: responsive.hp(3)),
 
@@ -141,23 +129,13 @@ class _SelectLanguageScreenState extends State<SelectLanguageScreen>
                                 ),
                                 decoration: BoxDecoration(
                                   color: isSelected
-                                      ? raidenGold.withValues(alpha: 0.08)
+                                      ? raidenGold.withValues(alpha: 0.06)
                                       : sparkWhite,
                                   borderRadius: RaidenRadius.lgBorder,
                                   border: Border.all(
-                                    color: isSelected ? raidenGold : grey7,
-                                    width: isSelected ? 2 : 1,
+                                    color: isSelected ? raidenGold : grey8,
+                                    width: isSelected ? 1.5 : 1,
                                   ),
-                                  boxShadow: isSelected
-                                      ? [
-                                          BoxShadow(
-                                            color: raidenGold
-                                                .withValues(alpha: 0.12),
-                                            blurRadius: 16,
-                                            offset: const Offset(0, 4),
-                                          ),
-                                        ]
-                                      : RaidenShadows.elevation1,
                                 ),
                                 child: Row(
                                   children: [
@@ -269,8 +247,7 @@ class _SelectLanguageScreenState extends State<SelectLanguageScreen>
             ),
           ),
         ),
-      ),
-    );
+      );
   }
 
   void _selectLanguage(int index) {

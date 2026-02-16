@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:riden_user_app/Config/Routes/app_routes.dart';
 import 'package:riden_user_app/Core/Widgets/custom_text_form_field.dart';
-import 'package:riden_user_app/Core/Utils/responsive.dart';
 import 'package:riden_user_app/Features/Auth/Presentation/Cubit/otp_verify_cubit.dart';
 import 'package:riden_user_app/Features/Auth/Presentation/Cubit/resend_otp_cubit.dart';
 import 'package:riden_user_app/Features/Auth/Presentation/Cubit/user_authenticate_cubit.dart';
@@ -98,8 +97,6 @@ class _OtpScreenState extends State<OtpScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final responsive = Responsive.of(context);
-
     return PopScope(
       canPop: false,
       child: Scaffold(
@@ -159,46 +156,10 @@ class _OtpScreenState extends State<OtpScreen> {
               }
             }),
           ],
-          child: Container(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color(0xFFFFFDF5),
-                  sparkWhite,
-                ],
-                stops: [0.0, 0.35],
-              ),
-            ),
-            child: Stack(
-              children: [
-                // Subtle accent circle
-                Positioned(
-                  top: -responsive.hp(5),
-                  right: -responsive.wp(10),
-                  child: Container(
-                    width: responsive.wp(45),
-                    height: responsive.wp(45),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: RadialGradient(
-                        colors: [
-                          raidenGold.withValues(alpha: 0.08),
-                          raidenGold.withValues(alpha: 0.0),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-
-                // Content
-                SafeArea(
-                  child: SingleChildScrollView(
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: responsive.wp(6),
-                      ),
+          child: SafeArea(
+            child: SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
                       child: verifyOtpForm(
                         context: context,
                         formKey: _formKey,
@@ -258,10 +219,7 @@ class _OtpScreenState extends State<OtpScreen> {
                               );
                         },
                       ),
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),
