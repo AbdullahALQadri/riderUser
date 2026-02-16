@@ -37,8 +37,6 @@
             </intent-filter>
 
         </activity>
-
-        <!-- ✅ أيقونة الإشعارات (المكان الصحيح) -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
             android:resource="@drawable/ic_notification"/>
@@ -50,8 +48,9 @@
 
         <!-- Google Maps API -->
         <meta-data
-            android:name="com.google.android.geo.API_KEY"
-            android:value="GOOGLE_API_KEY_REMOVED"/>
+        android:name="com.mapbox.maps.token"
+        android:value="YOUR_MAPBOX_TOKEN_HERE" />
+
 
     </application>
 

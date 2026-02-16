@@ -3,9 +3,8 @@
 <plist version="1.0">
 <dict>
 
-	<!-- ✅ Google API Key (used by Firebase / Google Maps SDK) -->
-	<key>API_KEY</key>
-	<string>GOOGLE_API_KEY_REMOVED</string>
+	<key>MBXAccessToken</key>
+	<string>PUT_YOUR_PUBLIC_TOKEN_HERE</string>
 
 	<!-- ✅ Improves rendering performance on iPhones -->
 	<key>CADisableMinimumFrameDurationOnPhone</key>

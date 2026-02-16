@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart' as mb;
+
 import 'package:riden_user_app/Core/Services/location_service.dart';
 import 'package:riden_user_app/injection_container.dart';
 import 'package:riden_user_app/Core/Utils/translate.dart';
@@ -20,6 +22,7 @@ class SearchMapScreen extends StatefulWidget {
   final bool? checkStatus;
   const SearchMapScreen(
       {super.key, this.selectedAddressTitle, this.checkStatus});
+
   @override
   State<SearchMapScreen> createState() => _SearchMapScreenState();
 }
@@ -30,15 +33,19 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
 
   double selectedMapLat = 0;
   double selectedMapLng = 0;
-  GoogleMapController? mapController;
+
+  mb.MapboxMap? _mapboxMap;
+
   Uint8List? _markerIconBytes;
-  BitmapDescriptor? _markerIcon;
+
+  mb.PointAnnotationManager? _pointManager;
+  mb.PointAnnotation? _selectedPoint; // red marker
+
   final TextEditingController _addressController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
   final IHomeRepository _homeRepository = sl<IHomeRepository>();
   List<AddressSuggestion> _suggestions = [];
 
-  Set<Marker> _markers = {};
   bool _isLoadingLocation = true;
   bool _isReverseGeocoding = false;
   bool _hasPlacedMarker = false;
@@ -56,7 +63,6 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
     try {
       final byteData = await rootBundle.load('assets/images/dropmarker.png');
       _markerIconBytes = byteData.buffer.asUint8List();
-      _markerIcon = BitmapDescriptor.bytes(_markerIconBytes!);
     } catch (e) {
       debugPrint('Failed to load marker icon: $e');
     }
@@ -103,8 +109,9 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
         if (mounted) {
           setState(() => _isLoadingLocation = false);
           showErrorToastMessage(
-              "Location permission is required to detect your position"
-                  .translate(context));
+            "Location permission is required to detect your position"
+                .translate(context),
+          );
         }
         return;
       }
@@ -114,15 +121,17 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
         desiredAccuracy: LocationAccuracy.high,
       );
 
-      if (mounted) {
-        setState(() {
-          selectedMapLat = position.latitude;
-          selectedMapLng = position.longitude;
-          _isLoadingLocation = false;
-        });
-        _flyToLocation(lat: position.latitude, lng: position.longitude);
-        _placeMarkerAndGeocode(lat: position.latitude, lng: position.longitude);
-      }
+      if (!mounted) return;
+
+      setState(() {
+        selectedMapLat = position.latitude;
+        selectedMapLng = position.longitude;
+        _isLoadingLocation = false;
+      });
+
+      await _flyToLocation(lat: position.latitude, lng: position.longitude);
+      await _placeMarkerAndGeocode(
+          lat: position.latitude, lng: position.longitude);
     } catch (e) {
       debugPrint('Error getting current location: $e');
       if (mounted) {
@@ -133,19 +142,32 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
     }
   }
 
-  void _onMapCreated(GoogleMapController controller) {
-    mapController = controller;
+  Future<void> _onMapCreated(mb.MapboxMap mapboxMap) async {
+    _mapboxMap = mapboxMap;
+
+    // ✅ Enable Blue Dot (User location puck)
+    await _mapboxMap!.location.updateSettings(
+      mb.LocationComponentSettings(
+        enabled: true,
+        pulsingEnabled: true,
+      ),
+    );
+
+    _pointManager =
+        await _mapboxMap!.annotations.createPointAnnotationManager();
 
     // Fly to initial position and place marker if already resolved
     if (selectedMapLat != 0 && selectedMapLng != 0) {
-      _flyToLocation(lat: selectedMapLat, lng: selectedMapLng);
-      _placeMarkerAndGeocode(lat: selectedMapLat, lng: selectedMapLng);
+      await _flyToLocation(lat: selectedMapLat, lng: selectedMapLng);
+      await _placeMarkerAndGeocode(lat: selectedMapLat, lng: selectedMapLng);
     }
   }
 
-  void _onMapTap(LatLng position) {
-    final lat = position.latitude;
-    final lng = position.longitude;
+  void _onMapTap(mb.MapContentGestureContext context) {
+    final point = context.point;
+
+    final lat = point.coordinates.lat.toDouble();
+    final lng = point.coordinates.lng.toDouble();
 
     selectedMapLat = lat;
     selectedMapLng = lng;
@@ -157,43 +179,55 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
     required double lat,
     required double lng,
   }) async {
-    // Place/move the marker
-    _updateMarker(lat: lat, lng: lng);
-
-    // Reverse geocode
-    _reverseGeocodePosition(lat: lat, lng: lng);
+    await _updateMarker(lat: lat, lng: lng);
+    await _reverseGeocodePosition(lat: lat, lng: lng);
   }
 
-  void _updateMarker({
+  Future<void> _updateMarker({
     required double lat,
     required double lng,
-  }) {
-    setState(() {
-      _markers = {
-        Marker(
-          markerId: const MarkerId('selected_location'),
-          position: LatLng(lat, lng),
-          icon: _markerIcon ?? BitmapDescriptor.defaultMarker,
-        ),
-      };
-      _hasPlacedMarker = true;
-    });
+  }) async {
+    if (_pointManager == null) return;
+
+    // delete previous marker
+    if (_selectedPoint != null) {
+      await _pointManager!.delete(_selectedPoint!);
+      _selectedPoint = null;
+    }
+
+    // create new marker
+    _selectedPoint = await _pointManager!.create(
+      mb.PointAnnotationOptions(
+        geometry: mb.Point(coordinates: mb.Position(lng, lat)),
+        image: _markerIconBytes, // PNG bytes
+        iconSize: 1.0,
+      ),
+    );
+
+    if (mounted) {
+      setState(() => _hasPlacedMarker = true);
+    }
   }
 
-  void _flyToLocation({required double lat, required double lng}) {
-    mapController?.animateCamera(
-      CameraUpdate.newCameraPosition(
-        CameraPosition(target: LatLng(lat, lng), zoom: 15),
+  Future<void> _flyToLocation(
+      {required double lat, required double lng}) async {
+    if (_mapboxMap == null) return;
+
+    await _mapboxMap!.flyTo(
+      mb.CameraOptions(
+        center: mb.Point(coordinates: mb.Position(lng, lat)),
+        zoom: 15,
       ),
+      mb.MapAnimationOptions(duration: 800),
     );
   }
 
-  void _goToMyLocation() async {
+  Future<void> _goToMyLocation() async {
     if (_testMode) {
       selectedMapLat = 31.9539;
       selectedMapLng = 35.9106;
-      _flyToLocation(lat: selectedMapLat, lng: selectedMapLng);
-      _placeMarkerAndGeocode(lat: selectedMapLat, lng: selectedMapLng);
+      await _flyToLocation(lat: selectedMapLat, lng: selectedMapLng);
+      await _placeMarkerAndGeocode(lat: selectedMapLat, lng: selectedMapLng);
       return;
     }
 
@@ -207,12 +241,13 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
         desiredAccuracy: LocationAccuracy.high,
       );
 
-      if (mounted) {
-        selectedMapLat = position.latitude;
-        selectedMapLng = position.longitude;
-        _flyToLocation(lat: position.latitude, lng: position.longitude);
-        _placeMarkerAndGeocode(lat: position.latitude, lng: position.longitude);
-      }
+      if (!mounted) return;
+
+      selectedMapLat = position.latitude;
+      selectedMapLng = position.longitude;
+      await _flyToLocation(lat: position.latitude, lng: position.longitude);
+      await _placeMarkerAndGeocode(
+          lat: position.latitude, lng: position.longitude);
     } catch (e) {
       debugPrint('Error getting current location: $e');
       if (mounted) {
@@ -222,12 +257,22 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
     }
   }
 
-  void _zoomIn() {
-    mapController?.animateCamera(CameraUpdate.zoomIn());
+  Future<void> _zoomIn() async {
+    if (_mapboxMap == null) return;
+    final cam = await _mapboxMap!.getCameraState();
+    await _mapboxMap!.easeTo(
+      mb.CameraOptions(zoom: cam.zoom + 1),
+      mb.MapAnimationOptions(duration: 250),
+    );
   }
 
-  void _zoomOut() {
-    mapController?.animateCamera(CameraUpdate.zoomOut());
+  Future<void> _zoomOut() async {
+    if (_mapboxMap == null) return;
+    final cam = await _mapboxMap!.getCameraState();
+    await _mapboxMap!.easeTo(
+      mb.CameraOptions(zoom: cam.zoom - 1),
+      mb.MapAnimationOptions(duration: 250),
+    );
   }
 
   Future<void> _reverseGeocodePosition({
@@ -235,16 +280,6 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
     required double lng,
   }) async {
     if (lat == 0 && lng == 0) return;
-
-    if (_testMode) {
-      if (mounted) {
-        setState(() {
-          _addressController.text =
-              'Mock Address at ${lat.toStringAsFixed(4)}, ${lng.toStringAsFixed(4)}';
-        });
-      }
-      return;
-    }
 
     setState(() => _isReverseGeocoding = true);
 
@@ -254,28 +289,43 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
         longitude: lng,
       );
 
-      if (mounted && address != null) {
-        setState(() {
-          _addressController.text = address;
-          _isReverseGeocoding = false;
-        });
-      } else if (mounted) {
-        setState(() => _isReverseGeocoding = false);
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() => _isReverseGeocoding = false);
-      }
+      if (!mounted) return;
+
+      final cleaned = _normalizeHumanAddress(address, lat: lat, lng: lng);
+
+      setState(() {
+        _addressController.text = cleaned;
+        _isReverseGeocoding = false;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _isReverseGeocoding = false);
     }
+  }
+
+  String _normalizeHumanAddress(String? raw,
+      {required double lat, required double lng}) {
+    final s = (raw ?? '').trim();
+    if (s.isEmpty) {
+      return 'Selected location (${lat.toStringAsFixed(5)}, ${lng.toStringAsFixed(5)})';
+    }
+
+    // لو النص كله أرقام/رموز أو شكل إحداثيات/plus code
+    final looksNumeric = RegExp(r'^[0-9\.\-\+\s,]+$').hasMatch(s);
+    final looksPlusCode =
+        RegExp(r'^[23456789CFGHJMPQRVWX\+\s]+$').hasMatch(s) && s.contains('+');
+
+    if (looksNumeric || looksPlusCode) {
+      return 'Selected location (${lat.toStringAsFixed(5)}, ${lng.toStringAsFixed(5)})';
+    }
+    final parts = s.split(',');
+    return parts.first.trim().isNotEmpty ? parts.first.trim() : s;
   }
 
   void _onSearchChanged(String query) {
     _searchDebounce?.cancel();
     _searchDebounce = Timer(const Duration(milliseconds: 400), () async {
       if (query.isEmpty) {
-        setState(() {
-          _suggestions = [];
-        });
+        setState(() => _suggestions = []);
         return;
       }
 
@@ -314,13 +364,16 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
     });
   }
 
-  void _onSuggestionSelected(AddressSuggestion suggestion) {
+  Future<void> _onSuggestionSelected(AddressSuggestion suggestion) async {
     _addressController.text = suggestion.description;
     selectedMapLat = suggestion.lat;
     selectedMapLng = suggestion.lng;
+
     setState(() => _suggestions = []);
-    _flyToLocation(lat: suggestion.lat, lng: suggestion.lng);
-    _placeMarkerAndGeocode(lat: suggestion.lat, lng: suggestion.lng);
+
+    await _flyToLocation(lat: suggestion.lat, lng: suggestion.lng);
+    await _placeMarkerAndGeocode(lat: suggestion.lat, lng: suggestion.lng);
+
     _searchFocusNode.unfocus();
   }
 
@@ -382,6 +435,7 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
     _searchDebounce?.cancel();
     _addressController.dispose();
     _searchFocusNode.dispose();
+    _pointManager?.deleteAll(); // cleanup
     super.dispose();
   }
 
@@ -396,105 +450,99 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
         backgroundColor: Colors.white,
         centerTitle: true,
         title: Text(
-            widget.checkStatus == true
-                ? "Pickup Location".translate(context)
-                : "Drop-off Location".translate(context),
-            style: headingBlack(context)
-                .copyWith(fontSize: 18, color: blackColor)),
+          widget.checkStatus == true
+              ? "Pickup Location".translate(context)
+              : "Drop-off Location".translate(context),
+          style:
+              headingBlack(context).copyWith(fontSize: 18, color: blackColor),
+        ),
         leadingWidth: 80,
         leading: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: InkWell(
             onTap: () => Navigator.of(context).pop(),
             child: Container(
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
-                    color: notifires.getbgcolor,
-                    border: Border.all(color: notifires.getGrey3whiteColor)),
-                child: Icon(Icons.arrow_back,
-                    size: 20, color: notifires.getwhiteblackColor)),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(10),
+                color: notifires.getbgcolor,
+                border: Border.all(color: notifires.getGrey3whiteColor),
+              ),
+              child: Icon(Icons.arrow_back,
+                  size: 20, color: notifires.getwhiteblackColor),
+            ),
           ),
         ),
         bottom: PreferredSize(
-            preferredSize: const Size(double.infinity, 60),
-            child: Column(
-              children: [
-                const SizedBox(height: 10),
-                Padding(
-                  padding:
-                      const EdgeInsets.only(bottom: 10, left: 20, right: 20),
-                  child: SizedBox(
-                    width: double.maxFinite,
-                    height: 60,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: whiteColor,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: grey4),
-                      ),
-                      child: TextField(
-                        controller: _addressController,
-                        focusNode: _searchFocusNode,
-                        style: regularBlack(context).copyWith(fontSize: 14),
-                        onChanged: _onSearchChanged,
-                        decoration: InputDecoration(
-                          prefixIcon: Icon(
-                            Icons.location_on_outlined,
-                            color: blackColor,
-                          ),
-                          suffixIcon: _isReverseGeocoding
-                              ? const Padding(
-                                  padding: EdgeInsets.all(16),
-                                  child: SizedBox(
-                                    width: 14,
-                                    height: 14,
-                                    child: CircularProgressIndicator(
-                                        strokeWidth: 2),
-                                  ),
-                                )
-                              : _addressController.text.isNotEmpty
-                                  ? IconButton(
-                                      icon: Icon(Icons.clear,
-                                          color: blackColor, size: 18),
-                                      onPressed: () {
-                                        _addressController.clear();
-                                        setState(() {
-                                          _suggestions = [];
-                                        });
-                                      },
-                                    )
-                                  : null,
-                          hintStyle:
-                              regular3(context).copyWith(color: blackColor),
-                          hintText: "Search Address".translate(context),
-                          border: InputBorder.none,
-                          contentPadding:
-                              const EdgeInsets.symmetric(vertical: 16),
-                        ),
+          preferredSize: const Size(double.infinity, 60),
+          child: Column(
+            children: [
+              const SizedBox(height: 10),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10, left: 20, right: 20),
+                child: SizedBox(
+                  width: double.maxFinite,
+                  height: 60,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: whiteColor,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: grey4),
+                    ),
+                    child: TextField(
+                      controller: _addressController,
+                      focusNode: _searchFocusNode,
+                      style: regularBlack(context).copyWith(fontSize: 14),
+                      onChanged: _onSearchChanged,
+                      decoration: InputDecoration(
+                        prefixIcon:
+                            Icon(Icons.location_on_outlined, color: blackColor),
+                        suffixIcon: _isReverseGeocoding
+                            ? const Padding(
+                                padding: EdgeInsets.all(16),
+                                child: SizedBox(
+                                  width: 14,
+                                  height: 14,
+                                  child:
+                                      CircularProgressIndicator(strokeWidth: 2),
+                                ),
+                              )
+                            : _addressController.text.isNotEmpty
+                                ? IconButton(
+                                    icon: Icon(Icons.clear,
+                                        color: blackColor, size: 18),
+                                    onPressed: () {
+                                      _addressController.clear();
+                                      setState(() => _suggestions = []);
+                                    },
+                                  )
+                                : null,
+                        hintStyle:
+                            regular3(context).copyWith(color: blackColor),
+                        hintText: "Search Address".translate(context),
+                        border: InputBorder.none,
+                        contentPadding:
+                            const EdgeInsets.symmetric(vertical: 16),
                       ),
                     ),
                   ),
                 ),
-              ],
-            )),
+              ),
+            ],
+          ),
+        ),
       ),
       body: Stack(
         children: [
-          // Map widget
           if (!_isLoadingLocation)
-            GoogleMap(
-              initialCameraPosition: CameraPosition(
-                target: LatLng(selectedMapLat, selectedMapLng),
+            mb.MapWidget(
+              onMapCreated: _onMapCreated,
+              onTapListener: _onMapTap,
+              cameraOptions: mb.CameraOptions(
+                center: mb.Point(
+                    coordinates: mb.Position(selectedMapLng, selectedMapLat)),
                 zoom: 15,
               ),
-              onMapCreated: _onMapCreated,
-              onTap: _onMapTap,
-              markers: _markers,
-              myLocationEnabled: true,
-              myLocationButtonEnabled: false,
-              zoomControlsEnabled: false,
-              mapToolbarEnabled: false,
             )
           else
             Center(
@@ -503,10 +551,8 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
                 children: [
                   const CircularProgressIndicator(),
                   const SizedBox(height: 16),
-                  Text(
-                    "Detecting your location...".translate(context),
-                    style: regular2(context),
-                  ),
+                  Text("Detecting your location...".translate(context),
+                      style: regular2(context)),
                 ],
               ),
             ),
@@ -543,10 +589,8 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
                               Icon(Icons.location_on, color: blackColor),
                               const SizedBox(width: 7),
                               Expanded(
-                                child: Text(
-                                  suggestion.description,
-                                  style: regular2(context),
-                                ),
+                                child: Text(suggestion.description,
+                                    style: regular2(context)),
                               ),
                             ],
                           ),
@@ -563,26 +607,18 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
             Positioned(
               top: 40,
               right: 16,
-              child: zoomButton(
-                icon: Icons.zoom_out,
-                onPressed: _zoomOut,
-              ),
+              child: zoomButton(icon: Icons.zoom_out, onPressed: _zoomOut),
             ),
             Positioned(
               top: 90,
               right: 16,
-              child: zoomButton(
-                icon: Icons.zoom_in,
-                onPressed: _zoomIn,
-              ),
+              child: zoomButton(icon: Icons.zoom_in, onPressed: _zoomIn),
             ),
             Positioned(
               top: 140,
               right: 16,
               child: zoomButton(
-                icon: Icons.my_location,
-                onPressed: _goToMyLocation,
-              ),
+                  icon: Icons.my_location, onPressed: _goToMyLocation),
             ),
           ],
 
@@ -614,10 +650,8 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              "Tap on the map or search for an address".translate(context),
-              style: heading3Grey1(context),
-            ),
+            Text("Tap on the map or search for an address".translate(context),
+                style: heading3Grey1(context)),
             const SizedBox(height: 10),
             CustomsButtons(
               text: "Set Address",

@@ -6,7 +6,6 @@ import 'package:riden_user_app/injection_container.dart';
 import 'package:riden_user_app/Core/Extensions/workspace.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:riden_user_app/Core/Storage/storage_service.dart';
 import 'package:riden_user_app/Core/Utils/translate.dart';
@@ -33,6 +32,7 @@ import '../widgets/driver_info_card.dart';
 import '../widgets/ride_booking_details.dart';
 import '../widgets/ride_vehicle_details.dart';
 import '../widgets/cancel_ride_bottom_sheet.dart';
+import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart' as mb;
 
 class SendRideRequestScreen extends StatefulWidget {
   final Map<String, dynamic> selectedVehicleData;
@@ -693,7 +693,7 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
     startAutoDistanceTimerForDropOff();
   }
 
-  GoogleMapController? mapController;
+mb.MapboxMap? _mapboxMap;
 
   ///fro live tracking
 
@@ -781,37 +781,42 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
       },
     );
   }
+Widget _buildMapSection() {
+  final rideState = context.read<BookRideRealTimeDataBaseCubit>().state;
 
-  Widget _buildMapSection() {
-    final rideState = context.read<BookRideRealTimeDataBaseCubit>().state;
+  // Safely parse latitude and longitude
+  final double latitude =
+      double.tryParse(rideState.pickupAddressLatitude) ?? 28.6139;
+  final double longitude =
+      double.tryParse(rideState.pickupAddressLongitude) ?? 77.2090;
 
-    // Safely parse latitude and longitude
-    final double latitude = double.tryParse(rideState.pickupAddressLatitude) ??
-        28.6139; // default Delhi
-    final double longitude =
-        double.tryParse(rideState.pickupAddressLongitude) ?? 77.2090;
-    return Positioned(
-      bottom: 300,
-      left: 0,
-      right: 0,
-      top: 0,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          PersistentGoogleMap(
-            initialPosition: [latitude, longitude],
-            markers: const {},
-            polylines: const {},
-            myLocationEnabled: false,
-            onMapCreated: (GoogleMapController controller) {
-              mapController = controller;
-            },
+  return Positioned(
+    bottom: 300,
+    left: 0,
+    right: 0,
+    top: 0,
+    child: Stack(
+      alignment: Alignment.center,
+      children: [
+        mb.MapWidget(
+          onMapCreated: (mb.MapboxMap map) async {
+            _mapboxMap = map;
+            await _mapboxMap!.location.updateSettings(
+              mb.LocationComponentSettings(enabled: false),
+            );
+          },
+          cameraOptions: mb.CameraOptions(
+            center: mb.Point(coordinates: mb.Position(longitude, latitude)),
+            zoom: 15,
           ),
-          if (otp.isEmpty) const PulsingCircle(),
-        ],
-      ),
-    );
-  }
+        ),
+
+        if (otp.isEmpty) const PulsingCircle(),
+      ],
+    ),
+  );
+}
+
 
   Widget _buildDraggableSheet(BuildContext context) {
     return DraggableScrollableSheet(

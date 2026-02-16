@@ -2,10 +2,10 @@ import 'package:riden_user_app/Core/Services/google_maps_service.dart';
 
 /// Wraps GoogleMapsService calls for the home feature data layer.
 class HomeRemoteDataSource {
-  final GoogleMapsService _mapsService;
+  final MapboxService _mapsService;
 
-  HomeRemoteDataSource({GoogleMapsService? mapsService})
-      : _mapsService = mapsService ?? GoogleMapsService();
+  HomeRemoteDataSource({MapboxService? mapsService})
+      : _mapsService = mapsService ?? MapboxService();
 
   Future<Map<String, dynamic>> getRouteDirections({
     required double originLat,

@@ -1,7 +1,8 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart' as mb;
+
 import 'package:riden_user_app/Core/Models/map_data.dart';
 import 'package:riden_user_app/Features/Home/Presentation/Cubit/get_nearby_drivers_cubit.dart';
 import 'package:riden_user_app/Features/Map/Presentation/Cubit/set_marker_cubit.dart';
@@ -11,7 +12,9 @@ class PersistentGoogleMap extends StatefulWidget {
   final Set<MapMarkerData> markers;
   final Set<MapPolylineData> polylines;
   final bool myLocationEnabled;
-  final Function(GoogleMapController) onMapCreated;
+
+  /// NOTE: changed type from GoogleMapController -> MapboxMap
+  final Function(mb.MapboxMap) onMapCreated;
 
   const PersistentGoogleMap({
     super.key,
@@ -27,9 +30,11 @@ class PersistentGoogleMap extends StatefulWidget {
 }
 
 class PersistentGoogleMapState extends State<PersistentGoogleMap> {
-  GoogleMapController? _mapController;
-  Set<Marker> _googleMarkers = {};
-  Set<Polyline> _googlePolylines = {};
+  mb.MapboxMap? _mapboxMap;
+
+  mb.PointAnnotationManager? _pointManager;
+  mb.PolylineAnnotationManager? _polylineManager;
+
   Set<MapMarkerData> _currentMarkers = {};
   Set<MapPolylineData> _currentPolylines = {};
 
@@ -40,10 +45,24 @@ class PersistentGoogleMapState extends State<PersistentGoogleMap> {
     _currentPolylines = widget.polylines;
   }
 
-  void _onMapCreated(GoogleMapController controller) {
-    _mapController = controller;
-    widget.onMapCreated(controller);
-    _syncAnnotations();
+  Future<void> _onMapCreated(mb.MapboxMap map) async {
+    _mapboxMap = map;
+    widget.onMapCreated(map);
+
+    // location puck (blue dot)
+    await _mapboxMap!.location.updateSettings(
+      mb.LocationComponentSettings(
+        enabled: widget.myLocationEnabled,
+        pulsingEnabled: widget.myLocationEnabled,
+      ),
+    );
+
+    _pointManager =
+        await _mapboxMap!.annotations.createPointAnnotationManager();
+    _polylineManager =
+        await _mapboxMap!.annotations.createPolylineAnnotationManager();
+
+    await _syncAnnotations();
   }
 
   Future<void> _syncAnnotations() async {
@@ -52,45 +71,52 @@ class PersistentGoogleMapState extends State<PersistentGoogleMap> {
   }
 
   Future<void> _syncMarkers(Set<MapMarkerData> markers) async {
-    final Set<Marker> newMarkers = {};
+    if (_pointManager == null) return;
+
+    await _pointManager!.deleteAll();
+
     for (final marker in markers) {
-      BitmapDescriptor icon = BitmapDescriptor.defaultMarker;
+      final options = mb.PointAnnotationOptions(
+        geometry: mb.Point(
+          coordinates: mb.Position(marker.longitude, marker.latitude),
+        ),
+        iconSize: 1.0,
+      );
+
+      // If you have bytes => set as image (PNG bytes)
       if (marker.iconBytes != null) {
-        icon = BitmapDescriptor.bytes(marker.iconBytes!);
+        options.image = marker.iconBytes;
       }
-      newMarkers.add(Marker(
-        markerId: MarkerId(marker.id),
-        position: LatLng(marker.latitude, marker.longitude),
-        infoWindow: InfoWindow(title: marker.title),
-        icon: icon,
-      ));
-    }
-    if (mounted) {
-      setState(() => _googleMarkers = newMarkers);
+
+      await _pointManager!.create(options);
     }
   }
 
   Future<void> _syncPolylines(Set<MapPolylineData> polylines) async {
-    final Set<Polyline> newPolylines = {};
-    for (final polyline in polylines) {
-      if (polyline.points.isEmpty) continue;
-      final points = polyline.points
-          .map((p) => LatLng(p[0], p[1])) // [lat, lng]
+    if (_polylineManager == null) return;
+
+    await _polylineManager!.deleteAll();
+
+    for (final poly in polylines) {
+      if (poly.points.isEmpty) continue;
+
+      final coords = poly.points
+          .map((p) => mb.Position(p[1], p[0])) // [lat,lng] -> (lng,lat)
           .toList();
-      newPolylines.add(Polyline(
-        polylineId: PolylineId(polyline.id),
-        points: points,
-        color: polyline.color,
-        width: polyline.width,
-      ));
-    }
-    if (mounted) {
-      setState(() => _googlePolylines = newPolylines);
+
+      await _polylineManager!.create(
+        mb.PolylineAnnotationOptions(
+          geometry: mb.LineString(coordinates: coords),
+          lineColor: poly.color.value, // ARGB int
+          lineWidth: poly.width.toDouble(),
+        ),
+      );
     }
   }
 
-  void _fitBoundsToPolylines(Set<MapPolylineData> polylines) {
-    if (_mapController == null || polylines.isEmpty) return;
+  /// Fit camera to polyline bounds (best-effort; depends on Mapbox SDK support)
+  Future<void> _fitBoundsToPolylines(Set<MapPolylineData> polylines) async {
+    if (_mapboxMap == null || polylines.isEmpty) return;
 
     final allPoints = polylines.expand((p) => p.points).toList();
     if (allPoints.isEmpty) return;
@@ -107,14 +133,44 @@ class PersistentGoogleMapState extends State<PersistentGoogleMap> {
       maxLng = max(maxLng, p[1]);
     }
 
-    final bounds = LatLngBounds(
-      southwest: LatLng(minLat, minLng),
-      northeast: LatLng(maxLat, maxLng),
-    );
+    // Fallback: fly to center if cameraForCoordinateBounds is not available
+    final centerLat = (minLat + maxLat) / 2.0;
+    final centerLng = (minLng + maxLng) / 2.0;
 
-    _mapController!.animateCamera(
-      CameraUpdate.newLatLngBounds(bounds, 100),
-    );
+    try {
+      // Some SDK versions have CoordinateBounds + cameraForCoordinateBounds.
+      final bounds = mb.CoordinateBounds(
+        southwest: mb.Point(coordinates: mb.Position(minLng, minLat)),
+        northeast: mb.Point(coordinates: mb.Position(maxLng, maxLat)),
+        infiniteBounds: false,
+      );
+
+      // padding in screen pixels
+      final padding =
+          mb.MbxEdgeInsets(top: 100, left: 60, bottom: 420, right: 60);
+
+      final cam = await _mapboxMap!.cameraForCoordinateBounds(
+        bounds,
+        padding,
+        null, // bearing
+        null, // pitch
+        null, // reference coordinate
+        null, // max zoom
+      );
+
+      await _mapboxMap!.easeTo(
+        cam,
+        mb.MapAnimationOptions(duration: 600),
+      );
+    } catch (_) {
+      await _mapboxMap!.flyTo(
+        mb.CameraOptions(
+          center: mb.Point(coordinates: mb.Position(centerLng, centerLat)),
+          zoom: 13,
+        ),
+        mb.MapAnimationOptions(duration: 600),
+      );
+    }
   }
 
   @override
@@ -123,47 +179,50 @@ class PersistentGoogleMapState extends State<PersistentGoogleMap> {
       builder: (context, polylineState) {
         if (polylineState is GetPolylineUpdated) {
           _currentPolylines = polylineState.polylines ?? {};
+
           if (_currentPolylines.isNotEmpty) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              _syncPolylines(_currentPolylines);
-              _fitBoundsToPolylines(_currentPolylines);
+            WidgetsBinding.instance.addPostFrameCallback((_) async {
+              await _syncPolylines(_currentPolylines);
+              await _fitBoundsToPolylines(_currentPolylines);
             });
           }
+
           context.read<GetPolylineCubit>().resetPolylines();
         }
 
         return BlocBuilder<UserMarkerCubit, UserMarkerState>(
-            builder: (context, markerState) {
-          if (markerState is UserMarkerUpdated) {
-            _currentMarkers = markerState.markers;
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              _syncMarkers(_currentMarkers);
-            });
-          }
-          return GoogleMap(
-            initialCameraPosition: CameraPosition(
-              target: LatLng(
-                widget.initialPosition[0],
-                widget.initialPosition[1],
+          builder: (context, markerState) {
+            if (markerState is UserMarkerUpdated) {
+              _currentMarkers = markerState.markers;
+
+              WidgetsBinding.instance.addPostFrameCallback((_) async {
+                await _syncMarkers(_currentMarkers);
+              });
+            }
+
+            return mb.MapWidget(
+              onMapCreated: _onMapCreated,
+              cameraOptions: mb.CameraOptions(
+                center: mb.Point(
+                  coordinates: mb.Position(
+                    widget.initialPosition[1],
+                    widget.initialPosition[0],
+                  ),
+                ),
+                zoom: 15,
               ),
-              zoom: 15,
-            ),
-            onMapCreated: _onMapCreated,
-            markers: _googleMarkers,
-            polylines: _googlePolylines,
-            myLocationEnabled: widget.myLocationEnabled,
-            myLocationButtonEnabled: false,
-            zoomControlsEnabled: false,
-            mapToolbarEnabled: false,
-          );
-        });
+            );
+          },
+        );
       },
     );
   }
 
   @override
   void dispose() {
-    _mapController = null;
+    _pointManager?.deleteAll();
+    _polylineManager?.deleteAll();
+    _mapboxMap = null;
     super.dispose();
   }
 }

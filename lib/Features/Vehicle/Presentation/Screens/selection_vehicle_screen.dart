@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'dart:math';
 import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:riden_user_app/injection_container.dart';
 import 'package:riden_user_app/Features/Booking/Domain/Repositories/i_booking_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:riden_user_app/Core/Models/map_data.dart';
 import 'package:riden_user_app/Core/Utils/translate.dart';
 import 'package:riden_user_app/Features/Booking/Presentation/Cubit/book_ride_cubit.dart';
@@ -16,6 +16,8 @@ import 'package:riden_user_app/Core/Storage/storage_service.dart';
 import 'package:riden_user_app/Core/Utils/common_widget.dart';
 import 'package:riden_user_app/Config/Themes/app_colors.dart';
 import 'package:riden_user_app/Features/Booking/Presentation/Cubit/ride_request_cubit.dart';
+import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart' as mb;
+
 import '../Cubit/get_vehicle_category_cubit.dart';
 import '../widgets/vehicle_list_item.dart';
 import '../widgets/vehicle_location_card.dart';
@@ -35,7 +37,11 @@ class SelectionVehicleScreen extends StatefulWidget {
 }
 
 class _SelectionVehicleScreenState extends State<SelectionVehicleScreen> {
-  GoogleMapController? mapController;
+  mb.MapboxMap? _mapboxMap;
+
+  mb.PointAnnotationManager? _pointManager;
+  mb.PolylineAnnotationManager? _polylineManager;
+
   bool isLoadingOnMap = false;
   int selectedIdIndex = -1;
   double traveCharge = 0.0;
@@ -44,10 +50,12 @@ class _SelectionVehicleScreenState extends State<SelectionVehicleScreen> {
   Map<String, dynamic> selectedVehicleData = {};
 
   Set<MapPolylineData> _polylines = {};
-  Set<Marker> _googleMarkers = {};
-  Set<Polyline> _googlePolylines = {};
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   bool isRequestInProgress = false;
+
+  // markers bytes
+  Uint8List? _pickupIconBytes;
+  Uint8List? _dropoffIconBytes;
 
   @override
   void initState() {
@@ -55,66 +63,111 @@ class _SelectionVehicleScreenState extends State<SelectionVehicleScreen> {
     _polylines = widget.polylines;
     selectedIdIndex =
         context.read<VehicleDataUpdateCubit>().state.vehicleSelectedId;
-    _buildGooglePolylines();
-    _buildGoogleMarkers();
+
+    _loadMarkerBytes();
   }
 
-  Future<void> _buildGoogleMarkers() async {
-    final Uint8List markerIconDropOff =
-        await getBytesFromAsset("assets/images/dropmarker.png", 15);
-    Uint8List markerIconPickUp =
-        await getBytesFromAsset("assets/images/pickupmarker.png", 15);
+  Future<void> _loadMarkerBytes() async {
+    try {
+      _dropoffIconBytes =
+          await getBytesFromAsset("assets/images/dropmarker.png", 15);
+      _pickupIconBytes =
+          await getBytesFromAsset("assets/images/pickupmarker.png", 15);
+
+      // إذا الخريطة كانت جاهزة، ارسم فورًا
+      if (_mapboxMap != null) {
+        await _syncMapOverlays();
+      }
+    } catch (e) {
+      debugPrint("Failed to load marker bytes: $e");
+    }
+  }
+
+  Future<void> _onMapCreated(mb.MapboxMap map) async {
+    _mapboxMap = map;
+
+    // my location puck
+    await _mapboxMap!.location.updateSettings(
+      mb.LocationComponentSettings(
+        enabled: true,
+        pulsingEnabled: true,
+      ),
+    );
+
+    _pointManager =
+        await _mapboxMap!.annotations.createPointAnnotationManager();
+    _polylineManager =
+        await _mapboxMap!.annotations.createPolylineAnnotationManager();
+
+    await _syncMapOverlays();
+  }
+
+  Future<void> _syncMapOverlays() async {
+    if (_mapboxMap == null) return;
+
+    await _drawPolylines();
+    await _drawPickupDropoffMarkers();
+    await _fitMapToBounds();
+  }
+
+  Future<void> _drawPickupDropoffMarkers() async {
+    if (_pointManager == null) return;
+
+    await _pointManager!.deleteAll();
 
     final bookRideState = context.read<BookRideRealTimeDataBaseCubit>().state;
+
     final pickupLat = double.parse(bookRideState.pickupAddressLatitude);
     final pickupLng = double.parse(bookRideState.pickupAddressLongitude);
     final dropLat = double.parse(bookRideState.dropoffAddressLatitude);
     final dropLng = double.parse(bookRideState.dropoffAddressLongitude);
 
-    if (mounted) {
-      setState(() {
-        _googleMarkers = {
-          Marker(
-            markerId: const MarkerId('pickup'),
-            position: LatLng(pickupLat, pickupLng),
-            infoWindow: const InfoWindow(title: 'Pickup Location'),
-            icon: BitmapDescriptor.bytes(markerIconPickUp),
-          ),
-          Marker(
-            markerId: const MarkerId('dropoff'),
-            position: LatLng(dropLat, dropLng),
-            infoWindow: const InfoWindow(title: 'Dropoff Location'),
-            icon: BitmapDescriptor.bytes(markerIconDropOff),
-          ),
-        };
-      });
+    // Pickup
+    await _pointManager!.create(
+      mb.PointAnnotationOptions(
+        geometry: mb.Point(coordinates: mb.Position(pickupLng, pickupLat)),
+        image: _pickupIconBytes,
+        iconSize: 1.0,
+      ),
+    );
+
+    // Dropoff
+    await _pointManager!.create(
+      mb.PointAnnotationOptions(
+        geometry: mb.Point(coordinates: mb.Position(dropLng, dropLat)),
+        image: _dropoffIconBytes,
+        iconSize: 1.0,
+      ),
+    );
+  }
+
+  Future<void> _drawPolylines() async {
+    if (_polylineManager == null) return;
+
+    await _polylineManager!.deleteAll();
+
+    for (final poly in _polylines) {
+      if (poly.points.isEmpty) continue;
+
+      final coords = poly.points
+          .map((p) => mb.Position(p[1], p[0])) // [lat,lng] -> (lng,lat)
+          .toList();
+
+      await _polylineManager!.create(
+        mb.PolylineAnnotationOptions(
+          geometry: mb.LineString(coordinates: coords),
+          lineColor: poly.color.value, // ARGB int
+          lineWidth: poly.width.toDouble(),
+        ),
+      );
     }
   }
 
-  void _buildGooglePolylines() {
-    final Set<Polyline> polylines = {};
-    for (final polyline in _polylines) {
-      if (polyline.points.isEmpty) continue;
-      final points = polyline.points.map((p) => LatLng(p[0], p[1])).toList();
-      polylines.add(Polyline(
-        polylineId: PolylineId(polyline.id),
-        points: points,
-        color: polyline.color,
-        width: polyline.width,
-      ));
-    }
-    _googlePolylines = polylines;
-  }
-
-  void _onMapCreated(GoogleMapController controller) {
-    mapController = controller;
-    _fitMapToBounds();
-  }
-
-  void _fitMapToBounds() {
-    if (mapController == null) return;
+  Future<void> _fitMapToBounds() async {
+    if (_mapboxMap == null) return;
 
     final allPoints = _polylines.expand((p) => p.points).toList();
+
     final bookRideState = context.read<BookRideRealTimeDataBaseCubit>().state;
     allPoints.add([
       double.parse(bookRideState.pickupAddressLatitude),
@@ -139,19 +192,57 @@ class _SelectionVehicleScreenState extends State<SelectionVehicleScreen> {
       maxLng = max(maxLng, p[1]);
     }
 
-    final bounds = LatLngBounds(
-      southwest: LatLng(minLat, minLng),
-      northeast: LatLng(maxLat, maxLng),
+    final bounds = mb.CoordinateBounds(
+      southwest: mb.Point(coordinates: mb.Position(minLng, minLat)),
+      northeast: mb.Point(coordinates: mb.Position(maxLng, maxLat)),
+      infiniteBounds: false,
     );
 
-    mapController!.animateCamera(
-      CameraUpdate.newLatLngBounds(bounds, 80),
+    final padding = mb.MbxEdgeInsets(
+      top: 140,
+      left: 60,
+      // bottom كبير لأن عندك DraggableSheet يغطي نصف الشاشة تقريبًا
+      bottom: 420,
+      right: 60,
     );
+
+    try {
+      // ✅ mapbox 2.18 requires 6 params
+      final cam = await _mapboxMap!.cameraForCoordinateBounds(
+        bounds,
+        padding,
+        null, // bearing
+        null, // pitch
+        null, // reference
+        null, // maxZoom
+      );
+
+      await _mapboxMap!.easeTo(
+        cam,
+        mb.MapAnimationOptions(duration: 600),
+      );
+    } catch (e) {
+      debugPrint("cameraForCoordinateBounds failed: $e");
+
+      // fallback: fly to center
+      final centerLat = (minLat + maxLat) / 2.0;
+      final centerLng = (minLng + maxLng) / 2.0;
+
+      await _mapboxMap!.flyTo(
+        mb.CameraOptions(
+          center: mb.Point(coordinates: mb.Position(centerLng, centerLat)),
+          zoom: 12,
+        ),
+        mb.MapAnimationOptions(duration: 600),
+      );
+    }
   }
 
   @override
   void dispose() {
-    mapController = null;
+    _pointManager?.deleteAll();
+    _polylineManager?.deleteAll();
+    _mapboxMap = null;
     super.dispose();
   }
 
@@ -172,18 +263,14 @@ class _SelectionVehicleScreenState extends State<SelectionVehicleScreen> {
               height: MediaQuery.of(context).size.height / 1.6,
               child: Stack(
                 children: [
-                  GoogleMap(
-                    initialCameraPosition: CameraPosition(
-                      target: LatLng(pickupLat, pickupLng),
+                  mb.MapWidget(
+                    onMapCreated: _onMapCreated,
+                    cameraOptions: mb.CameraOptions(
+                      center: mb.Point(
+                        coordinates: mb.Position(pickupLng, pickupLat),
+                      ),
                       zoom: 12,
                     ),
-                    onMapCreated: _onMapCreated,
-                    markers: _googleMarkers,
-                    polylines: _googlePolylines,
-                    myLocationEnabled: true,
-                    myLocationButtonEnabled: false,
-                    zoomControlsEnabled: false,
-                    mapToolbarEnabled: false,
                   ),
                   Positioned(
                     top: 60,
@@ -361,7 +448,8 @@ class _SelectionVehicleScreenState extends State<SelectionVehicleScreen> {
                       ));
                     },
                   ),
-                ))
+                ),
+              )
             : null,
       ),
     );

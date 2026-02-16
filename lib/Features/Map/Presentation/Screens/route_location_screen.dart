@@ -99,7 +99,9 @@ class _UserSearchLocationState extends State<UserSearchLocation> {
           dropoffAddressLongitude: state.longitude.toString(),
         );
         focusNode2.unfocus();
-        _proceedToNearbyDrivers();
+
+        // ✅ رجّعي الزر يظهر بعد ما صار عندك Lat/Lng
+        setState(() => showButton = true);
       }
 
       context.read<GetSuggestionAddressCubit>().removeAddress();
@@ -329,57 +331,75 @@ class _UserSearchLocationState extends State<UserSearchLocation> {
             ? state.suggestions ?? []
             : [];
 
-        if (suggestions.isEmpty) {
-          return _buildNearbyDriverButton();
-        }
-
         return Expanded(
-          child: ListView.builder(
-            padding: EdgeInsets.zero,
-            itemCount: suggestions.length,
-            itemBuilder: (_, index) {
-              final suggestion = suggestions[index];
-              final address = suggestion.description;
-              return ListTile(
-                leading: ClipOval(
-                  child: Container(
-                      height: 40,
-                      width: 40,
-                      color: themeColor,
-                      child: const Icon(
-                        Icons.location_on_outlined,
-                        color: Colors.black,
-                        size: 20,
-                      )),
-                ),
-                title: RichText(
-                  text: TextSpan(
-                    children: _formatSuggestion(address),
-                    style: regular(context)
-                        .copyWith(color: notifires.getGrey1whiteColor),
+          child: Column(
+            children: [
+              Expanded(
+                child: suggestions.isEmpty
+                    ? _buildNearbyDriverButton() // ممكن ترجع Widget بدون Expanded داخلي
+                    : ListView.builder(
+                        padding: EdgeInsets.zero,
+                        itemCount: suggestions.length,
+                        itemBuilder: (_, index) {
+                          final suggestion = suggestions[index];
+                          final address = suggestion.description;
+                          return ListTile(
+                            title: Text(address),
+                            onTap: () {
+                              // ✅ لا تخفي الزر
+                              setState(() => showButton = false); // اختياري
+                              final selectedCubit =
+                                  context.read<SelectedAddressCubit>();
+                              final isPickup =
+                                  selectedCubit.state.isCheckedSelectedPickup;
+
+                              if (isPickup) {
+                                selectedCubit.pickupAddressController.text =
+                                    address;
+                              } else {
+                                selectedCubit.dropOffAddressController.text =
+                                    address;
+                              }
+
+                              context
+                                  .read<GetSuggestionAddressCubit>()
+                                  .removeAddress();
+                              context
+                                  .read<GetCordinatesCubit>()
+                                  .getCoordinates(address: address);
+                              setState(() {});
+                            },
+                          );
+                        },
+                      ),
+              ),
+
+              // ✅ زر ثابت تحت القائمة
+              if (context
+                      .read<SelectedAddressCubit>()
+                      .dropOffAddressController
+                      .text
+                      .isNotEmpty &&
+                  context
+                      .read<BookRideRealTimeDataBaseCubit>()
+                      .state
+                      .dropoffAddressLatitude
+                      .isNotEmpty &&
+                  context
+                      .read<BookRideRealTimeDataBaseCubit>()
+                      .state
+                      .dropoffAddressLongitude
+                      .isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: CustomsButtons(
+                    text: "Find nearby drivers".translate(context),
+                    textColor: blackColor,
+                    backgroundColor: themeColor,
+                    onPressed: _proceedToNearbyDrivers,
                   ),
                 ),
-                onTap: () {
-                  showButton = false;
-                  final selectedCubit = context.read<SelectedAddressCubit>();
-                  final isPickup = selectedCubit.state.isCheckedSelectedPickup;
-
-                  if (isPickup) {
-                    selectedCubit.pickupAddressController.text = address;
-                  } else {
-                    selectedCubit.dropOffAddressController.text = address;
-                  }
-
-                  context.read<GetSuggestionAddressCubit>().removeAddress();
-                  context
-                      .read<GetCordinatesCubit>()
-                      .getCoordinates(address: address);
-
-                  // Refresh UI
-                  setState(() {});
-                },
-              );
-            },
+            ],
           ),
         );
       },
