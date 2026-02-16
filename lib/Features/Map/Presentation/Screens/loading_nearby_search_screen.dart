@@ -65,10 +65,8 @@ class _LoadingNearbySearchScreenState extends State<LoadingNearbySearchScreen> {
           pickupLng == null ||
           dropoffLat == null ||
           dropoffLng == null ||
-          pickupLat == 0.0 ||
-          pickupLng == 0.0 ||
-          dropoffLat == 0.0 ||
-          dropoffLng == 0.0) {
+          (pickupLat == 0.0 && pickupLng == 0.0) ||
+          (dropoffLat == 0.0 && dropoffLng == 0.0)) {
         setState(() {
           _errorMessage = 'Invalid coordinates provided';
         });

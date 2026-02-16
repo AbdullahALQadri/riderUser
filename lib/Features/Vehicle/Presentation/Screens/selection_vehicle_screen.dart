@@ -430,7 +430,9 @@ class _SelectionVehicleScreenState extends State<SelectionVehicleScreen> {
                     backgroundColor:
                         isRequestInProgress ? Colors.grey : themeColor,
                     onPressed: () {
-                      if (selectedIdIndex == -1) {
+                      if (selectedIdIndex == -1 ||
+                          setIndex < 0 ||
+                          setIndex >= widget.fareList.length) {
                         showErrorToastMessage(
                             "Please select a vehicle type.".translate(context));
                         return;

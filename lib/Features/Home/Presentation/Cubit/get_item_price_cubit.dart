@@ -157,7 +157,7 @@ class GetDistanceRouteCubit extends Cubit<GetDistanceRouteState> {
         int originalMinutes = 0;
         final durationParts = duration.split(" ");
         for (int j = 0; j < durationParts.length; j++) {
-          if (durationParts[j].contains("min")) {
+          if (durationParts[j].contains("min") && j > 0) {
             originalMinutes = int.tryParse(durationParts[j - 1]) ?? 0;
             break;
           }

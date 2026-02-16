@@ -110,14 +110,34 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
   }
 
   Future<void> getNearByDrivers() async {
-    final stateData = context.read<BookRideRealTimeDataBaseCubit>().state;
-    await context.read<DriverNearByCubit>().getNearbyDrivers(
-        checkRestart: false,
-        pickupLat: double.parse(stateData.pickupAddressLatitude),
-        pickupLng: double.parse(stateData.pickupAddressLongitude),
-        vehicleTypeId: widget.selectedVehicleData["id"].toString(),
-        distance: double.parse(
-            context.read<LocationAccuracyThresholdCubit>().state.value ?? "3"));
+    try {
+      final stateData = context.read<BookRideRealTimeDataBaseCubit>().state;
+      final pickupLat =
+          double.tryParse(stateData.pickupAddressLatitude) ?? 0.0;
+      final pickupLng =
+          double.tryParse(stateData.pickupAddressLongitude) ?? 0.0;
+      final vehicleTypeId =
+          widget.selectedVehicleData["id"]?.toString() ?? "";
+      final searchDistance = double.tryParse(
+              context.read<LocationAccuracyThresholdCubit>().state.value ??
+                  "3") ??
+          3.0;
+
+      if (pickupLat == 0.0 && pickupLng == 0.0) {
+        showErrorToastMessage("Invalid pickup location. Please go back and try again.");
+        return;
+      }
+
+      await context.read<DriverNearByCubit>().getNearbyDrivers(
+          checkRestart: false,
+          pickupLat: pickupLat,
+          pickupLng: pickupLng,
+          vehicleTypeId: vehicleTypeId,
+          distance: searchDistance);
+    } catch (e) {
+      debugPrint("Error fetching nearby drivers: $e");
+      showErrorToastMessage("Failed to search for nearby drivers.");
+    }
   }
 
   bool isInilize = false;
@@ -138,29 +158,38 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
       await context.read<RideRequestCubit>().createDriverData(
           rideId: rideId,
           checkRestart: checkRestart,
-          durationForSearch: int.parse(
-              context.read<DriverSearchIntervalCubit>().state.value ?? "60"),
-          routeDistance: widget.selectedVehicleData["distance"].toString(),
+          durationForSearch: int.tryParse(
+                  context.read<DriverSearchIntervalCubit>().state.value ??
+                      "60") ??
+              60,
+          routeDistance:
+              (widget.selectedVehicleData["distance"] ?? "0").toString(),
           context: context,
           nearbyDrivers: nearbyDrivers,
           userId: stateData.userId.toString(),
           userName: stateData.userName,
-          pickupLat: double.parse(stateData.pickupAddressLatitude),
-          pickupLng: double.parse(stateData.pickupAddressLongitude),
+          pickupLat:
+              double.tryParse(stateData.pickupAddressLatitude) ?? 0.0,
+          pickupLng:
+              double.tryParse(stateData.pickupAddressLongitude) ?? 0.0,
           pickupAddress: stateData.pickupAddress,
-          dropoffLat: double.parse(stateData.dropoffAddressLatitude),
-          dropoffLng: double.parse(stateData.dropoffAddressLongitude),
-          userPhoneNumber: loginModel!.data!.phone!,
+          dropoffLat:
+              double.tryParse(stateData.dropoffAddressLatitude) ?? 0.0,
+          dropoffLng:
+              double.tryParse(stateData.dropoffAddressLongitude) ?? 0.0,
+          userPhoneNumber: loginModel?.data?.phone ?? "",
           dropoffAddress: stateData.dropoffAddress,
-          travelCharges: widget.selectedVehicleData["fare"].toString(),
+          travelCharges:
+              (widget.selectedVehicleData["fare"] ?? "0").toString(),
           routeStatus: "pending",
           userImageUrl: myImage,
-          totalTime: widget.selectedVehicleData["duration"].toString());
+          totalTime:
+              (widget.selectedVehicleData["duration"] ?? "0").toString());
       setState(() {
-        pickLat = double.parse(stateData.pickupAddressLatitude);
-        pickLng = double.parse(stateData.pickupAddressLongitude);
-        dropLat = double.parse(stateData.dropoffAddressLatitude);
-        dropLng = double.parse(stateData.dropoffAddressLongitude);
+        pickLat = double.tryParse(stateData.pickupAddressLatitude) ?? 0.0;
+        pickLng = double.tryParse(stateData.pickupAddressLongitude) ?? 0.0;
+        dropLat = double.tryParse(stateData.dropoffAddressLatitude) ?? 0.0;
+        dropLng = double.tryParse(stateData.dropoffAddressLongitude) ?? 0.0;
         driverLat = stateData.acceptedDriverLat;
         driverLng = stateData.acceptedDriverLng;
       });
@@ -173,10 +202,10 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
   void setAllLatLang() {
     final stateData = context.read<BookRideRealTimeDataBaseCubit>().state;
     setState(() {
-      pickLat = double.parse(stateData.pickupAddressLatitude);
-      pickLng = double.parse(stateData.pickupAddressLongitude);
-      dropLat = double.parse(stateData.dropoffAddressLatitude);
-      dropLng = double.parse(stateData.dropoffAddressLongitude);
+      pickLat = double.tryParse(stateData.pickupAddressLatitude) ?? 0.0;
+      pickLng = double.tryParse(stateData.pickupAddressLongitude) ?? 0.0;
+      dropLat = double.tryParse(stateData.dropoffAddressLatitude) ?? 0.0;
+      dropLng = double.tryParse(stateData.dropoffAddressLongitude) ?? 0.0;
       driverLat = context.read<RideRequestCubit>().state.acceptedDriverLat;
       driverLng = context.read<RideRequestCubit>().state.acceptedDriverLng;
     });
@@ -299,22 +328,25 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
     _distanceTimer?.cancel();
     _distanceTimer = Timer.periodic(
         Duration(
-            seconds: int.parse(
-                context.read<MinimumHitsTimeToUpdateTime>().state.value ??
-                    "60")), (timer) {
+            seconds: int.tryParse(
+                    context.read<MinimumHitsTimeToUpdateTime>().state.value ??
+                        "60") ??
+                60), (timer) {
       if (rideStatus == "ongoing") {
         stopAutoDistanceTimer();
         return;
       }
       _fetchDistanceAndTime(
-          fromLat: double.parse(context
-              .read<BookRideRealTimeDataBaseCubit>()
-              .state
-              .pickupAddressLatitude),
-          fromLng: double.parse(context
-              .read<BookRideRealTimeDataBaseCubit>()
-              .state
-              .pickupAddressLongitude),
+          fromLat: double.tryParse(context
+                  .read<BookRideRealTimeDataBaseCubit>()
+                  .state
+                  .pickupAddressLatitude) ??
+              0.0,
+          fromLng: double.tryParse(context
+                  .read<BookRideRealTimeDataBaseCubit>()
+                  .state
+                  .pickupAddressLongitude) ??
+              0.0,
           toLat: updatedDriverLat,
           toLng: updatedDriverLng,
           beforePickUp: true);
@@ -327,9 +359,10 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
     _distanceTimer?.cancel();
     _distanceTimer = Timer.periodic(
         Duration(
-            seconds: int.parse(
-                context.read<MinimumHitsTimeToUpdateTime>().state.value ??
-                    "60")), (timer) {
+            seconds: int.tryParse(
+                    context.read<MinimumHitsTimeToUpdateTime>().state.value ??
+                        "60") ??
+                60), (timer) {
       if (rideStatus == "complete") {
         stopAutoDistanceTimer();
         return;
@@ -337,14 +370,16 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
       _fetchDistanceAndTime(
           fromLat: updatedDriverLat,
           fromLng: updatedDriverLng,
-          toLat: double.parse(context
-              .read<BookRideRealTimeDataBaseCubit>()
-              .state
-              .dropoffAddressLatitude),
-          toLng: double.parse(context
-              .read<BookRideRealTimeDataBaseCubit>()
-              .state
-              .dropoffAddressLongitude),
+          toLat: double.tryParse(context
+                  .read<BookRideRealTimeDataBaseCubit>()
+                  .state
+                  .dropoffAddressLatitude) ??
+              0.0,
+          toLng: double.tryParse(context
+                  .read<BookRideRealTimeDataBaseCubit>()
+                  .state
+                  .dropoffAddressLongitude) ??
+              0.0,
           beforePickUp: false);
 
       setState(() {});
@@ -454,7 +489,7 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
                           builder: (_) => RiderPaymentScreen(
                             bookingId: bookingId,
                             rideId: rideId,
-                            fare: widget.selectedVehicleData["fare"] ?? 00,
+                            fare: widget.selectedVehicleData["fare"] ?? "0",
                             paymentUrl: paymentUrl,
                           ),
                         ),
@@ -464,10 +499,18 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
                   BlocListener<DriverNearByCubit, DriverNearByState>(
                       listener: (context, state) {
                     if (state is DriverUpdated) {
-                      if (state.nearbyDrivers!.isEmpty) {
+                      if (state.nearbyDrivers == null ||
+                          state.nearbyDrivers!.isEmpty) {
+                        showErrorToastMessage(
+                            "No drivers available nearby. Retrying...");
                         context
                             .read<DriverNearByCubit>()
                             .resetNearByDriverState();
+                        Future.delayed(const Duration(seconds: 5), () {
+                          if (mounted && otp.isEmpty) {
+                            getNearByDrivers();
+                          }
+                        });
                         return;
                       }
 
@@ -475,14 +518,25 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
                           nearbyDrivers: state.nearbyDrivers);
                       _initializeRideRequest(
                           nearbyDrivers: state.nearbyDrivers!,
-                          checkRestart: state.checkRestart!);
+                          checkRestart: state.checkRestart ?? false);
 
                       context
                           .read<DriverNearByCubit>()
                           .resetNearByDriverState();
                     }
 
-                    if (state is DriverError) {}
+                    if (state is DriverError) {
+                      showErrorToastMessage(
+                          "Error finding drivers. Retrying...");
+                      context
+                          .read<DriverNearByCubit>()
+                          .resetNearByDriverState();
+                      Future.delayed(const Duration(seconds: 5), () {
+                        if (mounted && otp.isEmpty) {
+                          getNearByDrivers();
+                        }
+                      });
+                    }
                   }),
                 ],
                 child: BlocBuilder<RideRequestCubit, RideRequestState>(
@@ -585,12 +639,14 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
 
     context.read<BookRideUserCubit>().bookRide(
           itemId: state.itemId,
-          totalFare: widget.selectedVehicleData["fare"].toString(),
+          totalFare:
+              (widget.selectedVehicleData["fare"] ?? "0").toString(),
           rideId: state.rideId,
           date: formattedDate,
           itemTypeId: selectedItemTypeId,
           estimatedDistance:
-              context.read<GetDistanceRouteCubit>().state.distance.toString(),
+              (context.read<GetDistanceRouteCubit>().state.distance ?? 0)
+                  .toString(),
           pickupAddress: stateData.pickupAddress,
           pickupLat: stateData.pickupAddressLatitude,
           pickupLng: stateData.pickupAddressLongitude,
@@ -630,14 +686,16 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
     _addUserMarker();
     _addDriverMarker();
     _fetchDistanceAndTime(
-        fromLat: double.parse(context
-            .read<BookRideRealTimeDataBaseCubit>()
-            .state
-            .pickupAddressLatitude),
-        fromLng: double.parse(context
-            .read<BookRideRealTimeDataBaseCubit>()
-            .state
-            .pickupAddressLongitude),
+        fromLat: double.tryParse(context
+                .read<BookRideRealTimeDataBaseCubit>()
+                .state
+                .pickupAddressLatitude) ??
+            0.0,
+        fromLng: double.tryParse(context
+                .read<BookRideRealTimeDataBaseCubit>()
+                .state
+                .pickupAddressLongitude) ??
+            0.0,
         toLat: context.read<RideRequestCubit>().state.acceptedDriverLat,
         toLng: context.read<RideRequestCubit>().state.acceptedDriverLng,
         beforePickUp: true);
@@ -663,16 +721,16 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
     _fetchDistanceAndTime(
         fromLat: context.read<RideRequestCubit>().state.acceptedDriverLat,
         fromLng: context.read<RideRequestCubit>().state.acceptedDriverLng,
-        toLat: double.parse(context
-            .read<BookRideRealTimeDataBaseCubit>()
-            .state
-            .dropoffAddressLatitude),
-        toLng: double.parse(
-          context
-              .read<BookRideRealTimeDataBaseCubit>()
-              .state
-              .dropoffAddressLongitude,
-        ),
+        toLat: double.tryParse(context
+                .read<BookRideRealTimeDataBaseCubit>()
+                .state
+                .dropoffAddressLatitude) ??
+            0.0,
+        toLng: double.tryParse(context
+                .read<BookRideRealTimeDataBaseCubit>()
+                .state
+                .dropoffAddressLongitude) ??
+            0.0,
         beforePickUp: false);
     context.read<GetPolylineCubit>().resetPolylines();
 
@@ -680,14 +738,16 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
           sourcelat: context.read<RideRequestCubit>().state.acceptedDriverLat,
           sourcelng: context.read<RideRequestCubit>().state.acceptedDriverLng,
           isPickupRoute: false,
-          destinationlat: double.parse(context
-              .read<BookRideRealTimeDataBaseCubit>()
-              .state
-              .dropoffAddressLatitude),
-          destinationlng: double.parse(context
-              .read<BookRideRealTimeDataBaseCubit>()
-              .state
-              .dropoffAddressLongitude),
+          destinationlat: double.tryParse(context
+                  .read<BookRideRealTimeDataBaseCubit>()
+                  .state
+                  .dropoffAddressLatitude) ??
+              0.0,
+          destinationlng: double.tryParse(context
+                  .read<BookRideRealTimeDataBaseCubit>()
+                  .state
+                  .dropoffAddressLongitude) ??
+              0.0,
         );
     startAutoDistanceTimerForDropOff();
   }

@@ -497,8 +497,8 @@ class RideRequestCubit extends Cubit<RideRequestState> {
         vehicleNumber = data['vehicleNumber'] ?? '';
         itemTypeName = data['itemTypeName'] ?? '';
 
-        vehicleMake = data['vehicleMake'].toString();
-        vehicleModel = data['vehicleModel'].toString();
+        vehicleMake = data['vehicleMake']?.toString() ?? '';
+        vehicleModel = data['vehicleModel']?.toString() ?? '';
         itemTypeId = data["itemTypeId"] ?? "";
 
         final geo = data['geo'] as Map<String, dynamic>?;
