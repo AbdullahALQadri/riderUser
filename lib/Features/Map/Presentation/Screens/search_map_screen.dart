@@ -117,8 +117,9 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
       }
 
       final position = await Geolocator.getCurrentPosition(
-        // ignore: deprecated_member_use
-        desiredAccuracy: LocationAccuracy.high,
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.best,
+        ),
       );
 
       if (!mounted) return;
@@ -237,8 +238,9 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
       if (!hasPermission) return;
 
       final position = await Geolocator.getCurrentPosition(
-        // ignore: deprecated_member_use
-        desiredAccuracy: LocationAccuracy.high,
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.best,
+        ),
       );
 
       if (!mounted) return;

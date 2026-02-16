@@ -42,8 +42,16 @@ class HomeRemoteDataSource {
     return _mapsService.forwardGeocode(address: address);
   }
 
-  Future<List<Map<String, dynamic>>> searchAutocomplete(String query) async {
-    final suggestions = await _mapsService.searchAutocomplete(query: query);
+  Future<List<Map<String, dynamic>>> searchAutocomplete(
+    String query, {
+    double? proximityLat,
+    double? proximityLng,
+  }) async {
+    final suggestions = await _mapsService.searchAutocomplete(
+      query: query,
+      proximityLat: proximityLat,
+      proximityLng: proximityLng,
+    );
     return suggestions
         .map((s) => {
               'description': s.description,

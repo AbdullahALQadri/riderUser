@@ -22,7 +22,7 @@ class MapboxService {
     return _cachedToken ?? '';
   }
 
-  /// Reverse geocode: lat/lng -> address string
+  /// Reverse geocode: lat/lng -> detailed address string
   Future<String?> reverseGeocode({
     required double latitude,
     required double longitude,
@@ -32,6 +32,7 @@ class MapboxService {
       final url =
           'https://api.mapbox.com/search/geocode/v6/reverse'
           '?longitude=$longitude&latitude=$latitude'
+          '&types=address,street,neighborhood,place'
           '&access_token=$token';
 
       final response = await http.get(Uri.parse(url));
@@ -39,8 +40,38 @@ class MapboxService {
         final data = json.decode(response.body);
         final features = data['features'] as List?;
         if (features != null && features.isNotEmpty) {
-          return features[0]['properties']['full_address'] ??
-              features[0]['properties']['name'];
+          final props = features[0]['properties'] as Map<String, dynamic>?;
+          if (props == null) return null;
+
+          // 1) full_address is the most complete
+          final fullAddress = props['full_address'] as String?;
+          if (fullAddress != null && fullAddress.isNotEmpty) {
+            return fullAddress;
+          }
+
+          // 2) Build from name + place_formatted
+          final name = props['name'] as String?;
+          final placeFormatted = props['place_formatted'] as String?;
+          if (name != null && name.isNotEmpty) {
+            if (placeFormatted != null && placeFormatted.isNotEmpty) {
+              return '$name, $placeFormatted';
+            }
+            return name;
+          }
+
+          // 3) Build from context fields
+          final ctx = props['context'] as Map<String, dynamic>?;
+          if (ctx != null) {
+            final parts = <String>[];
+            for (final key in ['street', 'neighborhood', 'place', 'region', 'country']) {
+              final val = ctx[key];
+              if (val is Map<String, dynamic>) {
+                final n = val['name'] as String?;
+                if (n != null && n.isNotEmpty) parts.add(n);
+              }
+            }
+            if (parts.isNotEmpty) return parts.join(', ');
+          }
         }
       }
     } catch (e) {
@@ -81,16 +112,23 @@ class MapboxService {
   /// Search autocomplete: query -> list of suggestions
   Future<List<MapboxSuggestion>> searchAutocomplete({
     required String query,
+    double? proximityLat,
+    double? proximityLng,
   }) async {
     if (query.isEmpty) return [];
     try {
       final token = await getAccessToken();
-      final url =
+      var url =
           'https://api.mapbox.com/search/geocode/v6/forward'
           '?q=${Uri.encodeComponent(query)}'
           '&autocomplete=true'
           '&limit=5'
           '&access_token=$token';
+
+      // Bias results toward user's current location
+      if (proximityLat != null && proximityLng != null) {
+        url += '&proximity=$proximityLng,$proximityLat';
+      }
 
       final response = await http.get(Uri.parse(url));
       if (response.statusCode == 200) {

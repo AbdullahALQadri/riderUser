@@ -60,8 +60,16 @@ class HomeRepository implements IHomeRepository {
   }
 
   @override
-  Future<List<Map<String, dynamic>>> searchAutocomplete(String query) {
-    return _remoteDataSource.searchAutocomplete(query);
+  Future<List<Map<String, dynamic>>> searchAutocomplete(
+    String query, {
+    double? proximityLat,
+    double? proximityLng,
+  }) {
+    return _remoteDataSource.searchAutocomplete(
+      query,
+      proximityLat: proximityLat,
+      proximityLng: proximityLng,
+    );
   }
 
   @override

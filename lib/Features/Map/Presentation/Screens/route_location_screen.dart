@@ -218,9 +218,16 @@ class _UserSearchLocationState extends State<UserSearchLocation> {
                 if (_debounce?.isActive ?? false) _debounce!.cancel();
                 _debounce = Timer(const Duration(milliseconds: 800), () {
                   if (query.length >= 2) {
+                    final bookState = context
+                        .read<BookRideRealTimeDataBaseCubit>()
+                        .state;
                     context
                         .read<GetSuggestionAddressCubit>()
-                        .getSuggestions(query);
+                        .getSuggestions(query,
+                            proximityLat: double.tryParse(
+                                bookState.pickupAddressLatitude),
+                            proximityLng: double.tryParse(
+                                bookState.pickupAddressLongitude));
                   }
                 });
               },
@@ -254,9 +261,16 @@ class _UserSearchLocationState extends State<UserSearchLocation> {
                 if (_debounce?.isActive ?? false) _debounce!.cancel();
                 _debounce = Timer(const Duration(milliseconds: 800), () {
                   if (query.length >= 2) {
+                    final bookState = context
+                        .read<BookRideRealTimeDataBaseCubit>()
+                        .state;
                     context
                         .read<GetSuggestionAddressCubit>()
-                        .getSuggestions(query);
+                        .getSuggestions(query,
+                            proximityLat: double.tryParse(
+                                bookState.pickupAddressLatitude),
+                            proximityLng: double.tryParse(
+                                bookState.pickupAddressLongitude));
                     dropTextFilled =
                         cubit.dropOffAddressController.text.isNotEmpty;
                   }

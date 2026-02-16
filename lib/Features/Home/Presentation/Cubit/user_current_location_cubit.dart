@@ -54,8 +54,9 @@ class LocationUserCubit extends Cubit<LocationState> {
       }
 
       Position position = await Geolocator.getCurrentPosition(
-        // ignore: deprecated_member_use
-        desiredAccuracy: LocationAccuracy.high,
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.best,
+        ),
       );
 
       updateUserLocation(position);
@@ -213,14 +214,19 @@ class GetSuggestionAddressCubit extends Cubit<GetSuggestionAddressState> {
   GetSuggestionAddressCubit(this._repository)
       : super(GetSuggestionAddressState());
 
-  Future<void> getSuggestions(String query) async {
+  Future<void> getSuggestions(String query,
+      {double? proximityLat, double? proximityLng}) async {
     if (query.isEmpty) {
       emit(GetSuggestionAddressSuccess(suggestions: const []));
       return;
     }
 
     try {
-      final results = await _repository.searchAutocomplete(query);
+      final results = await _repository.searchAutocomplete(
+        query,
+        proximityLat: proximityLat,
+        proximityLng: proximityLng,
+      );
       final suggestions = results
           .map((s) => AddressSuggestion(
                 description: s['description'] as String,

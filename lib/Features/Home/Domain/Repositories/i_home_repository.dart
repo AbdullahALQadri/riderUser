@@ -33,7 +33,11 @@ abstract class IHomeRepository {
   Future<Map<String, double>?> forwardGeocode(String address);
 
   /// Get address suggestions for autocomplete.
-  Future<List<Map<String, dynamic>>> searchAutocomplete(String query);
+  Future<List<Map<String, dynamic>>> searchAutocomplete(
+    String query, {
+    double? proximityLat,
+    double? proximityLng,
+  });
 
   /// Get distance matrix between origins and destinations via Google Maps.
   Future<List<Map<String, double>>> getMatrix({
