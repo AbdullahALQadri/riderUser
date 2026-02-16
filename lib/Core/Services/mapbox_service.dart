@@ -23,7 +23,7 @@ class MapboxService {
   }
 
   /// Reverse geocode: lat/lng -> address string
-  Future<String?> reverseGeocode(double latitude, {
+  Future<String?> reverseGeocode({
     required double latitude,
     required double longitude,
   }) async {

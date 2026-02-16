@@ -7,16 +7,15 @@ import 'package:riden_user_app/Core/Models/map_data.dart';
 import 'package:riden_user_app/Features/Home/Presentation/Cubit/get_nearby_drivers_cubit.dart';
 import 'package:riden_user_app/Features/Map/Presentation/Cubit/set_marker_cubit.dart';
 
-class PersistentGoogleMap extends StatefulWidget {
+class PersistentMapboxMap extends StatefulWidget {
   final List<double> initialPosition; // [lat, lng]
   final Set<MapMarkerData> markers;
   final Set<MapPolylineData> polylines;
   final bool myLocationEnabled;
 
-  /// NOTE: changed type from GoogleMapController -> MapboxMap
   final Function(mb.MapboxMap) onMapCreated;
 
-  const PersistentGoogleMap({
+  const PersistentMapboxMap({
     super.key,
     required this.initialPosition,
     required this.markers,
@@ -26,10 +25,10 @@ class PersistentGoogleMap extends StatefulWidget {
   });
 
   @override
-  PersistentGoogleMapState createState() => PersistentGoogleMapState();
+  PersistentMapboxMapState createState() => PersistentMapboxMapState();
 }
 
-class PersistentGoogleMapState extends State<PersistentGoogleMap> {
+class PersistentMapboxMapState extends State<PersistentMapboxMap> {
   mb.MapboxMap? _mapboxMap;
 
   mb.PointAnnotationManager? _pointManager;
@@ -107,7 +106,7 @@ class PersistentGoogleMapState extends State<PersistentGoogleMap> {
       await _polylineManager!.create(
         mb.PolylineAnnotationOptions(
           geometry: mb.LineString(coordinates: coords),
-          lineColor: poly.color.value, // ARGB int
+          lineColor: poly.color.toARGB32(),
           lineWidth: poly.width.toDouble(),
         ),
       );

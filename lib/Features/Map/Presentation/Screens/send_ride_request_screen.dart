@@ -25,7 +25,6 @@ import 'package:riden_user_app/Features/Booking/Presentation/Cubit/get_ride_requ
 import 'package:riden_user_app/Features/Booking/Presentation/Cubit/ride_request_cubit.dart';
 import 'package:riden_user_app/Features/Vehicle/Presentation/Cubit/get_vehicle_category_cubit.dart';
 import '../widgets/pulsing_circle.dart';
-import '../widgets/persistent_google_map.dart';
 import '../widgets/screen_tracker.dart';
 import '../widgets/countdown_segmented_bar.dart';
 import '../widgets/driver_info_card.dart';

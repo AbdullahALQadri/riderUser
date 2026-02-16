@@ -15,7 +15,7 @@ import 'package:riden_user_app/Config/Themes/app_theme.dart';
 import 'loading_nearby_search_screen.dart';
 
 import 'package:riden_user_app/Core/Services/location_service.dart';
-import 'package:riden_user_app/Core/Services/google_maps_service.dart';
+import 'package:riden_user_app/Core/Services/mapbox_service.dart';
 
 class UserSearchLocation extends StatefulWidget {
   final String? currentAddress;
@@ -116,7 +116,7 @@ class _UserSearchLocationState extends State<UserSearchLocation> {
       final lat = position.latitude;
       final lng = position.longitude;
 
-      final fullAddress = await GoogleMapsService().reverseGeocode(
+      final fullAddress = await MapboxService().reverseGeocode(
         latitude: lat,
         longitude: lng,
       );

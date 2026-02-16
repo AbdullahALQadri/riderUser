@@ -1,6 +1,6 @@
-import 'package:riden_user_app/Core/Services/google_maps_service.dart';
+import 'package:riden_user_app/Core/Services/mapbox_service.dart';
 
-/// Wraps GoogleMapsService calls for the home feature data layer.
+/// Wraps MapboxService calls for the home feature data layer.
 class HomeRemoteDataSource {
   final MapboxService _mapsService;
 

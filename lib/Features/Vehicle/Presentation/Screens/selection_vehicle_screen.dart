@@ -156,7 +156,7 @@ class _SelectionVehicleScreenState extends State<SelectionVehicleScreen> {
       await _polylineManager!.create(
         mb.PolylineAnnotationOptions(
           geometry: mb.LineString(coordinates: coords),
-          lineColor: poly.color.value, // ARGB int
+          lineColor: poly.color.toARGB32(),
           lineWidth: poly.width.toDouble(),
         ),
       );
