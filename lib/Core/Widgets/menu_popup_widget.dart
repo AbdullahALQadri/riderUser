@@ -4,36 +4,38 @@ import 'package:riden_user_app/Features/Map/Presentation/Screens/search_map_scre
 import 'package:riden_user_app/Config/Themes/app_colors.dart';
 import 'package:riden_user_app/Config/Themes/app_theme.dart';
 
-Widget selectWithLocation({BuildContext? context}) {
+Widget selectWithLocation(
+    {required BuildContext context, VoidCallback? onReturn}) {
   return PopupMenuButton<int>(
       color: whiteColor,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      itemBuilder: (context) => [
+      onSelected: (value) async {
+        FocusScope.of(context).unfocus();
+        final checkStatus = value == 1;
+        await Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => SearchMapScreen(checkStatus: checkStatus),
+          ),
+        );
+        onReturn?.call();
+      },
+      itemBuilder: (ctx) => [
             PopupMenuItem(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: 12, vertical: 0), // reduced padding
-              onTap: () async {
-                FocusScope.of(context).unfocus();
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) =>
-                        const SearchMapScreen(checkStatus: true),
-                  ),
-                );
-              },
+              value: 1,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
               child: Row(
                 children: [
                   const Icon(Icons.location_on,
-                      color: Colors.green, size: 18), // smaller icon
+                      color: Colors.green, size: 18),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      "Select Pickup Location".translate(context),
+                      "Select Pickup Location".translate(ctx),
                       style: const TextStyle(
                         color: Colors.black87,
                         fontWeight: FontWeight.w500,
-                        fontSize: 13.5, // smaller font
+                        fontSize: 13.5,
                       ),
                     ),
                   ),
@@ -41,17 +43,8 @@ Widget selectWithLocation({BuildContext? context}) {
               ),
             ),
             PopupMenuItem(
+              value: 2,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
-              onTap: () async {
-                FocusScope.of(context).unfocus();
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) =>
-                        const SearchMapScreen(checkStatus: false),
-                  ),
-                );
-              },
               child: Row(
                 children: [
                   const Icon(Icons.flag_rounded,
@@ -59,7 +52,7 @@ Widget selectWithLocation({BuildContext? context}) {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      "Select Drop-off Location".translate(context),
+                      "Select Drop-off Location".translate(ctx),
                       style: const TextStyle(
                         color: Colors.black87,
                         fontWeight: FontWeight.w500,
@@ -90,7 +83,7 @@ Widget selectWithLocation({BuildContext? context}) {
           ),
           Padding(
             padding: const EdgeInsets.only(left: 4, right: 4),
-            child: Text("Select From Map".translate(context!),
+            child: Text("Select From Map".translate(context),
                 style: heading2Grey1(context)
                     .copyWith(fontSize: 13, color: grey1)),
           ),

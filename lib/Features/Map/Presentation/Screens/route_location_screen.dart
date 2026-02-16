@@ -280,7 +280,10 @@ class _UserSearchLocationState extends State<UserSearchLocation> {
 
             // 🌍 Optional: Nearby locations or manual selector
 
-            selectWithLocation(context: context),
+            selectWithLocation(
+              context: context,
+              onReturn: () => setState(() {}),
+            ),
           ],
         );
       }),
