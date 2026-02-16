@@ -294,7 +294,10 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
       final cleaned = _normalizeHumanAddress(address, lat: lat, lng: lng);
 
       setState(() {
-        _addressController.text = cleaned;
+        // Only update address if we got a readable result
+        if (cleaned.isNotEmpty) {
+          _addressController.text = cleaned;
+        }
         _isReverseGeocoding = false;
       });
     } catch (_) {
@@ -375,7 +378,7 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
   }
 
   void _onSetAddress() {
-    if (_addressController.text.isEmpty || !_hasPlacedMarker) {
+    if (!_hasPlacedMarker || (selectedMapLat == 0 && selectedMapLng == 0)) {
       showErrorToastMessage(
           "Please tap on the map to select a location".translate(context));
       return;
@@ -388,7 +391,9 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
       return;
     }
 
-    final addressText = _addressController.text;
+    final addressText = _addressController.text.isNotEmpty
+        ? _addressController.text
+        : "Selected location";
     final selectedCubit = context.read<SelectedAddressCubit>();
     final bookRideCubit = context.read<BookRideRealTimeDataBaseCubit>();
 
