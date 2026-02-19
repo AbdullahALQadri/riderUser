@@ -143,7 +143,7 @@ class _MapViewState extends State<_MapView> {
                     child: Align(
                       alignment: Alignment.centerLeft,
                       child: Text(
-                        "© Rayden  |  © OpenStreetMap",
+                        "© Rayden  © OpenStreetMap",
                         style: TextStyle(
                           fontSize: 11,
                           color: Colors.black.withOpacity(0.65),
