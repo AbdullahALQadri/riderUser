@@ -1,9 +1,13 @@
+import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive/hive.dart';
 
 import 'package:riden_user_app/Core/Mock/mock_aware_booking_data_source.dart';
 import 'package:riden_user_app/Core/Mock/mock_aware_home_data_source.dart';
 import 'package:riden_user_app/Core/Mock/mock_aware_map_data_source.dart';
+import 'package:riden_user_app/Core/Services/location_service.dart';
+import 'package:riden_user_app/Core/Services/osm_geocoding_service.dart';
+import 'package:riden_user_app/Core/Services/osrm_routing_service.dart';
 import 'package:riden_user_app/Features/Auth/Data/Datasources/auth_remote_data_source.dart';
 import 'package:riden_user_app/Features/Auth/Data/Repositories/auth_repository.dart';
 import 'package:riden_user_app/Features/Auth/Domain/Repositories/i_auth_repository.dart';
@@ -303,13 +307,18 @@ Future<void> initDependencies() async {
   // Data sources - uses MockAwareHomeDataSource for mock/real switching
   sl.registerLazySingleton<MockAwareHomeDataSource>(
       () => MockAwareHomeDataSource());
+      sl.registerLazySingleton<GeolocatorPlatform>(() => GeolocatorPlatform.instance);
+      sl.registerLazySingleton<LocationService>(() => LocationService());
+  sl.registerLazySingleton<OsmGeocodingService>(() => OsmGeocodingService());
+  sl.registerLazySingleton<OsrmRoutingService>(() => OsrmRoutingService());
   sl.registerLazySingleton<HomeRemoteDataSource>(() => HomeRemoteDataSource());
 
-  // Repository
-  sl.registerLazySingleton<IHomeRepository>(() => HomeRepository(
-        sl<MockAwareHomeDataSource>(),
-        sl<HomeRemoteDataSource>(),
-      ));
+  sl.registerLazySingleton<IHomeRepository>(
+    () => HomeRepositoryImpl(
+      geocoding: sl<OsmGeocodingService>(),
+      routing: sl<OsrmRoutingService>(),
+    ),
+  );
 
   // Use cases
   sl.registerLazySingleton(

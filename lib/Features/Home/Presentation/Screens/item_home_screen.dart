@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 // ✅ حذف flutter_svg لأنه غير مستخدم في الصفحة بعد إزالة الخلفية
 // import 'package:flutter_svg/flutter_svg.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:hive/hive.dart';
 import 'package:riden_user_app/Core/Services/location_service.dart';
 import 'package:riden_user_app/Config/Themes/app_colors.dart';
 import 'package:riden_user_app/Core/Utils/translate.dart';
@@ -72,7 +73,7 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
     isNumeric = false;
 
     _promoController = PageController(viewportFraction: 0.92);
-    _startAutoScroll();
+    // _startAutoScroll();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -96,29 +97,36 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
     });
   }
 
-  void _startAutoScroll() {
-    _promoTimer?.cancel();
-    _promoTimer = Timer.periodic(const Duration(seconds: 4), (_) {
-      if (!_promoController.hasClients) return;
-      if (_userInteracting) return;
+  // void _startAutoScroll() {
+  //   _promoTimer?.cancel();
+  //   _promoTimer = Timer.periodic(const Duration(seconds: 4), (_) {
+  //     if (!mounted) return; // ✅ يمنع أي شغل بعد dispose
+  //     if (!_promoController.hasClients) return;
+  //     if (_userInteracting) return;
 
-      _promoIndex++;
-      if (_promoIndex >= _promos.length) _promoIndex = 0;
+  //     _promoIndex++;
+  //     if (_promoIndex >= _promos.length) _promoIndex = 0;
+  //     if (_promoController.positions.isEmpty) return;
+  //     final position = _promoController.position;
+  //     if (!position.hasContentDimensions) return;
 
-      _promoController.animateToPage(
-        _promoIndex,
-        duration: const Duration(milliseconds: 450),
-        curve: Curves.easeInOut,
-      );
-    });
-  }
+  //     _promoController.animateToPage(
+  //       _promoIndex,
+  //       duration: const Duration(milliseconds: 450),
+  //       curve: Curves.easeInOut,
+  //     );
+  //   });
+  // }
 
   @override
   void dispose() {
     _debounceTimer?.cancel();
-    _selectedLocation.dispose();
+    _debounceTimer = null;
 
     _promoTimer?.cancel();
+    _promoTimer = null;
+
+    _selectedLocation.dispose();
     _promoController.dispose();
 
     super.dispose();
@@ -148,30 +156,19 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
   }
 
   Future<void> _loadInitialLocation() async {
-    if (_isInitialLocationLoaded || _isLoadingLocation) return;
-    if (mounted) setState(() => _isLoadingLocation = true);
+    if (_isInitialLocationLoaded) return;
 
+    // أول شيء: cached
     final cachedLocation = await _loadCachedLocation();
     if (cachedLocation != null) {
       _selectedLocation.value = cachedLocation;
       if (mounted) setState(() => _isInitialLocationLoaded = true);
     }
 
-    try {
-      await startLiveLocationTracking(isInitialLoad: true).timeout(
-        const Duration(seconds: 10),
-        onTimeout: () {
-          _selectedLocation.value = _defaultLocation;
-          if (mounted) setState(() => _isInitialLocationLoaded = true);
-        },
-      );
-    } catch (e) {
-      showErrorToastMessage('Error getting location: $e');
-      _selectedLocation.value = _defaultLocation;
-      if (mounted) setState(() => _isInitialLocationLoaded = true);
-    } finally {
-      if (mounted) setState(() => _isLoadingLocation = false);
-    }
+    // ثاني شيء: live GPS
+    await startLiveLocationTracking(isInitialLoad: true);
+
+    if (mounted) setState(() => _isInitialLocationLoaded = true);
   }
 
   Future<List<double>?> _loadCachedLocation() async {
@@ -182,31 +179,35 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
   }
 
   Future<void> startLiveLocationTracking({bool isInitialLoad = false}) async {
-    if (_isLoadingLocation && !isInitialLoad) return;
+    if (_isLoadingLocation) return;
 
     try {
-      _isLoadingLocation = true;
+      if (mounted) setState(() => _isLoadingLocation = true);
 
       final locationAvailable =
           await LocationService().ensureLocationAvailable(context);
       if (!locationAvailable) {
-        showAlert = true;
+        if (mounted) setState(() => showAlert = true);
         return;
       }
 
-      Position position = await Geolocator.getCurrentPosition(
+      final Position position = await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(
           accuracy: LocationAccuracy.best,
         ),
       );
 
+      _selectedLocation.value = [position.latitude, position.longitude];
+
+      // ✅ تخزين آخر موقع
+      Hive.box('appBox').put('last_latitude', position.latitude);
+      Hive.box('appBox').put('last_longitude', position.longitude);
+
       updateUserLocation(position);
     } catch (e) {
       showErrorToastMessage('Error getting location: $e');
     } finally {
-      if (!isInitialLoad) {
-        _isLoadingLocation = false;
-      }
+      if (mounted) setState(() => _isLoadingLocation = false);
     }
   }
 
@@ -395,7 +396,7 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
                 pickupAddressLongitude: state.lng.toString(),
               );
 
-          context.read<UpdateCurrentAddressCubit>().removeAddress();
+          // context.read<UpdateCurrentAddressCubit>().removeAddress();
         }
 
         return Padding(
