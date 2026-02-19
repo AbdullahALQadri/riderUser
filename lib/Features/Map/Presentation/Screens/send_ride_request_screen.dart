@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:ui' as ui;
+import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:riden_user_app/injection_container.dart';
 import 'package:riden_user_app/Core/Extensions/workspace.dart';
 import 'package:flutter/material.dart';
@@ -31,7 +33,6 @@ import '../widgets/driver_info_card.dart';
 import '../widgets/ride_booking_details.dart';
 import '../widgets/ride_vehicle_details.dart';
 import '../widgets/cancel_ride_bottom_sheet.dart';
-import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart' as mb;
 
 class SendRideRequestScreen extends StatefulWidget {
   final Map<String, dynamic> selectedVehicleData;
@@ -257,7 +258,7 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
     }
 
     if (useMatrixApi) {
-      debugPrint('Fetching using Google Maps Matrix API');
+      debugPrint('Fetching using OSRM Matrix API');
 
       try {
         final results = await _homeRepository.getMatrix(
@@ -752,10 +753,6 @@ class _SendRideRequestScreenState extends State<SendRideRequestScreen> {
     startAutoDistanceTimerForDropOff();
   }
 
-mb.MapboxMap? _mapboxMap;
-
-  ///fro live tracking
-
   void _fetchDriverLocationFromRealtimeDB(String rideId) async {
     try {
       if (rideId.isEmpty) {
@@ -801,7 +798,6 @@ mb.MapboxMap? _mapboxMap;
     super.dispose();
   }
 
-// Animate marker to the next position
   void _animateMarkerToNextPosition(
       double currentLat, double currentLng, double nextLat, double nextLng) {
     const int animationDurationMs = 1000;
@@ -840,41 +836,87 @@ mb.MapboxMap? _mapboxMap;
       },
     );
   }
-Widget _buildMapSection() {
-  final rideState = context.read<BookRideRealTimeDataBaseCubit>().state;
 
-  // Safely parse latitude and longitude
-  final double latitude =
-      double.tryParse(rideState.pickupAddressLatitude) ?? 28.6139;
-  final double longitude =
-      double.tryParse(rideState.pickupAddressLongitude) ?? 77.2090;
+  Widget _buildMapSection() {
+    final rideState = context.read<BookRideRealTimeDataBaseCubit>().state;
 
-  return Positioned(
-    bottom: 300,
-    left: 0,
-    right: 0,
-    top: 0,
-    child: Stack(
-      alignment: Alignment.center,
-      children: [
-        mb.MapWidget(
-          onMapCreated: (mb.MapboxMap map) async {
-            _mapboxMap = map;
-            await _mapboxMap!.location.updateSettings(
-              mb.LocationComponentSettings(enabled: false),
-            );
-          },
-          cameraOptions: mb.CameraOptions(
-            center: mb.Point(coordinates: mb.Position(longitude, latitude)),
-            zoom: 15,
+    final double latitude =
+        double.tryParse(rideState.pickupAddressLatitude) ?? 28.6139;
+    final double longitude =
+        double.tryParse(rideState.pickupAddressLongitude) ?? 77.2090;
+
+    // Collect polyline points from cubit
+    final polylineState = context.watch<GetPolylineCubit>().state;
+    List<Polyline> polylines = [];
+    if (polylineState is GetPolylineUpdated && polylineState.polylines != null) {
+      for (final poly in polylineState.polylines!) {
+        if (poly.points.isNotEmpty) {
+          polylines.add(Polyline(
+            points: poly.points
+                .map((p) => LatLng(p[0], p[1]))
+                .toList(),
+            color: poly.color,
+            strokeWidth: poly.width.toDouble(),
+          ));
+        }
+      }
+    }
+
+    // Collect markers from UserMarkerCubit
+    final markerState = context.watch<UserMarkerCubit>().state;
+    List<Marker> markers = [];
+    if (markerState is UserMarkerUpdated) {
+      for (final m in markerState.markers) {
+        markers.add(Marker(
+          point: LatLng(m.latitude, m.longitude),
+          width: 40,
+          height: 40,
+          child: m.iconBytes != null
+              ? Image.memory(m.iconBytes!, width: 40, height: 40)
+              : Icon(
+                  m.title == 'Driver Location'
+                      ? Icons.local_taxi
+                      : Icons.location_pin,
+                  size: 36,
+                  color: m.title == 'Driver Location'
+                      ? Colors.black
+                      : Colors.red,
+                ),
+        ));
+      }
+    }
+
+    return Positioned(
+      bottom: 300,
+      left: 0,
+      right: 0,
+      top: 0,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          FlutterMap(
+            options: MapOptions(
+              initialCenter: LatLng(latitude, longitude),
+              initialZoom: 15,
+            ),
+            children: [
+              TileLayer(
+                urlTemplate:
+                    "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                userAgentPackageName: 'com.ridenapp.user',
+              ),
+              if (polylines.isNotEmpty)
+                PolylineLayer(polylines: polylines),
+              if (markers.isNotEmpty)
+                MarkerLayer(markers: markers),
+            ],
           ),
-        ),
 
-        if (otp.isEmpty) const PulsingCircle(),
-      ],
-    ),
-  );
-}
+          if (otp.isEmpty) const PulsingCircle(),
+        ],
+      ),
+    );
+  }
 
 
   Widget _buildDraggableSheet(BuildContext context) {
@@ -950,7 +992,7 @@ Widget _buildMapSection() {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          "Finding your driver...\nWe’re looking for the best match for you!"
+          "Finding your driver...\nWe're looking for the best match for you!"
               .translate(context),
           textAlign: TextAlign.start,
           style: heading3Grey1(context),

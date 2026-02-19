@@ -81,7 +81,7 @@ class _UserSearchLocationState extends State<UserSearchLocation> {
     );
   }
 
-  // ✅ بدل Mapbox: جبنا GPS فقط ثم فتحنا الخريطة متمركزة على موقعي
+  // Get GPS position then open map centered on user location
   Future<void> getCurrentLocationAndAddress() async {
     try {
       final position = await LocationService().getCurrentPosition(context);

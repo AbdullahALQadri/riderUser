@@ -46,12 +46,6 @@
             android:name="flutterEmbedding"
             android:value="2"/>
 
-        <!-- Google Maps API -->
-        <meta-data
-        android:name="com.mapbox.maps.token"
-        android:value="YOUR_MAPBOX_TOKEN_HERE" />
-
-
     </application>
 
     <queries>

@@ -21,12 +21,10 @@ class MapMarkerData {
       identical(this, other) ||
       other is MapMarkerData &&
           runtimeType == other.runtimeType &&
-          id == other.id &&
-          latitude == other.latitude &&
-          longitude == other.longitude;
+          id == other.id;
 
   @override
-  int get hashCode => id.hashCode ^ latitude.hashCode ^ longitude.hashCode;
+  int get hashCode => id.hashCode;
 }
 
 class MapPolylineData {

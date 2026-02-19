@@ -1,7 +1,6 @@
 import UIKit
 import Flutter
 import FirebaseCore
-import GoogleMaps
 import WebKit
 import AVFoundation
 import CoreLocation
@@ -18,10 +17,6 @@ import CoreLocation
         // Initialize Firebase
         FirebaseApp.configure()
 
-        // Initialize Google Maps SDK
-        let apiKey = Bundle.main.object(forInfoDictionaryKey: "API_KEY") as? String ?? ""
-        GMSServices.provideAPIKey(apiKey)
-
         // Register Flutter plugins
         GeneratedPluginRegistrant.register(with: self)
 
@@ -30,12 +25,10 @@ import CoreLocation
 
         // Setup Flutter MethodChannels
         setupPermissionChannel()
-        setupMapsChannel()
 
         return super.application(application, didFinishLaunchingWithOptions: launchOptions)
     }
 
-    // ✅ Configure WebView to allow camera/microphone access
     private func configureWebViewPermissions() {
         if #available(iOS 14, *) {
             let webViewConfiguration = WKWebViewConfiguration()
@@ -44,7 +37,6 @@ import CoreLocation
         }
     }
 
-    // ✅ Setup Flutter MethodChannel for requesting permissions
     private func setupPermissionChannel() {
         let controller = window?.rootViewController as! FlutterViewController
         let permissionChannel = FlutterMethodChannel(name: "permissions", binaryMessenger: controller.binaryMessenger)
@@ -64,7 +56,6 @@ import CoreLocation
         }
     }
 
-    // ✅ Request Camera Permission
     private func requestCameraPermission(result: @escaping FlutterResult) {
         DispatchQueue.main.async {
             AVCaptureDevice.requestAccess(for: .video) { granted in
@@ -73,7 +64,6 @@ import CoreLocation
         }
     }
 
-    // ✅ Request Microphone Permission
     private func requestMicrophonePermission(result: @escaping FlutterResult) {
         DispatchQueue.main.async {
             AVCaptureDevice.requestAccess(for: .audio) { granted in
@@ -82,7 +72,6 @@ import CoreLocation
         }
     }
 
-    // ✅ Request Location Permission
     private func requestLocationPermission(result: @escaping FlutterResult) {
         DispatchQueue.main.async {
             self.locationManager = CLLocationManager()
@@ -93,7 +82,6 @@ import CoreLocation
         }
     }
 
-    // Handle location authorization status changes
     func locationManager(_ manager: CLLocationManager, didChangeAuthorization status: CLAuthorizationStatus) {
         switch status {
         case .authorizedWhenInUse, .authorizedAlways:
@@ -104,21 +92,6 @@ import CoreLocation
             print("Waiting for user decision")
         @unknown default:
             print("Unknown location authorization status")
-        }
-    }
-
-    // Setup Google Maps MethodChannel to provide API key from Info.plist
-    private func setupMapsChannel() {
-        let controller = window?.rootViewController as! FlutterViewController
-        let mapsChannel = FlutterMethodChannel(name: "com.rideon/maps", binaryMessenger: controller.binaryMessenger)
-
-        mapsChannel.setMethodCallHandler { (call, result) in
-            if call.method == "getGoogleMapsApiKey" {
-                let key = Bundle.main.object(forInfoDictionaryKey: "API_KEY") as? String ?? ""
-                result(key)
-            } else {
-                result(FlutterMethodNotImplemented)
-            }
         }
     }
 }

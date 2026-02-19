@@ -1,11 +1,10 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart' as mb;
+import 'package:latlong2/latlong.dart';
 
 import 'package:riden_user_app/Core/Services/location_service.dart';
 import 'package:riden_user_app/injection_container.dart';
@@ -28,18 +27,12 @@ class SearchMapScreen extends StatefulWidget {
 }
 
 class _SearchMapScreenState extends State<SearchMapScreen> {
-  // ── Set to false to enable real API calls ──
   static const bool _testMode = false;
 
   double selectedMapLat = 0;
   double selectedMapLng = 0;
 
-  mb.MapboxMap? _mapboxMap;
-
-  Uint8List? _markerIconBytes;
-
-  mb.PointAnnotationManager? _pointManager;
-  mb.PointAnnotation? _selectedPoint; // red marker
+  final MapController _mapController = MapController();
 
   final TextEditingController _addressController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
@@ -55,17 +48,7 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
   @override
   void initState() {
     super.initState();
-    _loadMarkerIcon();
     _initializeLocation();
-  }
-
-  Future<void> _loadMarkerIcon() async {
-    try {
-      final byteData = await rootBundle.load('assets/images/dropmarker.png');
-      _markerIconBytes = byteData.buffer.asUint8List();
-    } catch (e) {
-      debugPrint('Failed to load marker icon: $e');
-    }
   }
 
   Future<void> _initializeLocation() async {
@@ -79,7 +62,6 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
       return;
     }
 
-    // Try to use existing pickup coordinates if available
     final bookingState = context.read<BookRideRealTimeDataBaseCubit>().state;
     final existingLat =
         double.tryParse(bookingState.pickupAddressLatitude) ?? 0;
@@ -91,11 +73,12 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
         selectedMapLat = existingLat;
         selectedMapLng = existingLng;
         _isLoadingLocation = false;
+        _hasPlacedMarker = true;
       });
+      _reverseGeocodePosition(lat: existingLat, lng: existingLng);
       return;
     }
 
-    // Otherwise detect current location
     await _detectCurrentLocation();
   }
 
@@ -128,10 +111,12 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
         selectedMapLat = position.latitude;
         selectedMapLng = position.longitude;
         _isLoadingLocation = false;
+        _hasPlacedMarker = true;
       });
 
-      await _flyToLocation(lat: position.latitude, lng: position.longitude);
-      await _placeMarkerAndGeocode(
+      _mapController.move(
+          LatLng(position.latitude, position.longitude), 15);
+      _reverseGeocodePosition(
           lat: position.latitude, lng: position.longitude);
     } catch (e) {
       debugPrint('Error getting current location: $e');
@@ -143,92 +128,20 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
     }
   }
 
-  Future<void> _onMapCreated(mb.MapboxMap mapboxMap) async {
-    _mapboxMap = mapboxMap;
+  void _onMapTap(TapPosition tapPosition, LatLng point) {
+    selectedMapLat = point.latitude;
+    selectedMapLng = point.longitude;
 
-    // ✅ Enable Blue Dot (User location puck)
-    await _mapboxMap!.location.updateSettings(
-      mb.LocationComponentSettings(
-        enabled: true,
-        pulsingEnabled: true,
-      ),
-    );
-
-    _pointManager =
-        await _mapboxMap!.annotations.createPointAnnotationManager();
-
-    // Fly to initial position and place marker if already resolved
-    if (selectedMapLat != 0 && selectedMapLng != 0) {
-      await _flyToLocation(lat: selectedMapLat, lng: selectedMapLng);
-      await _placeMarkerAndGeocode(lat: selectedMapLat, lng: selectedMapLng);
-    }
-  }
-
-  void _onMapTap(mb.MapContentGestureContext context) {
-    final point = context.point;
-
-    final lat = point.coordinates.lat.toDouble();
-    final lng = point.coordinates.lng.toDouble();
-
-    selectedMapLat = lat;
-    selectedMapLng = lng;
-
-    _placeMarkerAndGeocode(lat: lat, lng: lng);
-  }
-
-  Future<void> _placeMarkerAndGeocode({
-    required double lat,
-    required double lng,
-  }) async {
-    await _updateMarker(lat: lat, lng: lng);
-    await _reverseGeocodePosition(lat: lat, lng: lng);
-  }
-
-  Future<void> _updateMarker({
-    required double lat,
-    required double lng,
-  }) async {
-    if (_pointManager == null) return;
-
-    // delete previous marker
-    if (_selectedPoint != null) {
-      await _pointManager!.delete(_selectedPoint!);
-      _selectedPoint = null;
-    }
-
-    // create new marker
-    _selectedPoint = await _pointManager!.create(
-      mb.PointAnnotationOptions(
-        geometry: mb.Point(coordinates: mb.Position(lng, lat)),
-        image: _markerIconBytes, // PNG bytes
-        iconSize: 1.0,
-      ),
-    );
-
-    if (mounted) {
-      setState(() => _hasPlacedMarker = true);
-    }
-  }
-
-  Future<void> _flyToLocation(
-      {required double lat, required double lng}) async {
-    if (_mapboxMap == null) return;
-
-    await _mapboxMap!.flyTo(
-      mb.CameraOptions(
-        center: mb.Point(coordinates: mb.Position(lng, lat)),
-        zoom: 15,
-      ),
-      mb.MapAnimationOptions(duration: 800),
-    );
+    setState(() => _hasPlacedMarker = true);
+    _reverseGeocodePosition(lat: point.latitude, lng: point.longitude);
   }
 
   Future<void> _goToMyLocation() async {
     if (_testMode) {
       selectedMapLat = 31.9539;
       selectedMapLng = 35.9106;
-      await _flyToLocation(lat: selectedMapLat, lng: selectedMapLng);
-      await _placeMarkerAndGeocode(lat: selectedMapLat, lng: selectedMapLng);
+      _mapController.move(LatLng(selectedMapLat, selectedMapLng), 15);
+      _reverseGeocodePosition(lat: selectedMapLat, lng: selectedMapLng);
       return;
     }
 
@@ -247,8 +160,10 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
 
       selectedMapLat = position.latitude;
       selectedMapLng = position.longitude;
-      await _flyToLocation(lat: position.latitude, lng: position.longitude);
-      await _placeMarkerAndGeocode(
+      setState(() => _hasPlacedMarker = true);
+      _mapController.move(
+          LatLng(position.latitude, position.longitude), 15);
+      _reverseGeocodePosition(
           lat: position.latitude, lng: position.longitude);
     } catch (e) {
       debugPrint('Error getting current location: $e');
@@ -257,24 +172,6 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
             "Could not detect your location".translate(context));
       }
     }
-  }
-
-  Future<void> _zoomIn() async {
-    if (_mapboxMap == null) return;
-    final cam = await _mapboxMap!.getCameraState();
-    await _mapboxMap!.easeTo(
-      mb.CameraOptions(zoom: cam.zoom + 1),
-      mb.MapAnimationOptions(duration: 250),
-    );
-  }
-
-  Future<void> _zoomOut() async {
-    if (_mapboxMap == null) return;
-    final cam = await _mapboxMap!.getCameraState();
-    await _mapboxMap!.easeTo(
-      mb.CameraOptions(zoom: cam.zoom - 1),
-      mb.MapAnimationOptions(duration: 250),
-    );
   }
 
   Future<void> _reverseGeocodePosition({
@@ -296,7 +193,6 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
       final cleaned = _normalizeHumanAddress(address, lat: lat, lng: lng);
 
       setState(() {
-        // Only update address if we got a readable result
         if (cleaned.isNotEmpty) {
           _addressController.text = cleaned;
         }
@@ -312,11 +208,10 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
     final s = (raw ?? '').trim();
     if (s.isEmpty) return '';
 
-    // If the text is all numbers/symbols or looks like coordinates/plus code,
-    // return empty so reverse geocoding can retry or user can search manually
     final looksNumeric = RegExp(r'^[0-9\.\-\+\s,]+$').hasMatch(s);
     final looksPlusCode =
-        RegExp(r'^[23456789CFGHJMPQRVWX\+\s]+$').hasMatch(s) && s.contains('+');
+        RegExp(r'^[23456789CFGHJMPQRVWX\+\s]+$').hasMatch(s) &&
+            s.contains('+');
 
     if (looksNumeric || looksPlusCode) return '';
 
@@ -371,11 +266,12 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
     selectedMapLat = suggestion.lat;
     selectedMapLng = suggestion.lng;
 
-    setState(() => _suggestions = []);
+    setState(() {
+      _suggestions = [];
+      _hasPlacedMarker = true;
+    });
 
-    await _flyToLocation(lat: suggestion.lat, lng: suggestion.lng);
-    await _placeMarkerAndGeocode(lat: suggestion.lat, lng: suggestion.lng);
-
+    _mapController.move(LatLng(suggestion.lat, suggestion.lng), 15);
     _searchFocusNode.unfocus();
   }
 
@@ -400,7 +296,6 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
     final bookRideCubit = context.read<BookRideRealTimeDataBaseCubit>();
 
     if (widget.checkStatus == true) {
-      // Pickup location
       selectedCubit.updateIsSelectePickupdAddress(
           isCheckedSelectedPickup: true);
       selectedCubit.updateIsSelectedDropOffAddress(
@@ -415,7 +310,6 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
       );
       bookRideCubit.updatePickupAddress(pickupAddress: addressText);
     } else {
-      // Drop-off location
       selectedCubit.updateIsSelectePickupdAddress(
           isCheckedSelectedPickup: false);
       selectedCubit.updateIsSelectedDropOffAddress(
@@ -424,7 +318,6 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
           ischeckedCrossIconDropOff: true);
       selectedCubit.dropOffAddressController.text = addressText;
 
-      // Check if pickup == dropoff
       if (selectedCubit.dropOffAddressController.text ==
           selectedCubit.pickupAddressController.text) {
         showErrorToastMessage(
@@ -447,7 +340,7 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
     _searchDebounce?.cancel();
     _addressController.dispose();
     _searchFocusNode.dispose();
-    _pointManager?.deleteAll(); // cleanup
+    _mapController.dispose();
     super.dispose();
   }
 
@@ -491,7 +384,8 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
             children: [
               const SizedBox(height: 10),
               Padding(
-                padding: const EdgeInsets.only(bottom: 10, left: 20, right: 20),
+                padding:
+                    const EdgeInsets.only(bottom: 10, left: 20, right: 20),
                 child: SizedBox(
                   width: double.maxFinite,
                   height: 60,
@@ -507,16 +401,16 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
                       style: regularBlack(context).copyWith(fontSize: 14),
                       onChanged: _onSearchChanged,
                       decoration: InputDecoration(
-                        prefixIcon:
-                            Icon(Icons.location_on_outlined, color: blackColor),
+                        prefixIcon: Icon(Icons.location_on_outlined,
+                            color: blackColor),
                         suffixIcon: _isReverseGeocoding
                             ? const Padding(
                                 padding: EdgeInsets.all(16),
                                 child: SizedBox(
                                   width: 14,
                                   height: 14,
-                                  child:
-                                      CircularProgressIndicator(strokeWidth: 2),
+                                  child: CircularProgressIndicator(
+                                      strokeWidth: 2),
                                 ),
                               )
                             : _addressController.text.isNotEmpty
@@ -547,14 +441,35 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
       body: Stack(
         children: [
           if (!_isLoadingLocation)
-            mb.MapWidget(
-              onMapCreated: _onMapCreated,
-              onTapListener: _onMapTap,
-              cameraOptions: mb.CameraOptions(
-                center: mb.Point(
-                    coordinates: mb.Position(selectedMapLng, selectedMapLat)),
-                zoom: 15,
+            FlutterMap(
+              mapController: _mapController,
+              options: MapOptions(
+                initialCenter: LatLng(selectedMapLat, selectedMapLng),
+                initialZoom: 15,
+                onTap: _onMapTap,
               ),
+              children: [
+                TileLayer(
+                  urlTemplate:
+                      "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                  userAgentPackageName: 'com.ridenapp.user',
+                ),
+                if (_hasPlacedMarker)
+                  MarkerLayer(
+                    markers: [
+                      Marker(
+                        point: LatLng(selectedMapLat, selectedMapLng),
+                        width: 50,
+                        height: 50,
+                        child: const Icon(
+                          Icons.location_pin,
+                          size: 50,
+                          color: Colors.red,
+                        ),
+                      ),
+                    ],
+                  ),
+              ],
             )
           else
             Center(
@@ -619,12 +534,18 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
             Positioned(
               top: 40,
               right: 16,
-              child: zoomButton(icon: Icons.zoom_out, onPressed: _zoomOut),
+              child: zoomButton(icon: Icons.zoom_out, onPressed: () {
+                final cam = _mapController.camera;
+                _mapController.move(cam.center, cam.zoom - 1);
+              }),
             ),
             Positioned(
               top: 90,
               right: 16,
-              child: zoomButton(icon: Icons.zoom_in, onPressed: _zoomIn),
+              child: zoomButton(icon: Icons.zoom_in, onPressed: () {
+                final cam = _mapController.camera;
+                _mapController.move(cam.center, cam.zoom + 1);
+              }),
             ),
             Positioned(
               top: 140,
@@ -662,7 +583,8 @@ class _SearchMapScreenState extends State<SearchMapScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text("Tap on the map or search for an address".translate(context),
+            Text(
+                "Tap on the map or search for an address".translate(context),
                 style: heading3Grey1(context)),
             const SizedBox(height: 10),
             CustomsButtons(

@@ -11,7 +11,6 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart' as mb;
 import 'package:provider/provider.dart';
 
 import 'package:riden_user_app/Config/Constants/app_config.dart';
@@ -42,8 +41,6 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  mb.MapboxOptions.setAccessToken(
-      "YOUR_MAPBOX_TOKEN_HERE");
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
