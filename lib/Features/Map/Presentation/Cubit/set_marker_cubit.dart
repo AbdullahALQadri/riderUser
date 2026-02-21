@@ -36,7 +36,6 @@ class MarkerCubit extends Cubit<MarkerState> {
 
   final Set<MapMarkerData> _markers = {};
 
-  /// ✅ مهم: صارت Future<void> بدل void async
   Future<void> addOrUpdateMarker(
     double latitude,
     double longitude,
@@ -58,7 +57,6 @@ class MarkerCubit extends Cubit<MarkerState> {
       ),
     );
 
-    // ✅ Emit نسخة جديدة من الـ Set
     emit(MarkerUpdated(markers: Set<MapMarkerData>.from(_markers)));
   }
 
@@ -180,7 +178,6 @@ class UserMarkerCubit extends Cubit<UserMarkerState> {
   ) async {
     Uint8List markerIcon;
 
-    // لو عندك driver image URL بتصنعه كصورة Marker
     if (title == "Driver Location") {
       markerIcon = await createCustomMarkerImage(iconPath);
     } else {
@@ -198,7 +195,6 @@ class UserMarkerCubit extends Cubit<UserMarkerState> {
       ),
     );
 
-    // ✅ Emit نسخة جديدة من الـ Set (ضروري)
     emit(UserMarkerUpdated(markers: Set<MapMarkerData>.from(_markers)));
   }
 

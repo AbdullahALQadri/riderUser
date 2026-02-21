@@ -26,3 +26,17 @@
 -dontwarn com.google.android.play.core.tasks.OnFailureListener
 -dontwarn com.google.android.play.core.tasks.OnSuccessListener
 -dontwarn com.google.android.play.core.tasks.Task
+# ---------------------------
+# Location / Geolocator fixes
+# ---------------------------
+
+# Baseflow plugins (geolocator عادةً تحتها)
+-keep class com.baseflow.** { *; }
+-dontwarn com.baseflow.**
+
+# Google Play Services Location
+-keep class com.google.android.gms.location.** { *; }
+-dontwarn com.google.android.gms.**
+
+# Kotlin metadata (احتياط)
+-keep class kotlin.Metadata { *; }
