@@ -11,7 +11,7 @@ import 'package:riden_user_app/Core/Security/device_security_service.dart';
 import 'package:riden_user_app/Core/Session/session_manager.dart';
 import 'package:riden_user_app/Core/Utils/common_widget.dart';
 import 'package:riden_user_app/Core/Widgets/security_warning_dialog.dart';
-import 'package:riden_user_app/Features/Auth/Presentation/Screens/login_screen.dart';
+import 'package:riden_user_app/Features/Auth/Presentation/Screens/auth_tabs_screen.dart';
 import 'package:riden_user_app/Features/Auth/Presentation/Screens/Splash/initial_screen.dart';
 import 'package:riden_user_app/Features/Onboarding/Presentation/Cubit/localizations_cubit.dart';
 import 'package:riden_user_app/injection_container.dart';
@@ -114,7 +114,7 @@ class AppSessionExpiryHandler implements SessionExpiryHandler {
       final context = navigatorKey.currentContext;
       if (context != null) {
         sl<SessionManager>().clearSession();
-        goToWithClear(const LoginScreen());
+        goToWithClear(const AuthTabsScreen(initialTabIndex: 0));
       }
     });
   }

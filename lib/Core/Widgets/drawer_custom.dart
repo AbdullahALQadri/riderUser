@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:riden_user_app/Core/Utils/translate.dart';
-import 'package:riden_user_app/Features/Auth/Presentation/Screens/login_screen.dart';
+import 'package:riden_user_app/Features/Auth/Presentation/Screens/auth_tabs_screen.dart';
 import 'package:riden_user_app/Features/Booking/Presentation/Cubit/book_ride_cubit.dart';
 import 'package:riden_user_app/Features/Auth/Presentation/Cubit/logout_cubit.dart';
 import 'package:riden_user_app/Features/Profile/Presentation/Cubit/edit_profile_cubit.dart';
@@ -220,7 +220,7 @@ class _MyDrawerState extends State<MyDrawer> {
                       Navigator.push(
                           context,
                           MaterialPageRoute(
-                              builder: (context) => const LoginScreen()));
+                              builder: (context) => const AuthTabsScreen(initialTabIndex: 0)));
                     }
                   },
                   builder: (context, state) {

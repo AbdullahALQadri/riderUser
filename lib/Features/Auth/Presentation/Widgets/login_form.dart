@@ -10,8 +10,6 @@ import 'package:riden_user_app/Core/Utils/translate.dart';
 import 'package:riden_user_app/Core/Widgets/custom_text_form_field.dart';
 import 'package:riden_user_app/Features/Auth/Presentation/Cubit/login_cubit.dart';
 import 'package:riden_user_app/Features/Auth/Presentation/Cubit/user_authenticate_cubit.dart';
-import 'package:riden_user_app/Features/Auth/Presentation/Screens/signup_screen.dart';
-import 'package:riden_user_app/Features/Onboarding/Presentation/Widgets/social_login_buttons.dart';
 
 class LoginFormWidget extends StatefulWidget {
   final TextEditingController phoneController;
@@ -137,16 +135,7 @@ class _LoginFormWidgetState extends State<LoginFormWidget> with FormMixin {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 32),
-
-                    // Social login (shared widget with divider)
-                    const SocialLoginButtons(),
-
                     const Spacer(flex: 1),
-
-                    // Sign up link
-                    _buildSignUpRow(),
-                    const SizedBox(height: 24),
                   ],
                 ),
               ),
@@ -215,39 +204,6 @@ class _LoginFormWidgetState extends State<LoginFormWidget> with FormMixin {
     );
   }
 
-  Widget _buildSignUpRow() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Text(
-          "Don't have an account?".translate(context),
-          style: TextStyle(
-            fontFamily: RaidenTypography.fontFamilyFallback,
-            fontSize: 14,
-            color: textSecondaryLight,
-          ),
-        ),
-        const SizedBox(width: 6),
-        GestureDetector(
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => const SignUp()),
-            );
-          },
-          child: Text(
-            "Sign Up".translate(context),
-            style: TextStyle(
-              fontFamily: RaidenTypography.fontFamilyFallback,
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-              color: raidenBlack,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
 }
 
 Widget loginForm({

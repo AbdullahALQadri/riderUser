@@ -9,8 +9,6 @@ import 'package:riden_user_app/Core/Widgets/custom_text_form_field.dart';
 import 'package:riden_user_app/Core/Widgets/form_validations.dart';
 import 'package:riden_user_app/Features/Auth/Presentation/Cubit/signup_cubit.dart';
 import 'package:riden_user_app/Features/Auth/Presentation/Cubit/user_authenticate_cubit.dart';
-import 'package:riden_user_app/Features/Auth/Presentation/Screens/login_screen.dart';
-import 'package:riden_user_app/Features/Onboarding/Presentation/Widgets/social_login_buttons.dart';
 import 'package:riden_user_app/Features/Profile/Presentation/Screens/static_screen.dart';
 import 'package:riden_user_app/Core/Extensions/workspace.dart';
 
@@ -35,7 +33,6 @@ class SignUpFormWidget extends StatefulWidget {
 class _SignUpFormWidgetState extends State<SignUpFormWidget> with FormMixin {
   late final GlobalKey<FormState> _formKey;
   late final FocusNode _nameFocusNode;
-  late final FocusNode _emailFocusNode;
   bool _isChecked = false;
 
   @override
@@ -43,7 +40,6 @@ class _SignUpFormWidgetState extends State<SignUpFormWidget> with FormMixin {
     super.initState();
     _formKey = GlobalKey<FormState>();
     _nameFocusNode = createFocusNode();
-    _emailFocusNode = createFocusNode();
   }
 
   void _handleSignUp() {
@@ -119,10 +115,6 @@ class _SignUpFormWidgetState extends State<SignUpFormWidget> with FormMixin {
           _buildPhoneField(),
           const SizedBox(height: 16),
 
-          // Email field
-          _buildEmailField(),
-          const SizedBox(height: 16),
-
           // Terms checkbox
           _buildTermsCheckbox(),
           const SizedBox(height: 32),
@@ -151,14 +143,6 @@ class _SignUpFormWidgetState extends State<SignUpFormWidget> with FormMixin {
               ),
             ),
           ),
-          const SizedBox(height: 32),
-
-          // Social login (shared widget with divider)
-          const SocialLoginButtons(),
-          const SizedBox(height: 32),
-
-          // Sign in link
-          _buildSignInRow(),
           const SizedBox(height: 48),
         ],
       ),
@@ -228,30 +212,6 @@ class _SignUpFormWidgetState extends State<SignUpFormWidget> with FormMixin {
     );
   }
 
-  Widget _buildEmailField() {
-    return TextFieldAdvance(
-      onTap: () {
-        isNumeric = false;
-        widget.onNumericKeyboardChanged?.call(false);
-      },
-      inputAlignment: TextAlign.start,
-      txt: "Email".translate(context),
-      textInputAction: TextInputAction.done,
-      focusNode: _emailFocusNode,
-      onFieldSubmitted: (_) {
-        _emailFocusNode.unfocus();
-      },
-      icons: Icon(
-        Icons.mail_outline_rounded,
-        color: grey4,
-      ),
-      textEditingControllerCommon: widget.emailController,
-      inputType: TextInputType.emailAddress,
-      validator: (value) {
-        return validateEmail(value!, context);
-      },
-    );
-  }
 
   Widget _buildTermsCheckbox() {
     return Row(
@@ -322,39 +282,6 @@ class _SignUpFormWidgetState extends State<SignUpFormWidget> with FormMixin {
     );
   }
 
-  Widget _buildSignInRow() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Text(
-          "Already have an account?".translate(context),
-          style: TextStyle(
-            fontFamily: RaidenTypography.fontFamilyFallback,
-            fontSize: 14,
-            color: textSecondaryLight,
-          ),
-        ),
-        const SizedBox(width: 6),
-        GestureDetector(
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => const LoginScreen()),
-            );
-          },
-          child: Text(
-            "Sign in".translate(context),
-            style: TextStyle(
-              fontFamily: RaidenTypography.fontFamilyFallback,
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-              color: raidenBlack,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
 }
 
 Widget signUpForm({

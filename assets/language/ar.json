@@ -233,5 +233,22 @@
     "Payment Confirmed": "تم تأكيد الدفع",
     "Your payment of $12.50 for the ride to Airport has been processed successfully.": "تمت معالجة دفعتك البالغة 12.50$ لرحلة المطار بنجاح.",
     "Rate Your Driver": "قيّم سائقك",
-    "How was your ride with Omar? Tap to leave a rating and help improve the experience.": "كيف كانت رحلتك مع عمر؟ انقر لترك تقييم والمساعدة في تحسين التجربة."
+    "How was your ride with Omar? Tap to leave a rating and help improve the experience.": "كيف كانت رحلتك مع عمر؟ انقر لترك تقييم والمساعدة في تحسين التجربة.",
+
+    "Account": "الحساب",
+    "Login": "تسجيل الدخول",
+    "Register": "التسجيل",
+    "Create Account": "إنشاء حساب",
+    "Fill in your details to get started": "أدخل بياناتك للبدء",
+    "Enter your phone number to continue": "أدخل رقم هاتفك للمتابعة",
+    "Phone number must be": "يجب أن يكون رقم الهاتف",
+    "digits": "أرقام",
+    "or": "أو",
+    "Continue with Google": "المتابعة مع جوجل",
+    "Continue with Apple": "المتابعة مع آبل",
+    "Error!": "خطأ!",
+    "Success!": "نجاح!",
+    "Do you want to exit?": "هل تريد الخروج؟",
+    "Exit": "خروج",
+    "By creating an account, you agree to our ": "من خلال إنشاء حساب، فإنك توافق على "
 }

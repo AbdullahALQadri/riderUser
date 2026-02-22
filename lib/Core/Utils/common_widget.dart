@@ -13,7 +13,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:provider/provider.dart';
-import 'package:riden_user_app/Features/Auth/Presentation/Screens/login_screen.dart';
+import 'package:riden_user_app/Features/Auth/Presentation/Screens/auth_tabs_screen.dart';
 import 'package:riden_user_app/injection_container.dart';
 import 'package:riden_user_app/Core/Storage/storage_service.dart';
 import 'package:shimmer/shimmer.dart';
@@ -656,7 +656,7 @@ logout(BuildContext context) async {
   token = "";
   Navigator.pushAndRemoveUntil(
     context,
-    MaterialPageRoute(builder: (context) => const LoginScreen()),
+    MaterialPageRoute(builder: (context) => const AuthTabsScreen(initialTabIndex: 0)),
     (Route<dynamic> route) => false,
   );
 }

@@ -10,7 +10,7 @@ import 'package:riden_user_app/Features/Auth/Presentation/Cubit/user_authenticat
 import 'package:riden_user_app/Core/Utils/common_widget.dart';
 import 'package:riden_user_app/Config/Themes/app_colors.dart';
 import 'package:riden_user_app/Config/Themes/app_theme.dart';
-import 'login_screen.dart';
+import 'auth_tabs_screen.dart';
 import 'otp_screen.dart';
 
 class GoogleUpdate extends StatefulWidget {
@@ -43,7 +43,7 @@ class _GoogleUpdateState extends State<GoogleUpdate> {
         if (!didPop) {
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => const LoginScreen()),
+            MaterialPageRoute(builder: (context) => const AuthTabsScreen(initialTabIndex: 0)),
           );
         }
       },
@@ -53,7 +53,7 @@ class _GoogleUpdateState extends State<GoogleUpdate> {
           onBackButtonPressed: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => const LoginScreen()),
+              MaterialPageRoute(builder: (context) => const AuthTabsScreen(initialTabIndex: 0)),
             );
           },
           title: "Update Personal Info".translate(context),
