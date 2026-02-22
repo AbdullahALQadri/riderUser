@@ -250,5 +250,11 @@
     "Success!": "نجاح!",
     "Do you want to exit?": "هل تريد الخروج؟",
     "Exit": "خروج",
-    "By creating an account, you agree to our ": "من خلال إنشاء حساب، فإنك توافق على "
+    "By creating an account, you agree to our ": "من خلال إنشاء حساب، فإنك توافق على ",
+    "Pickup": "نقطة الانطلاق",
+    "Drop-off": "نقطة الوصول",
+    "Getting your location...": "جارٍ تحديد موقعك...",
+    "Move map to set destination": "حرّك الخريطة لتحديد الوجهة",
+    "Calculating route...": "جارٍ حساب المسار...",
+    "Search for a driver": "البحث عن سائق"
 }

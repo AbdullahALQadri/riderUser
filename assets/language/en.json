@@ -251,5 +251,11 @@
      "Success!":"Success!",
      "Do you want to exit?":"Do you want to exit?",
      "Exit":"Exit",
-     "By creating an account, you agree to our ":"By creating an account, you agree to our "
+     "By creating an account, you agree to our ":"By creating an account, you agree to our ",
+     "Pickup":"Pickup",
+     "Drop-off":"Drop-off",
+     "Getting your location...":"Getting your location...",
+     "Move map to set destination":"Move map to set destination",
+     "Calculating route...":"Calculating route...",
+     "Search for a driver":"Search for a driver"
 }

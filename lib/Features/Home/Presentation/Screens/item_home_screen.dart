@@ -18,7 +18,7 @@ import 'package:riden_user_app/Features/Booking/Presentation/Cubit/book_ride_cub
 import 'package:riden_user_app/Features/Home/Domain/Entities/category.dart';
 import 'package:riden_user_app/Features/Home/Presentation/Cubit/user_current_location_cubit.dart';
 import 'package:riden_user_app/Features/Map/Presentation/Screens/loading_nearby_search_screen.dart';
-import 'package:riden_user_app/Features/Map/Presentation/Screens/route_location_screen.dart';
+import 'package:riden_user_app/Features/Map/Presentation/Screens/ride_map_screen.dart';
 import 'package:riden_user_app/injection_container.dart';
 import 'package:riden_user_app/Core/Storage/storage_service.dart';
 import 'package:riden_user_app/Core/Widgets/connectivity_wrapper.dart';
@@ -411,19 +411,13 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
                         .updateVehicleTypeSelectedId(1);
 
                     context
-                        .read<SelectedAddressCubit>()
-                        .pickupAddressController
-                        .text = _currentAddress;
-
-                    context
-                        .read<GetSuggestionAddressCubit>()
-                        .getSuggestions("");
+                        .read<BookRideRealTimeDataBaseCubit>()
+                        .updatePickupAddress(pickupAddress: _currentAddress);
 
                     await Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) =>
-                            UserSearchLocation(currentAddress: _currentAddress),
+                        builder: (context) => const RideMapScreen(),
                       ),
                     );
 
@@ -855,17 +849,13 @@ class _ItemHomeScreenState extends State<ItemHomeScreen> {
                       .updateVehicleTypeSelectedId(item.id);
 
                   context
-                      .read<SelectedAddressCubit>()
-                      .pickupAddressController
-                      .text = _currentAddress;
-
-                  context.read<GetSuggestionAddressCubit>().getSuggestions("");
+                      .read<BookRideRealTimeDataBaseCubit>()
+                      .updatePickupAddress(pickupAddress: _currentAddress);
 
                   await Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) =>
-                          UserSearchLocation(currentAddress: _currentAddress),
+                      builder: (context) => const RideMapScreen(),
                     ),
                   );
 
