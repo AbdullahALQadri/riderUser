@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
+import 'package:riden_user_app/Core/Utils/responsive.dart';
 import 'package:riden_user_app/Core/Widgets/custom_text_form_field.dart';
 import 'package:riden_user_app/Features/Auth/Presentation/Cubit/login_cubit.dart';
 import 'package:riden_user_app/Features/Auth/Presentation/Cubit/signup_cubit.dart';
@@ -65,6 +66,7 @@ class _AuthTabsScreenState extends State<AuthTabsScreen>
   @override
   Widget build(BuildContext context) {
     notifires = Provider.of<ColorNotifires>(context, listen: true);
+    final r = Responsive.of(context);
 
     return PopScope(
       canPop: false,
@@ -143,8 +145,10 @@ class _AuthTabsScreenState extends State<AuthTabsScreen>
               children: [
                 // Top bar with language button
                 Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: r.horizontalPadding,
+                    vertical: r.hp(1),
+                  ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
@@ -159,16 +163,17 @@ class _AuthTabsScreenState extends State<AuthTabsScreen>
 
                 // TabBar
                 Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 24),
+                  margin: EdgeInsets.symmetric(horizontal: r.wp(6)),
                   decoration: BoxDecoration(
                     color: grey8.withValues(alpha: 0.5),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(r.radiusMedium),
                   ),
                   child: TabBar(
                     controller: _tabController,
                     indicator: BoxDecoration(
                       color: raidenGold,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius:
+                          BorderRadius.circular(r.radiusMedium * 0.85),
                     ),
                     indicatorSize: TabBarIndicatorSize.tab,
                     dividerColor: Colors.transparent,
@@ -176,16 +181,16 @@ class _AuthTabsScreenState extends State<AuthTabsScreen>
                     unselectedLabelColor: textSecondaryLight,
                     labelStyle: TextStyle(
                       fontFamily: RaidenTypography.fontFamilyFallback,
-                      fontSize: 15,
+                      fontSize: r.sp(15),
                       fontWeight: FontWeight.w600,
                     ),
                     unselectedLabelStyle: TextStyle(
                       fontFamily: RaidenTypography.fontFamilyFallback,
-                      fontSize: 15,
+                      fontSize: r.sp(15),
                       fontWeight: FontWeight.w500,
                     ),
                     labelPadding: EdgeInsets.zero,
-                    padding: const EdgeInsets.all(4),
+                    padding: EdgeInsets.all(r.wp(1)),
                     onTap: (_) {
                       // Reset country cubit when switching tabs
                       context.read<SetCountryCubit>().reset();
@@ -204,7 +209,8 @@ class _AuthTabsScreenState extends State<AuthTabsScreen>
                     children: [
                       // Tab 1: Login
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        padding:
+                            EdgeInsets.symmetric(horizontal: r.wp(6)),
                         child: LoginFormWidget(
                           phoneController: _loginPhoneController,
                           onNumericKeyboardChanged: (value) {
@@ -223,7 +229,8 @@ class _AuthTabsScreenState extends State<AuthTabsScreen>
                           bottom: MediaQuery.viewInsetsOf(context).bottom,
                         ),
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 24),
+                          padding:
+                              EdgeInsets.symmetric(horizontal: r.wp(6)),
                           child: SignUpFormWidget(
                             nameController: _signUpNameController,
                             phoneController: _signUpPhoneController,

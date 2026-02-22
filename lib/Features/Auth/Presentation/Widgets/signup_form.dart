@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:riden_user_app/Core/Mixins/form_mixin.dart';
 import 'package:riden_user_app/Core/Utils/common_widget.dart';
+import 'package:riden_user_app/Core/Utils/responsive.dart';
 import 'package:riden_user_app/Config/Themes/app_colors.dart';
 import 'package:riden_user_app/Config/Themes/app_theme.dart';
 import 'package:riden_user_app/Core/Utils/translate.dart';
@@ -71,58 +72,60 @@ class _SignUpFormWidgetState extends State<SignUpFormWidget> with FormMixin {
 
   @override
   Widget build(BuildContext context) {
+    final r = Responsive.of(context);
+
     return Form(
       key: _formKey,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          const SizedBox(height: 80),
+          SizedBox(height: r.hp(6)),
 
           // Logo
           commonlyUserLogo(
-            maxSize: 100,
-            minSize: 80,
+            maxSize: r.authLogoSize * 0.85,
+            minSize: r.authLogoSize * 0.65,
           ),
-          const SizedBox(height: 20),
+          SizedBox(height: r.hp(2)),
 
           // Title
           Text(
             "Create Account".translate(context),
             style: TextStyle(
               fontFamily: RaidenTypography.fontFamilyFallback,
-              fontSize: 28,
+              fontSize: r.sp(28),
               fontWeight: FontWeight.w700,
               color: raidenBlack,
               letterSpacing: -0.3,
             ),
           ),
-          const SizedBox(height: 6),
+          SizedBox(height: r.hp(0.7)),
           Text(
             "Fill in your details to get started".translate(context),
             style: TextStyle(
               fontFamily: RaidenTypography.fontFamilyFallback,
-              fontSize: 14,
+              fontSize: r.sp(14),
               color: textSecondaryLight,
             ),
           ),
-          const SizedBox(height: 24),
+          SizedBox(height: r.hp(2.5)),
 
           // Name field
           _buildNameField(),
-          const SizedBox(height: 16),
+          SizedBox(height: r.hp(1.8)),
 
           // Phone field
           _buildPhoneField(),
-          const SizedBox(height: 16),
+          SizedBox(height: r.hp(1.8)),
 
           // Terms checkbox
           _buildTermsCheckbox(),
-          const SizedBox(height: 32),
+          SizedBox(height: r.hp(3.5)),
 
           // Sign up button
           SizedBox(
             width: double.infinity,
-            height: 56,
+            height: r.buttonHeight,
             child: ElevatedButton(
               onPressed: _handleSignUp,
               style: ElevatedButton.styleFrom(
@@ -130,20 +133,20 @@ class _SignUpFormWidgetState extends State<SignUpFormWidget> with FormMixin {
                 foregroundColor: raidenBlack,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(r.radiusMedium),
                 ),
               ),
               child: Text(
                 "Sign up".translate(context),
                 style: TextStyle(
                   fontFamily: RaidenTypography.fontFamilyFallback,
-                  fontSize: 16,
+                  fontSize: r.sp(16),
                   fontWeight: FontWeight.w600,
                 ),
               ),
             ),
           ),
-          const SizedBox(height: 48),
+          SizedBox(height: r.hp(4)),
         ],
       ),
     );
@@ -214,12 +217,14 @@ class _SignUpFormWidgetState extends State<SignUpFormWidget> with FormMixin {
 
 
   Widget _buildTermsCheckbox() {
+    final r = Responsive.of(context);
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(
-          width: 24,
-          height: 24,
+          width: r.sp(24),
+          height: r.sp(24),
           child: Checkbox(
             activeColor: raidenGold,
             value: _isChecked,
@@ -230,7 +235,7 @@ class _SignUpFormWidgetState extends State<SignUpFormWidget> with FormMixin {
             },
             checkColor: raidenBlack,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(r.radiusSmall * 0.75),
             ),
             side: BorderSide(
               color: grey5,
@@ -238,7 +243,7 @@ class _SignUpFormWidgetState extends State<SignUpFormWidget> with FormMixin {
             ),
           ),
         ),
-        const SizedBox(width: 10),
+        SizedBox(width: r.wp(2.5)),
         Expanded(
           child: GestureDetector(
             onTap: () {
@@ -259,7 +264,7 @@ class _SignUpFormWidgetState extends State<SignUpFormWidget> with FormMixin {
                     .translate(context),
                 style: TextStyle(
                   fontFamily: RaidenTypography.fontFamilyFallback,
-                  fontSize: 13,
+                  fontSize: r.sp(13),
                   color: textSecondaryLight,
                   height: 1.4,
                 ),
@@ -270,7 +275,7 @@ class _SignUpFormWidgetState extends State<SignUpFormWidget> with FormMixin {
                       fontFamily: RaidenTypography.fontFamilyFallback,
                       fontWeight: FontWeight.w600,
                       color: raidenGold,
-                      fontSize: 13,
+                      fontSize: r.sp(13),
                     ),
                   ),
                 ],

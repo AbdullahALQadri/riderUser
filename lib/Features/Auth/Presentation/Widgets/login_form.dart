@@ -57,6 +57,7 @@ class _LoginFormWidgetState extends State<LoginFormWidget> with FormMixin {
   @override
   Widget build(BuildContext context) {
     final isKeyboardVisible = context.isKeyboardVisible;
+    final r = Responsive.of(context);
 
     return Form(
       key: _formKey,
@@ -79,42 +80,42 @@ class _LoginFormWidgetState extends State<LoginFormWidget> with FormMixin {
 
                     // Logo
                     commonlyUserLogo(
-                      maxSize: 120,
-                      minSize: 90,
+                      maxSize: r.authLogoSize,
+                      minSize: r.authLogoSize * 0.75,
                     ),
-                    const SizedBox(height: 24),
+                    SizedBox(height: r.hp(2.5)),
 
                     // Title
                     Text(
                       "Welcome Back".translate(context),
                       style: TextStyle(
                         fontFamily: RaidenTypography.fontFamilyFallback,
-                        fontSize: 28,
+                        fontSize: r.sp(28),
                         fontWeight: FontWeight.w700,
                         color: raidenBlack,
                         letterSpacing: -0.3,
                       ),
                     ),
-                    const SizedBox(height: 6),
+                    SizedBox(height: r.hp(0.7)),
                     Text(
                       "Enter your phone number to continue"
                           .translate(context),
                       style: TextStyle(
                         fontFamily: RaidenTypography.fontFamilyFallback,
-                        fontSize: 14,
+                        fontSize: r.sp(14),
                         color: textSecondaryLight,
                       ),
                     ),
-                    const SizedBox(height: 32),
+                    SizedBox(height: r.hp(3.5)),
 
                     // Phone field
                     _buildPhoneField(),
-                    const SizedBox(height: 24),
+                    SizedBox(height: r.hp(2.5)),
 
                     // Continue button
                     SizedBox(
                       width: double.infinity,
-                      height: 56,
+                      height: r.buttonHeight,
                       child: ElevatedButton(
                         onPressed: _handleLogin,
                         style: ElevatedButton.styleFrom(
@@ -122,14 +123,14 @@ class _LoginFormWidgetState extends State<LoginFormWidget> with FormMixin {
                           foregroundColor: raidenBlack,
                           elevation: 0,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(r.radiusMedium),
                           ),
                         ),
                         child: Text(
                           "Continue".translate(context),
                           style: TextStyle(
                             fontFamily: RaidenTypography.fontFamilyFallback,
-                            fontSize: 16,
+                            fontSize: r.sp(16),
                             fontWeight: FontWeight.w600,
                           ),
                         ),
