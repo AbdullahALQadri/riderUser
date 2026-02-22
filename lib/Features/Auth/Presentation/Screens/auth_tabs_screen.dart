@@ -146,28 +146,37 @@ class _AuthTabsScreenState extends State<AuthTabsScreen>
                 // Top bar with language button
                 Padding(
                   padding: EdgeInsets.symmetric(
-                    horizontal: r.horizontalPadding,
-                    vertical: r.hp(1),
+                    horizontal: r.wp(5),
+                    vertical: r.hp(0.5),
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      languageButton(
-                        onTap: () {
-                          goTo(const SelectLanguageScreen(isBack: true));
-                        },
-                      ),
-                    ],
+                  child: Align(
+                    alignment: AlignmentDirectional.topEnd,
+                    child: languageButton(
+                      onTap: () {
+                        goTo(const SelectLanguageScreen(isBack: true));
+                      },
+                    ),
                   ),
                 ),
 
-                // TabBar
-                Container(
+                // Logo (single instance)
+                commonlyUserLogo(
+                  maxSize: r.authLogoSize,
+                  minSize: r.authLogoSize * 0.75,
+                ),
+                SizedBox(height: r.hp(2)),
+
+                // TabBar inside a Card
+                Card(
                   margin: EdgeInsets.symmetric(horizontal: r.wp(6)),
-                  decoration: BoxDecoration(
-                    color: grey8.withValues(alpha: 0.5),
+                  elevation: 2,
+                  shadowColor: Colors.black.withValues(alpha: 0.1),
+                  shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(r.radiusMedium),
                   ),
+                  color: grey8.withValues(alpha: 0.5),
+                  surfaceTintColor: Colors.transparent,
+                  clipBehavior: Clip.antiAlias,
                   child: TabBar(
                     controller: _tabController,
                     indicator: BoxDecoration(

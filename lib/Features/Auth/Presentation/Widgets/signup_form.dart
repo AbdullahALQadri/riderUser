@@ -79,14 +79,7 @@ class _SignUpFormWidgetState extends State<SignUpFormWidget> with FormMixin {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          SizedBox(height: r.hp(6)),
-
-          // Logo
-          commonlyUserLogo(
-            maxSize: r.authLogoSize * 0.85,
-            minSize: r.authLogoSize * 0.65,
-          ),
-          SizedBox(height: r.hp(2)),
+          SizedBox(height: r.hp(3)),
 
           // Title
           Text(

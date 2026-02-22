@@ -76,14 +76,7 @@ class _LoginFormWidgetState extends State<LoginFormWidget> with FormMixin {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    const Spacer(flex: 2),
-
-                    // Logo
-                    commonlyUserLogo(
-                      maxSize: r.authLogoSize,
-                      minSize: r.authLogoSize * 0.75,
-                    ),
-                    SizedBox(height: r.hp(2.5)),
+                    const Spacer(flex: 1),
 
                     // Title
                     Text(
