@@ -75,33 +75,25 @@ class RideMapCubit extends Cubit<RideMapState> {
     });
   }
 
-  /// Called when the user drags the map and the mode is [RideMapMode.destination].
-  Future<void> onMapMoved(LatLng newCenter) async {
+  /// Called when the user taps on the map to place a pin.
+  Future<void> onMapTapped(LatLng point) async {
     if (state.mode == RideMapMode.destination) {
       emit(state.copyWith(
-        destinationLocation: newCenter,
+        destinationLocation: point,
         followUserLocation: false,
         clearDestinationAddress: true,
         clearRoute: true,
       ));
+      await _reverseGeocode(point, isPickup: false);
+      await _fetchRoute();
     } else {
       emit(state.copyWith(
-        pickupLocation: newCenter,
+        pickupLocation: point,
         followUserLocation: false,
         pickupAddress: null,
         clearRoute: true,
       ));
-    }
-  }
-
-  /// Called when the user stops dragging (map idle).
-  Future<void> onMapIdle(LatLng center) async {
-    if (state.mode == RideMapMode.destination) {
-      await _reverseGeocode(center, isPickup: false);
-      await _fetchRoute();
-    } else {
-      await _reverseGeocode(center, isPickup: true);
-      // If destination exists, re-fetch route with new pickup
+      await _reverseGeocode(point, isPickup: true);
       if (state.destinationLocation != null) {
         await _fetchRoute();
       }

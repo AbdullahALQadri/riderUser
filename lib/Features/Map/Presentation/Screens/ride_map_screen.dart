@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -15,7 +14,7 @@ import 'package:riden_user_app/Features/Map/Presentation/Screens/loading_nearby_
 /// Map-based ride request screen.
 ///
 /// - Pickup auto-set to current GPS (blue dot + green pin).
-/// - User drags map to set destination (red pin at center).
+/// - User taps map to place destination (red pin) or pickup (green pin).
 /// - Polyline drawn between pickup and destination via OSRM.
 /// - "Search for a driver" button enabled only when destination & route exist.
 class RideMapScreen extends StatelessWidget {
@@ -40,7 +39,6 @@ class _RideMapView extends StatefulWidget {
 class _RideMapViewState extends State<_RideMapView> {
   final MapController _controller = MapController();
   bool _didAnimateToFirstFix = false;
-  Timer? _idleTimer;
 
   @override
   void initState() {
@@ -53,22 +51,8 @@ class _RideMapViewState extends State<_RideMapView> {
 
   @override
   void dispose() {
-    _idleTimer?.cancel();
     _controller.dispose();
     super.dispose();
-  }
-
-  void _onPositionChanged(MapCamera camera, bool hasGesture) {
-    if (hasGesture) {
-      context.read<RideMapCubit>().onMapMoved(camera.center);
-
-      _idleTimer?.cancel();
-      _idleTimer = Timer(const Duration(milliseconds: 600), () {
-        if (mounted) {
-          context.read<RideMapCubit>().onMapIdle(camera.center);
-        }
-      });
-    }
   }
 
   void _onSearchForDriver(RideMapState state) {
@@ -134,7 +118,9 @@ class _RideMapViewState extends State<_RideMapView> {
                 options: MapOptions(
                   initialCenter: center,
                   initialZoom: 15,
-                  onPositionChanged: _onPositionChanged,
+                  onTap: (tapPosition, latLng) {
+                    context.read<RideMapCubit>().onMapTapped(latLng);
+                  },
                 ),
                 children: [
                   TileLayer(
@@ -184,9 +170,8 @@ class _RideMapViewState extends State<_RideMapView> {
                       ],
                     ),
 
-                  // Pickup marker (green pin) - shown when in destination mode
-                  if (state.pickupLocation != null &&
-                      state.mode == RideMapMode.destination)
+                  // Pickup marker (green pin)
+                  if (state.pickupLocation != null)
                     MarkerLayer(
                       markers: [
                         Marker(
@@ -203,9 +188,8 @@ class _RideMapViewState extends State<_RideMapView> {
                       ],
                     ),
 
-                  // Destination marker (red pin) - shown when destination exists and in pickup mode
-                  if (state.destinationLocation != null &&
-                      state.mode == RideMapMode.pickup)
+                  // Destination marker (red pin)
+                  if (state.destinationLocation != null)
                     MarkerLayer(
                       markers: [
                         Marker(
@@ -236,20 +220,6 @@ class _RideMapViewState extends State<_RideMapView> {
                       ],
                     ),
                 ],
-              ),
-
-              // === CENTER PIN (active mode indicator) ===
-              Center(
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 36),
-                  child: Icon(
-                    Icons.location_pin,
-                    size: 48,
-                    color: state.mode == RideMapMode.destination
-                        ? Colors.red
-                        : Colors.green,
-                  ),
-                ),
               ),
 
               // === LOADING INDICATOR ===
@@ -394,7 +364,7 @@ class _RideMapViewState extends State<_RideMapView> {
               iconColor: Colors.red,
               label: "Drop-off".translate(context),
               address: state.destinationAddress ??
-                  "Move map to set destination".translate(context),
+                  "Tap on the map to set destination".translate(context),
               isLoading: state.destinationLocation != null &&
                   state.destinationAddress == null,
               isActive: state.mode == RideMapMode.destination,
