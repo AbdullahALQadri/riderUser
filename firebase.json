@@ -1,16 +1,1 @@
-{
-  "functions": [
-    {
-      "source": "functions",
-      "codebase": "default",
-      "ignore": [
-        "node_modules",
-        ".git",
-        "firebase-debug.log",
-        "firebase-debug.*.log",
-        "*.local"
-      ],
-      "predeploy": []
-    }
-  ]
-}
+{"flutter":{"platforms":{"android":{"default":{"projectId":"raiden-taxi","appId":"1:393852299849:android:6f1ab11ca2b5ce3df86d98","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"raiden-taxi","configurations":{"android":"1:393852299849:android:6f1ab11ca2b5ce3df86d98","ios":"1:393852299849:ios:bda9b682a5b5da5ff86d98"}}}}}}
